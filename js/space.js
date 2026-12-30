@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Deep-Space Warp Starfield Canvas & 8.35s Orbit Warp Intro Controller
+   Deep-Space Warp Starfield Canvas & 10.75s Orbit Warp Intro Controller
    - Pre-allocated star pool + precomputed color buckets (zero GC hitches)
    - Pure compositor Web Animations API (zero forced offsetWidth reflows,
      zero letter-spacing relayout, zero box-shadow scaling lag)
    - Smooth 120Hz monotonic clock synced cleanly to assets/audio/intro.mp3
-   - Rapid sequence: YOU -> ARE -> ENTERING -> MY -> ORBIT (buttery zoom into hero)
+   - Orchestral-beat sequence: YOU -> ARE -> ENTERING -> MY -> ORBIT (buttery zoom into hero)
    - Auto-unlocks audio on first click/tap/keypress during intro when Chrome
      blocks cold unmuted autoplay
    ========================================================================== */
@@ -12,16 +12,27 @@
 import { createCosmicAudio } from './cosmic-audio.js';
 
 const STAR_COUNT = 210;
-const INTRO_DURATION_SEC = 8.35;
-const HERO_REVEAL_SEC = 7.85;
+const INTRO_DURATION_SEC = 10.75;
+const HERO_REVEAL_SEC = 9.54;
 
+// Scaled ÷1.2 to stay locked to the 1.2× playback speed of assets/audio/intro.mp3:
+// opening cuts (0-3.88s), letter-by-letter ORBIT (3.88-7.04s climax), finale zoom (8.54s)
 const INTRO_ACTS = [
-  { start: 0.0,  end: 1.25, mode: 'ignition',     title: 'YOU',      warp: 32,  shake: 0.9 },
-  { start: 1.25, end: 2.5,  mode: 'jump',         title: 'ARE',      warp: 50,  shake: 1.6 },
-  { start: 2.5,  end: 3.9,  mode: 'alert',        title: 'ENTERING', warp: 64,  shake: 2.2 },
-  { start: 3.9,  end: 5.25, mode: 'climax',       title: 'MY',       warp: 78,  shake: 2.6 },
-  { start: 5.25, end: 6.8,  mode: 'breakthrough', title: 'ORBIT',    warp: 90,  shake: 3.0 },
-  { start: 6.8,  end: 8.35, mode: 'landing',      title: 'ORBIT',    warp: 108, shake: 1.2 },
+  { start: 0.0,  end: 0.96,  mode: 'ignition',     title: 'YOU',      warp: 32,  shake: 0.8 },
+  { start: 0.96, end: 1.88,  mode: 'jump',         title: 'ARE',      warp: 46,  shake: 1.3 },
+  { start: 1.88, end: 2.96,  mode: 'alert',        title: 'ENTERING', warp: 58,  shake: 1.8 },
+  { start: 2.96, end: 3.88,  mode: 'climax',       title: 'MY',       warp: 66,  shake: 2.1 },
+  { start: 3.88, end: 8.54,  mode: 'breakthrough', title: 'ORBIT',    warp: 72,  shake: 2.2 },
+  { start: 8.54, end: 10.75, mode: 'landing',      title: 'ORBIT',    warp: 114, shake: 1.1 },
+];
+
+const ORBIT_WORD = 'ORBIT';
+const ORBIT_LETTER_CUES = [
+  { at: 3.88, warp: 70, shake: 1.8 },
+  { at: 4.67, warp: 76, shake: 2.1 },
+  { at: 5.5,  warp: 82, shake: 2.5 },
+  { at: 6.29, warp: 89, shake: 2.8 },
+  { at: 7.04, warp: 98, shake: 3.3 },
 ];
 
 // Precompute static color strings so drawFrame() does zero string allocation
@@ -65,6 +76,8 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   let heroRevealed = false;
   let introStartPerf = 0;
   let currentActIdx = -1;
+  let revealedOrbitLetters = 0;
+  let orbitLetterEls = [];
   let audioSyncedOnce = false;
   let lastRenderedSec = -1;
   let lastRenderedWarp = -1;
@@ -150,6 +163,189 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     activeAnims.clear();
   }
 
+  function buildOrbitLetters() {
+    if (!wordmarkEl) return;
+    wordmarkEl.textContent = '';
+    wordmarkEl.classList.add('is-orbit-letters');
+    wordmarkEl.setAttribute('aria-label', ORBIT_WORD);
+    orbitLetterEls = [];
+    for (const ch of ORBIT_WORD) {
+      const span = document.createElement('span');
+      span.className = 'orbit-letter';
+      span.textContent = ch;
+      span.setAttribute('aria-hidden', 'true');
+      wordmarkEl.appendChild(span);
+      orbitLetterEls.push(span);
+    }
+    revealedOrbitLetters = 0;
+  }
+
+  function clearOrbitLetters() {
+    if (!wordmarkEl) return;
+    wordmarkEl.classList.remove('is-orbit-letters');
+    wordmarkEl.removeAttribute('aria-label');
+    orbitLetterEls = [];
+    revealedOrbitLetters = 0;
+  }
+
+  function triggerOrbitLetter(letterIdx, animate = true) {
+    const el = orbitLetterEls[letterIdx];
+    const cue = ORBIT_LETTER_CUES[letterIdx];
+    if (!el || !cue) return;
+
+    if (!animate || reduceQuery.matches) {
+      el.style.opacity = '1';
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      return;
+    }
+
+    targetWarp = cue.warp;
+    shakeAmp = cue.shake;
+    const isFinalT = letterIdx === ORBIT_LETTER_CUES.length - 1;
+
+    runAnim(
+      el,
+      isFinalT
+        ? [
+            { opacity: 0, transform: 'translate3d(0, 22px, 0) scale(1.62)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', offset: 0.34 },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.06)', offset: 0.7 },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          ]
+        : [
+            { opacity: 0, transform: 'translate3d(0, 18px, 0) scale(1.4)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', offset: 0.42 },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          ],
+      { duration: isFinalT ? 720 : 520, easing: EASE_ORBITAL },
+    );
+
+    if (letterIdx === 0) {
+      // O: portal ping + crisp ring snap
+      runAnim(
+        portalEl,
+        [
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.28)' },
+          { opacity: 0.56, transform: 'translate3d(0, 0, 0) scale(1.08)', offset: 0.34 },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(2.8)' },
+        ],
+        { duration: 640, easing: EASE_ORBITAL },
+      );
+      runAnim(
+        ringsEl,
+        [
+          { opacity: 0.72, transform: 'translate3d(0, 0, 0) scale(0.88)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        ],
+        { duration: 460, easing: EASE_ORBITAL },
+      );
+    } else if (letterIdx === 1) {
+      // R: diagonal lens-flare sweep
+      runAnim(
+        slashEl,
+        [
+          { opacity: 0, transform: 'translate3d(-110%, 0, 0)' },
+          { opacity: 0.78, transform: 'translate3d(0%, 0, 0)', offset: 0.3 },
+          { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
+        ],
+        { duration: 580, easing: EASE_CINEMATIC },
+      );
+    } else if (letterIdx === 2) {
+      // B: shockwave + cross slash on brass hit
+      runAnim(
+        shockEl,
+        [
+          { opacity: 0.74, transform: 'translate3d(0, 0, 0) scale(0.34)' },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(2.9)' },
+        ],
+        { duration: 720, easing: EASE_ORBITAL },
+      );
+      runAnim(
+        slash2El,
+        [
+          { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
+          { opacity: 0.74, transform: 'translate3d(0%, 0, 0)', offset: 0.3 },
+          { opacity: 0, transform: 'translate3d(-110%, 0, 0)' },
+        ],
+        { duration: 580, easing: EASE_CINEMATIC },
+      );
+    } else if (letterIdx === 3) {
+      // I: portal swell + beam acceleration into the drop
+      runAnim(
+        portalEl,
+        [
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.28)' },
+          { opacity: 0.68, transform: 'translate3d(0, 0, 0) scale(1.22)', offset: 0.36 },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.2)' },
+        ],
+        { duration: 660, easing: EASE_ORBITAL },
+      );
+      runAnim(
+        beamsEl,
+        [
+          { opacity: 0.22, transform: 'translate3d(0, 0, 0) rotate(0deg) scale(0.95)' },
+          { opacity: 0.42, transform: 'translate3d(0, 0, 0) rotate(12deg) scale(1.18)', offset: 0.4 },
+          { opacity: 0.26, transform: 'translate3d(0, 0, 0) rotate(22deg) scale(1.26)' },
+        ],
+        { duration: 780, easing: EASE_CINEMATIC },
+      );
+    } else if (isFinalT) {
+      // T: main climax lock-on — shockwave + cross-flares + soft bloom + beam surge
+      runAnim(
+        shockEl,
+        [
+          { opacity: 0.92, transform: 'translate3d(0, 0, 0) scale(0.32)' },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.45)' },
+        ],
+        { duration: 880, easing: EASE_ORBITAL },
+      );
+      runAnim(
+        slashEl,
+        [
+          { opacity: 0, transform: 'translate3d(-110%, 0, 0)' },
+          { opacity: 0.85, transform: 'translate3d(0%, 0, 0)', offset: 0.28 },
+          { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
+        ],
+        { duration: 620, easing: EASE_CINEMATIC },
+      );
+      runAnim(
+        slash2El,
+        [
+          { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
+          { opacity: 0.82, transform: 'translate3d(0%, 0, 0)', offset: 0.3 },
+          { opacity: 0, transform: 'translate3d(-110%, 0, 0)' },
+        ],
+        { duration: 620, easing: EASE_CINEMATIC },
+      );
+      runAnim(
+        flashEl,
+        [
+          { opacity: 0 },
+          { opacity: 0.4, offset: 0.22 },
+          { opacity: 0 },
+        ],
+        { duration: 740, easing: EASE_CINEMATIC },
+      );
+      runAnim(
+        beamsEl,
+        [
+          { opacity: 0.28, transform: 'translate3d(0, 0, 0) rotate(0deg) scale(0.95)' },
+          { opacity: 0.52, transform: 'translate3d(0, 0, 0) rotate(18deg) scale(1.24)', offset: 0.4 },
+          { opacity: 0.3, transform: 'translate3d(0, 0, 0) rotate(32deg) scale(1.34)' },
+        ],
+        { duration: 960, easing: EASE_CINEMATIC },
+      );
+      runAnim(
+        ringsEl,
+        [
+          { opacity: 0.72, transform: 'translate3d(0, 0, 0) scale(0.86)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        ],
+        { duration: 520, easing: EASE_ORBITAL },
+      );
+    }
+  }
+
   function applyAct(actIdx) {
     const act = INTRO_ACTS[actIdx];
     if (!act || !overlay) return;
@@ -160,20 +356,21 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
 
     if (callsignEl && callsignEl.textContent) callsignEl.textContent = '';
     if (subEl && subEl.textContent) subEl.textContent = '';
-    if (wordmarkEl && wordmarkEl.textContent !== act.title) {
-      wordmarkEl.textContent = act.title;
-    }
 
-    if (actIdx < 5) {
-      // Pure GPU scale+opacity word cut (zero letter-spacing relayout!)
+    if (actIdx < 4) {
+      clearOrbitLetters();
+      if (wordmarkEl && wordmarkEl.textContent !== act.title) {
+        wordmarkEl.textContent = act.title;
+      }
+      // Snappy pure-GPU scale+opacity word cut (zero letter-spacing relayout!)
       runAnim(
         wordmarkEl,
         [
-          { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(1.22)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', offset: 0.24 },
+          { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(1.24)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', offset: 0.28 },
           { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.04)' },
         ],
-        { duration: 640, easing: EASE_ORBITAL },
+        { duration: 520, easing: EASE_ORBITAL },
       );
     }
 
@@ -186,7 +383,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.88, transform: 'translate3d(0%, 0, 0)', offset: 0.28 },
           { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
         ],
-        { duration: 640, easing: EASE_CINEMATIC },
+        { duration: 540, easing: EASE_CINEMATIC },
       );
       runAnim(
         portalEl,
@@ -195,43 +392,43 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.72, transform: 'translate3d(0, 0, 0) scale(1.15)', offset: 0.34 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.4)' },
         ],
-        { duration: 680, easing: EASE_ORBITAL },
+        { duration: 600, easing: EASE_ORBITAL },
       );
       runAnim(
         ringsEl,
         [
-          { opacity: 0.65, transform: 'translate3d(0, 0, 0) scale(0.82)' },
+          { opacity: 0.65, transform: 'translate3d(0, 0, 0) scale(0.84)' },
           { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
         ],
-        { duration: 500, easing: EASE_ORBITAL },
+        { duration: 460, easing: EASE_ORBITAL },
       );
     } else if (actIdx === 2) {
       // ENTERING: amber shockwave + soft pulse bloom + beam surge
       runAnim(
         shockEl,
         [
-          { opacity: 0.85, transform: 'translate3d(0, 0, 0) scale(0.32)' },
-          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.2)' },
+          { opacity: 0.82, transform: 'translate3d(0, 0, 0) scale(0.32)' },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.1)' },
         ],
-        { duration: 780, easing: EASE_ORBITAL },
+        { duration: 700, easing: EASE_ORBITAL },
       );
       runAnim(
         flashEl,
         [
           { opacity: 0 },
-          { opacity: 0.34, offset: 0.26 },
+          { opacity: 0.3, offset: 0.26 },
           { opacity: 0 },
         ],
-        { duration: 680, easing: EASE_CINEMATIC },
+        { duration: 600, easing: EASE_CINEMATIC },
       );
       runAnim(
         beamsEl,
         [
           { opacity: 0.2, transform: 'translate3d(0, 0, 0) rotate(0deg) scale(0.92)' },
-          { opacity: 0.44, transform: 'translate3d(0, 0, 0) rotate(14deg) scale(1.18)', offset: 0.36 },
+          { opacity: 0.42, transform: 'translate3d(0, 0, 0) rotate(14deg) scale(1.18)', offset: 0.36 },
           { opacity: 0.22, transform: 'translate3d(0, 0, 0) rotate(28deg) scale(1.3)' },
         ],
-        { duration: 860, easing: EASE_CINEMATIC },
+        { duration: 760, easing: EASE_CINEMATIC },
       );
     } else if (actIdx === 3) {
       // MY: cross lens-flares + portal zoom cut
@@ -239,67 +436,45 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
         slashEl,
         [
           { opacity: 0, transform: 'translate3d(-110%, 0, 0)' },
-          { opacity: 0.82, transform: 'translate3d(0%, 0, 0)', offset: 0.28 },
+          { opacity: 0.8, transform: 'translate3d(0%, 0, 0)', offset: 0.28 },
           { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
         ],
-        { duration: 620, easing: EASE_CINEMATIC },
+        { duration: 540, easing: EASE_CINEMATIC },
       );
       runAnim(
         slash2El,
         [
           { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
-          { opacity: 0.78, transform: 'translate3d(0%, 0, 0)', offset: 0.3 },
+          { opacity: 0.76, transform: 'translate3d(0%, 0, 0)', offset: 0.3 },
           { opacity: 0, transform: 'translate3d(-110%, 0, 0)' },
         ],
-        { duration: 620, easing: EASE_CINEMATIC },
+        { duration: 540, easing: EASE_CINEMATIC },
       );
       runAnim(
         portalEl,
         [
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.28)' },
-          { opacity: 0.74, transform: 'translate3d(0, 0, 0) scale(1.18)', offset: 0.34 },
-          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.5)' },
+          { opacity: 0.7, transform: 'translate3d(0, 0, 0) scale(1.18)', offset: 0.34 },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.4)' },
         ],
-        { duration: 680, easing: EASE_ORBITAL },
+        { duration: 600, easing: EASE_ORBITAL },
       );
     } else if (actIdx === 4) {
-      // ORBIT lock-on: shockwave + cross-flare + beam surge
-      runAnim(
-        shockEl,
-        [
-          { opacity: 0.88, transform: 'translate3d(0, 0, 0) scale(0.32)' },
-          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.35)' },
-        ],
-        { duration: 820, easing: EASE_ORBITAL },
-      );
-      runAnim(
-        slash2El,
-        [
-          { opacity: 0, transform: 'translate3d(110%, 0, 0)' },
-          { opacity: 0.82, transform: 'translate3d(0%, 0, 0)', offset: 0.3 },
-          { opacity: 0, transform: 'translate3d(-110%, 0, 0)' },
-        ],
-        { duration: 640, easing: EASE_CINEMATIC },
-      );
-      runAnim(
-        beamsEl,
-        [
-          { opacity: 0.24, transform: 'translate3d(0, 0, 0) rotate(0deg) scale(0.95)' },
-          { opacity: 0.48, transform: 'translate3d(0, 0, 0) rotate(18deg) scale(1.22)', offset: 0.4 },
-          { opacity: 0.28, transform: 'translate3d(0, 0, 0) rotate(32deg) scale(1.32)' },
-        ],
-        { duration: 920, easing: EASE_CINEMATIC },
-      );
-      runAnim(
-        ringsEl,
-        [
-          { opacity: 0.72, transform: 'translate3d(0, 0, 0) scale(0.88)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-        ],
-        { duration: 500, easing: EASE_ORBITAL },
-      );
+      // ORBIT: pre-build centered 5-letter flex container (zero horizontal jump as letters light up)
+      const prev = activeAnims.get(wordmarkEl);
+      if (prev) prev.cancel();
+      wordmarkEl.style.opacity = '1';
+      wordmarkEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      buildOrbitLetters();
     } else if (actIdx === 5) {
-      // ORBIT finale: buttery GPU zoom bursting directly into the hero at ~7.85s
+      // Ensure every letter is lit before the unified finale zoom
+      if (!orbitLetterEls.length) buildOrbitLetters();
+      for (let i = revealedOrbitLetters; i < ORBIT_LETTER_CUES.length; i++) {
+        triggerOrbitLetter(i, false);
+      }
+      revealedOrbitLetters = ORBIT_LETTER_CUES.length;
+
+      // ORBIT finale: buttery GPU zoom synced to the final chord swell into the hero at ~9.54s
       runAnim(
         wordmarkEl,
         [
@@ -308,7 +483,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.88, transform: 'translate3d(0, 0, 0) scale(2.85)', offset: 0.8 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.6)' },
         ],
-        { duration: 1360, easing: EASE_ZOOM_IN },
+        { duration: 1290, easing: EASE_ZOOM_IN },
       );
       runAnim(
         ringsEl,
@@ -317,7 +492,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.86, transform: 'translate3d(0, 0, 0) scale(2.15)', offset: 0.72 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(2.85)' },
         ],
-        { duration: 1340, easing: EASE_ZOOM_IN },
+        { duration: 1270, easing: EASE_ZOOM_IN },
       );
       runAnim(
         portalEl,
@@ -327,7 +502,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.74, transform: 'translate3d(0, 0, 0) scale(3.2)', offset: 0.76 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(4.2)' },
         ],
-        { duration: 1400, easing: EASE_CINEMATIC },
+        { duration: 1350, easing: EASE_CINEMATIC },
       );
       runAnim(
         flashEl,
@@ -336,7 +511,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.86, offset: 0.54 },
           { opacity: 0 },
         ],
-        { duration: 1400, easing: EASE_CINEMATIC },
+        { duration: 1330, easing: EASE_CINEMATIC },
       );
       runAnim(
         beamsEl,
@@ -345,7 +520,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.56, transform: 'translate3d(0, 0, 0) rotate(22deg) scale(1.32)', offset: 0.48 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) rotate(40deg) scale(1.45)' },
         ],
-        { duration: 1380, easing: EASE_CINEMATIC },
+        { duration: 1300, easing: EASE_CINEMATIC },
       );
     }
   }
@@ -482,6 +657,19 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       currentActIdx = actIdx;
       applyAct(actIdx);
     }
+
+    if (currentActIdx === 4 && orbitLetterEls.length) {
+      while (
+        revealedOrbitLetters < ORBIT_LETTER_CUES.length &&
+        elapsed >= ORBIT_LETTER_CUES[revealedOrbitLetters].at
+      ) {
+        const isBehind =
+          revealedOrbitLetters + 1 < ORBIT_LETTER_CUES.length &&
+          elapsed >= ORBIT_LETTER_CUES[revealedOrbitLetters + 1].at;
+        triggerOrbitLetter(revealedOrbitLetters, !isBehind);
+        revealedOrbitLetters += 1;
+      }
+    }
   }
 
   function tick(now) {
@@ -563,6 +751,11 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       exitCleanupTimer = null;
     }
     resetAllAnims();
+    clearOrbitLetters();
+    if (wordmarkEl) {
+      wordmarkEl.style.opacity = '';
+      wordmarkEl.style.transform = '';
+    }
     heroRevealed = false;
     introStartPerf = performance.now();
     currentActIdx = -1;
