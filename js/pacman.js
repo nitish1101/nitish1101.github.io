@@ -46,6 +46,7 @@ const DIRS = {
 };
 
 const GHOST_COLORS = ['#fb7185', '#c084fc', '#22d3ee', '#fbbf24'];
+const GHOST_COLORS_LIGHT = ['#e11d48', '#7c3aed', '#0284c7', '#d97706'];
 const HS_KEY = 'ng_orbital_pacman_hs';
 
 export function initPacman() {
@@ -389,17 +390,64 @@ export function initPacman() {
   }
 
   function draw() {
-    ctx.fillStyle = '#04060b';
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const pal = isLight
+      ? {
+          bg: '#f4f1ea',
+          grid: 'rgba(15, 23, 42, 0.055)',
+          wallFill: 'rgba(3, 105, 161, 0.18)',
+          wallStroke: 'rgba(3, 105, 161, 0.78)',
+          gate: 'rgba(67, 56, 202, 0.78)',
+          pellet: 'rgba(15, 23, 42, 0.78)',
+          powerRgb: '2, 132, 199',
+          pacFill: '#f59e0b',
+          pacStroke: '#b45309',
+          ghosts: GHOST_COLORS_LIGHT,
+          fright: '#1d4ed8',
+          frightWarn: '#64748b',
+          eyeRim: 'rgba(15, 23, 42, 0.25)',
+          overlay: 'rgba(243, 241, 236, 0.56)',
+          title: '#0f172a',
+          sub: '#0369a1',
+        }
+      : {
+          bg: '#04060b',
+          grid: 'rgba(56, 189, 248, 0.045)',
+          wallFill: 'rgba(14, 165, 233, 0.12)',
+          wallStroke: 'rgba(56, 189, 248, 0.55)',
+          gate: 'rgba(129, 140, 248, 0.7)',
+          pellet: 'rgba(226, 232, 240, 0.85)',
+          powerRgb: '56, 189, 248',
+          pacFill: '#fbbf24',
+          pacStroke: null,
+          ghosts: GHOST_COLORS,
+          fright: '#2563eb',
+          frightWarn: '#94a3b8',
+          eyeRim: null,
+          overlay: 'rgba(4, 6, 11, 0.56)',
+          title: '#f1f5f9',
+          sub: '#7dd3fc',
+        };
+
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
 
-    // Subtle cosmic grid backdrop
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
+    // Subtle drafting / cosmic grid backdrop
+    ctx.strokeStyle = pal.grid;
     ctx.lineWidth = 1;
     for (let x = 0; x <= COLS; x++) {
       ctx.beginPath();
       ctx.moveTo(x * TILE, 0);
       ctx.lineTo(x * TILE, LOGIC_H);
       ctx.stroke();
+    }
+    if (isLight) {
+      for (let y = 0; y <= ROWS; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y * TILE);
+        ctx.lineTo(LOGIC_W, y * TILE);
+        ctx.stroke();
+      }
     }
 
     // Walls, gate, pellets
@@ -410,22 +458,22 @@ export function initPacman() {
         const x = c * TILE;
         const y = r * TILE;
         if (ch === '#') {
-          ctx.fillStyle = 'rgba(14, 165, 233, 0.12)';
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.fillStyle = pal.wallFill;
+          ctx.strokeStyle = pal.wallStroke;
           ctx.lineWidth = 1.25;
           roundRect(ctx, x + 2, y + 2, TILE - 4, TILE - 4, 4);
           ctx.fill();
           ctx.stroke();
         } else if (ch === '-') {
-          ctx.fillStyle = 'rgba(129, 140, 248, 0.7)';
+          ctx.fillStyle = pal.gate;
           ctx.fillRect(x, y + TILE / 2 - 2, TILE, 4);
         } else if (ch === '.') {
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+          ctx.fillStyle = pal.pellet;
           ctx.beginPath();
           ctx.arc(x + TILE / 2, y + TILE / 2, 2.3, 0, Math.PI * 2);
           ctx.fill();
         } else if (ch === 'o') {
-          ctx.fillStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+          ctx.fillStyle = `rgba(${pal.powerRgb}, ${pulse.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(x + TILE / 2, y + TILE / 2, 5.4, 0, Math.PI * 2);
           ctx.fill();
@@ -438,20 +486,25 @@ export function initPacman() {
     const py = player.y * TILE + TILE / 2;
     const mouthOpen = mode === 'playing' ? 0.08 + Math.abs(Math.sin(animClock * 11)) * 0.28 : 0.22;
     const a = player.dir.angle;
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = pal.pacFill;
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.arc(px, py, TILE * 0.41, a + mouthOpen * Math.PI, a + (2 - mouthOpen) * Math.PI);
     ctx.closePath();
     ctx.fill();
+    if (pal.pacStroke) {
+      ctx.strokeStyle = pal.pacStroke;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
 
     // Ghosts
     const warn = frightenedTimer > 0 && frightenedTimer < 2.0 && Math.floor(animClock * 2.5) % 2 === 0;
-    ghosts.forEach((g) => {
+    ghosts.forEach((g, gi) => {
       const gx = g.x * TILE + TILE / 2;
       const gy = g.y * TILE + TILE / 2;
       const rad = TILE * 0.39;
-      ctx.fillStyle = frightenedTimer > 0 ? (warn ? '#94a3b8' : '#2563eb') : g.color;
+      ctx.fillStyle = frightenedTimer > 0 ? (warn ? pal.frightWarn : pal.fright) : pal.ghosts[gi % pal.ghosts.length];
       ctx.beginPath();
       ctx.arc(gx, gy - 1.5, rad, Math.PI, 0, false);
       ctx.lineTo(gx + rad, gy + rad - 1);
@@ -468,6 +521,16 @@ export function initPacman() {
       ctx.arc(gx - 3.2, gy - 2.5, 2.2, 0, Math.PI * 2);
       ctx.arc(gx + 3.2, gy - 2.5, 2.2, 0, Math.PI * 2);
       ctx.fill();
+      if (pal.eyeRim) {
+        ctx.strokeStyle = pal.eyeRim;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.arc(gx - 3.2, gy - 2.5, 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(gx + 3.2, gy - 2.5, 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.arc(gx - 3.2 + g.dir.x * 0.9, gy - 2.5 + g.dir.y * 0.9, 1.1, 0, Math.PI * 2);
@@ -477,15 +540,15 @@ export function initPacman() {
 
     // Subtle overlay when not actively playing
     if (mode !== 'playing') {
-      ctx.fillStyle = 'rgba(4, 6, 11, 0.56)';
+      ctx.fillStyle = pal.overlay;
       ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
-      ctx.fillStyle = '#f1f5f9';
+      ctx.fillStyle = pal.title;
       ctx.font = '700 22px "Space Grotesk", system-ui, sans-serif';
       ctx.textAlign = 'center';
       const label =
         mode === 'ready' ? 'PRESS PLAY' : mode === 'paused' ? 'PAUSED' : 'GAME OVER';
       ctx.fillText(label, LOGIC_W / 2, LOGIC_H / 2 - 4);
-      ctx.fillStyle = '#7dd3fc';
+      ctx.fillStyle = pal.sub;
       ctx.font = '500 12px "JetBrains Mono", monospace';
       ctx.fillText(
         mode === 'gameover' ? `FINAL SCORE: ${score}` : 'ARROWS / SWIPE / D-PAD',
@@ -669,6 +732,13 @@ export function initPacman() {
     );
     io.observe(stageEl);
   }
+
+  // Redraw immediately whenever theme switches so Pac-Man stays uniform in light/dark mode
+  const themeObserver = new MutationObserver(() => draw());
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
 
   // Initial static preview
   buildMaze();

@@ -31,29 +31,29 @@
   --raw-glow-dark: rgb(56 189 248 / 0.12);
   --raw-shadow-dark: 0 28px 80px rgb(0 0 0 / 0.68);
 
-  /* Raw Palette — High-Altitude Daylight Light */
-  --raw-bg-light: #f4f7fb;
-  --raw-bg-subtle-light: #eaf0f7;
-  --raw-surface-light: #ffffff;
-  --raw-surface-2-light: #eef3f9;
-  --raw-surface-glass-light: rgb(255 255 255 / 0.8);
+  /* Raw Palette — High-Altitude Daylight Light (warm pearl × cerulean × iris) */
+  --raw-bg-light: #f3f1ec;
+  --raw-bg-subtle-light: #eae6dc;
+  --raw-surface-light: #fffdf9;
+  --raw-surface-2-light: #efeae0;
+  --raw-surface-glass-light: rgb(255 253 249 / 0.78);
   --raw-ink-light: #0f172a;
-  --raw-ink-soft-light: #334155;
-  --raw-ink-muted-light: #526277;
-  --raw-border-light: rgb(15 23 42 / 0.13);
-  --raw-border-strong-light: rgb(3 105 161 / 0.34);
+  --raw-ink-soft-light: #2c3a4f;
+  --raw-ink-muted-light: #4d5e75;
+  --raw-border-light: rgb(15 23 42 / 0.11);
+  --raw-border-strong-light: rgb(2 132 199 / 0.42);
   --raw-accent-light: #0369a1;
   --raw-accent-2-light: #4338ca;
   --raw-accent-ink-light: #ffffff;
-  --raw-accent-soft-light: rgb(3 105 161 / 0.1);
+  --raw-accent-soft-light: rgb(3 105 161 / 0.11);
   --raw-emerald-light: #047857;
-  --raw-emerald-soft-light: rgb(4 120 87 / 0.1);
+  --raw-emerald-soft-light: rgb(4 120 87 / 0.11);
   --raw-amber-light: #b45309;
-  --raw-amber-soft-light: rgb(180 83 9 / 0.1);
-  --raw-horizon-light: rgb(3 105 161 / 0.14);
-  --raw-horizon-2-light: rgb(67 56 202 / 0.1);
-  --raw-glow-light: rgb(3 105 161 / 0.08);
-  --raw-shadow-light: 0 20px 56px rgb(15 23 42 / 0.1);
+  --raw-amber-soft-light: rgb(180 83 9 / 0.12);
+  --raw-horizon-light: rgb(14 165 233 / 0.22);
+  --raw-horizon-2-light: rgb(99 102 241 / 0.18);
+  --raw-glow-light: rgb(2 132 199 / 0.13);
+  --raw-shadow-light: 0 22px 56px -18px rgb(15 23 42 / 0.14), 0 4px 14px -4px rgb(3 105 161 / 0.08);
 
   /* Semantic tokens — dark fallback */
   --bg: var(--raw-bg-dark);
