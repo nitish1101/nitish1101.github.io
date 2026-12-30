@@ -8,6 +8,7 @@ export const PROFILE = {
   email: 'nitishgupta1101@gmail.com',
   github: 'https://github.com/nitish1101',
   linkedin: 'https://linkedin.com/in/nitishgupta1101',
+  leetcode: 'https://leetcode.com/u/nitish1101/',
   resume: 'nitish_gupta_2026.pdf',
   location: 'Bengaluru, India',
 };

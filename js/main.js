@@ -17,6 +17,7 @@ import { createSpaceEngine } from './space.js';
 import { createScrollyEngine } from './scrolly.js';
 import { initMusicPlayer } from './player.js';
 import { initPacman } from './pacman.js';
+import { initLeetcodeHeatmap } from './leetcode.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -815,7 +816,8 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 // Launch Apple-style scroll-scrubbed storytelling engine
 const scrolly = createScrollyEngine();
 
-// Initialize minimalistic music player & Orbital Pac-Man arcade
+// Initialize LeetCode heatmap, minimalistic music player & Orbital Pac-Man arcade
+initLeetcodeHeatmap();
 initMusicPlayer();
 initPacman();
 
