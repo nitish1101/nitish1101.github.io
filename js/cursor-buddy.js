@@ -48,29 +48,30 @@ const PALETTES = {
 };
 
 function makeMonkeyCursor(pal, faceSvg, extraSvg = '') {
-  // Compact 32x38 pure-outline upside-down monkey hanging from tail tip at (2,2) => hotspot (1,1)
+  // Compact 32x38 pure-outline monkey: tail curves UP ending in a sharp arrow tip at (2,2) => hotspot (1,1), head UPRIGHT
   const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="38" viewBox="0 0 56 68" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Curly tail acting as precise arrow pointer tip at (2,2) -->
-  <path d="M2 2 Q16 3 17 14 Q18 22 26 23" stroke="${pal.main}" stroke-width="3.6"/>
-  <path d="M7 9 Q10 6 12 11" stroke="${pal.pop}" stroke-width="2.3"/>
-  <!-- Upside-down hanging body + tiny feet tucked up near tail -->
-  <ellipse cx="28" cy="30.5" rx="9" ry="7.2" stroke="${pal.main}" stroke-width="3"/>
-  <path d="M35 26 Q42 22 44 17" stroke="${pal.alt}" stroke-width="2.6"/>
-  <path d="M22 25 Q24 19 29 19" stroke="${pal.alt}" stroke-width="2.4"/>
-  <!-- Dangling playful monkey arms drooping down -->
-  <path d="M20 33 Q10 38 11 45" stroke="${pal.mint}" stroke-width="2.6"/>
-  <path d="M36 33 Q46 38 45 45" stroke="${pal.mint}" stroke-width="2.6"/>
-  <!-- Cute round monkey ears on sides of upside-down head -->
-  <circle cx="13" cy="48" r="5" stroke="${pal.alt}" stroke-width="2.6"/>
-  <circle cx="43" cy="48" r="5" stroke="${pal.alt}" stroke-width="2.6"/>
-  <!-- Upside-down round monkey head -->
-  <circle cx="28" cy="48" r="12.5" stroke="${pal.main}" stroke-width="3.2"/>
-  <!-- Tiny upside-down hair tuft pointing toward the floor -->
-  <path d="M26 60.5 Q28 66 31 62" stroke="${pal.pop}" stroke-width="2.4"/>
-  <!-- Rosy scribble blush hatches (upside-down cheeks sit slightly higher near muzzle) -->
-  <path d="M18 45 L20 48 M21 45 L23 48" stroke="${pal.blush}" stroke-width="2"/>
-  <path d="M33 45 L35 48 M36 45 L38 48" stroke="${pal.blush}" stroke-width="2"/>
+  <!-- Pointed arrowhead tip on the monkey's tail at (2,2) for exact click precision -->
+  <path d="M2 2 L12 3.5 M2 2 L4.5 12" stroke="${pal.main}" stroke-width="3.6"/>
+  <!-- Curly tail arching up from behind the monkey's hip right to the arrow tip -->
+  <path d="M2 2 Q16 6 14 21 Q12 35 16 49 Q19 56 26 56" stroke="${pal.main}" stroke-width="3.1"/>
+  <path d="M8 10 Q12 9 13 13" stroke="${pal.pop}" stroke-width="2.1"/>
+  <!-- Tiny cute upright hair tuft on top of head -->
+  <path d="M28 24 Q31 17 35 22 Q37 24 33 25" stroke="${pal.pop}" stroke-width="2.3"/>
+  <!-- Round monkey ears on sides of upright head -->
+  <circle cx="17.5" cy="36" r="4.8" stroke="${pal.alt}" stroke-width="2.6"/>
+  <circle cx="44.5" cy="36" r="4.8" stroke="${pal.alt}" stroke-width="2.6"/>
+  <!-- Normal UPRIGHT round monkey head -->
+  <circle cx="31" cy="36.5" r="12.5" stroke="${pal.main}" stroke-width="3.2"/>
+  <!-- Rosy scribble blush hatches on cheeks -->
+  <path d="M22 39 L24 42 M25 39 L27 42" stroke="${pal.blush}" stroke-width="1.9"/>
+  <path d="M35 39 L37 42 M38 39 L40 42" stroke="${pal.blush}" stroke-width="1.9"/>
+  <!-- Compact little body + waving stubby arms + tiny feet -->
+  <ellipse cx="31" cy="55" rx="7.8" ry="6.2" stroke="${pal.main}" stroke-width="2.8"/>
+  <path d="M23.5 52 Q18 54 18 59" stroke="${pal.mint}" stroke-width="2.4"/>
+  <path d="M38.5 52 Q45 49 46 44" stroke="${pal.mint}" stroke-width="2.4"/>
+  <path d="M27.5 61 L26 65.5" stroke="${pal.alt}" stroke-width="2.5"/>
+  <path d="M34.5 61 L36 65.5" stroke="${pal.alt}" stroke-width="2.5"/>
   ${faceSvg}
   ${extraSvg}
 </svg>`.trim();
@@ -83,47 +84,47 @@ function buildCursorSet(theme) {
   const idle = makeMonkeyCursor(
     p,
     `
-    <!-- Upside-down eyes sit lower; cheeky grin sits higher toward neck -->
-    <circle cx="23" cy="52" r="2" stroke="${p.main}" stroke-width="2.4"/>
-    <circle cx="33" cy="52" r="2" stroke="${p.main}" stroke-width="2.4"/>
-    <path d="M23 44 Q28 39 33 44" stroke="${p.blush}" stroke-width="2.6"/>
+    <!-- Upright cheeky eyes on top, playful monkey smile below -->
+    <circle cx="26.5" cy="34" r="2" stroke="${p.main}" stroke-width="2.4"/>
+    <circle cx="35.5" cy="34" r="2" stroke="${p.main}" stroke-width="2.4"/>
+    <path d="M26 42 Q31 46.5 36.5 41.5" stroke="${p.blush}" stroke-width="2.6"/>
     `,
   );
 
   const smirk = makeMonkeyCursor(
     p,
     `
-    <!-- Sparkling star eye + mischievous upside-down side smirk -->
-    <path d="M23 49 L24 51.3 L26.3 52 L24 52.7 L23 55 L22 52.7 L19.7 52 L22 51.3 Z" stroke="${p.pop}" stroke-width="1.9"/>
-    <path d="M30.5 52 Q33 54.5 35.5 52" stroke="${p.main}" stroke-width="2.4"/>
-    <path d="M22.5 43.5 Q28 38.5 34.5 44.5" stroke="${p.blush}" stroke-width="2.7"/>
+    <!-- Sparkling star eye + mischievous raised brow + sly grin -->
+    <path d="M26.5 31 L27.5 33.2 L29.7 34 L27.5 34.8 L26.5 37 L25.5 34.8 L23.3 34 L25.5 33.2 Z" stroke="${p.pop}" stroke-width="1.9"/>
+    <path d="M33.5 34 Q36 31.5 38.5 34" stroke="${p.main}" stroke-width="2.4"/>
+    <path d="M25.5 42.5 Q31.5 47 38 41" stroke="${p.blush}" stroke-width="2.6"/>
     `,
-    `<path d="M47 12 L48.2 14.8 L51 16 L48.2 17.2 L47 20 L45.8 17.2 L43 16 L45.8 14.8 Z" stroke="${p.pop}" stroke-width="1.9"/>`,
+    `<path d="M47 16 L48.2 18.8 L51 20 L48.2 21.2 L47 24 L45.8 21.2 L43 20 L45.8 18.8 Z" stroke="${p.pop}" stroke-width="1.9"/>`,
   );
 
   const laugh = makeMonkeyCursor(
     p,
     `
-    <!-- Happy upside-down squinted arcs + wide open coral giggle mouth -->
-    <path d="M20 51 Q23 56 26 51" stroke="${p.pop}" stroke-width="2.5"/>
-    <path d="M30 51 Q33 56 36 51" stroke="${p.pop}" stroke-width="2.5"/>
-    <path d="M22.5 45 Q28 35.5 33.5 45 Q28 43 22.5 45 Z" stroke="${p.blush}" stroke-width="2.6"/>
+    <!-- Upright squinted ^ ^ laugh arcs + open coral giggle grin -->
+    <path d="M23.5 35.5 Q26.5 30.5 29.5 35.5" stroke="${p.pop}" stroke-width="2.5"/>
+    <path d="M32.5 35.5 Q35.5 30.5 38.5 35.5" stroke="${p.pop}" stroke-width="2.5"/>
+    <path d="M25.5 41 Q31 49.5 36.5 41 Q31 43 25.5 41 Z" stroke="${p.blush}" stroke-width="2.5"/>
     `,
     `
-    <path d="M48 33 L52 31 M49 41 L53 41 M45 60 L49 63" stroke="${p.pop}" stroke-width="2"/>
-    <path d="M8 58 L4 61 M6 34 L3 32" stroke="${p.mint}" stroke-width="2"/>
+    <path d="M49 28 L53 25 M51 36 L54 36 M48 48 L52 51" stroke="${p.pop}" stroke-width="2"/>
+    <path d="M10 60 L6 63 M8 31 L4 29" stroke="${p.mint}" stroke-width="2"/>
     `,
   );
 
   const dizzy = makeMonkeyCursor(
     p,
     `
-    <!-- Silly spiral eyes + wavy upside-down squiggle mouth -->
-    <path d="M23 52 m-3 0 a3 3 0 1 0 6 0 a1.8 1.8 0 1 0 -3.6 0" stroke="${p.alt}" stroke-width="2"/>
-    <path d="M33 52 m-3 0 a3 3 0 1 0 6 0 a1.8 1.8 0 1 0 -3.6 0" stroke="${p.alt}" stroke-width="2"/>
-    <path d="M22 43 Q25 40 28 43 Q31 46 34 43" stroke="${p.blush}" stroke-width="2.4"/>
+    <!-- Upright spiral doodle eyes + wavy squiggle mouth -->
+    <path d="M26.5 34 m-3 0 a3 3 0 1 0 6 0 a1.8 1.8 0 1 0 -3.6 0" stroke="${p.alt}" stroke-width="2"/>
+    <path d="M35.5 34 m-3 0 a3 3 0 1 0 6 0 a1.8 1.8 0 1 0 -3.6 0" stroke="${p.alt}" stroke-width="2"/>
+    <path d="M25.5 43 Q28.2 40 31 43 Q33.8 46 36.5 43" stroke="${p.blush}" stroke-width="2.4"/>
     `,
-    `<path d="M22 64 L20 67 M34 64 L36 67" stroke="${p.pop}" stroke-width="2"/>`,
+    `<path d="M25 18 L23 15 M38 18 L40 15" stroke="${p.pop}" stroke-width="2"/>`,
   );
 
   return { idle, smirk, laugh, dizzy };
