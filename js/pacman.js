@@ -94,7 +94,7 @@ export function initPacman() {
     y: 15,
     dir: DIRS.left,
     nextDir: DIRS.left,
-    speed: 5.4,
+    speed: 5.6,
     mouth: 0.25,
   };
 
@@ -138,12 +138,12 @@ export function initPacman() {
     frightenedTimer = 0;
     ghostCombo = 0;
 
-    // 4 ghosts — staggered exit outside the house so gameplay starts exciting & fair
+    // 4 ghosts — rapid staggered exit for high-intensity arcade pacing
     ghosts = [
       { x: 9, y: 7, homeX: 9, homeY: 9, dir: DIRS.left, color: GHOST_COLORS[0], release: 0, inHouse: false, lastTileKey: '' },
-      { x: 8, y: 9, homeX: 8, homeY: 9, dir: DIRS.up, color: GHOST_COLORS[1], release: 1.5, inHouse: true, lastTileKey: '' },
-      { x: 9, y: 9, homeX: 9, homeY: 9, dir: DIRS.up, color: GHOST_COLORS[2], release: 3.2, inHouse: true, lastTileKey: '' },
-      { x: 10, y: 9, homeX: 10, homeY: 9, dir: DIRS.up, color: GHOST_COLORS[3], release: 4.8, inHouse: true, lastTileKey: '' },
+      { x: 8, y: 9, homeX: 8, homeY: 9, dir: DIRS.up, color: GHOST_COLORS[1], release: 0.7, inHouse: true, lastTileKey: '' },
+      { x: 9, y: 9, homeX: 9, homeY: 9, dir: DIRS.up, color: GHOST_COLORS[2], release: 1.5, inHouse: true, lastTileKey: '' },
+      { x: 10, y: 9, homeX: 10, homeY: 9, dir: DIRS.up, color: GHOST_COLORS[3], release: 2.3, inHouse: true, lastTileKey: '' },
     ];
   }
 
@@ -244,7 +244,7 @@ export function initPacman() {
         grid[py][px] = ' ';
         pelletsLeft--;
         addScore(50);
-        frightenedTimer = 6.5;
+        frightenedTimer = Math.max(2.8, 4.5 - (level - 1) * 0.35);
         ghostCombo = 0;
         playTone(260, 0.14, 'sine', 0.055);
       }
@@ -262,7 +262,7 @@ export function initPacman() {
 
   function updateGhosts(dt) {
     if (frightenedTimer > 0) frightenedTimer = Math.max(0, frightenedTimer - dt);
-    const baseSpeed = 3.25 + Math.min(2.0, (level - 1) * 0.35);
+    const baseSpeed = 4.35 + Math.min(2.6, (level - 1) * 0.42);
 
     for (let gi = 0; gi < ghosts.length; gi++) {
       const g = ghosts[gi];
@@ -272,10 +272,10 @@ export function initPacman() {
       }
 
       if (g.inHouse) {
-        // Guide smoothly straight out through gate to row 7
+        // Guide briskly out through gate to row 7
         const tx = 9;
         const ty = 7;
-        const s = 3.2 * dt;
+        const s = 4.4 * dt;
         if (Math.abs(g.x - tx) > 0.08) g.x += Math.sign(tx - g.x) * Math.min(s, Math.abs(tx - g.x));
         else if (Math.abs(g.y - ty) > 0.08) g.y += Math.sign(ty - g.y) * Math.min(s, Math.abs(ty - g.y));
         else {
@@ -288,7 +288,7 @@ export function initPacman() {
         continue;
       }
 
-      const speed = frightenedTimer > 0 ? baseSpeed * 0.62 : baseSpeed;
+      const speed = frightenedTimer > 0 ? baseSpeed * 0.68 : baseSpeed;
       const step = speed * dt;
       const cx = Math.round(g.x);
       const cy = Math.round(g.y);
@@ -317,18 +317,38 @@ export function initPacman() {
               return db - da;
             });
             g.dir = choices[0];
-          } else if (gi < 2 && Math.random() < 0.72) {
-            // Chaser ghosts target player or slightly ahead of player
-            const tx = gi === 0 ? player.x : player.x + player.dir.x * 2;
-            const ty = gi === 0 ? player.y : player.y + player.dir.y * 2;
-            choices.sort((a, b) => {
-              const da = Math.hypot(cx + a.x - tx, cy + a.y - ty);
-              const db = Math.hypot(cx + b.x - tx, cy + b.y - ty);
-              return da - db;
-            });
-            g.dir = choices[0];
           } else {
-            g.dir = choices[Math.floor(Math.random() * choices.length)];
+            // Coordinated 4-ghost hard-mode AI:
+            // 0 Coral: direct greedy chase (92%)
+            // 1 Violet: ambush 3 tiles ahead of Pac-Man (88%)
+            // 2 Cyan: pincer flank mirroring Coral through Pac-Man (82%)
+            // 3 Amber: hunts from afar, retreats slightly when close (78%)
+            const lead = ghosts[0];
+            const chance = [0.92, 0.88, 0.82, 0.78][gi] ?? 0.8;
+            if (Math.random() < chance) {
+              let tx = player.x;
+              let ty = player.y;
+              if (gi === 1) {
+                tx = player.x + player.dir.x * 3;
+                ty = player.y + player.dir.y * 3;
+              } else if (gi === 2 && lead) {
+                const aheadX = player.x + player.dir.x * 2;
+                const aheadY = player.y + player.dir.y * 2;
+                tx = aheadX + (aheadX - lead.x);
+                ty = aheadY + (aheadY - lead.y);
+              } else if (gi === 3 && Math.hypot(g.x - player.x, g.y - player.y) < 5) {
+                tx = 1;
+                ty = ROWS - 2;
+              }
+              choices.sort((a, b) => {
+                const da = Math.hypot(cx + a.x - tx, cy + a.y - ty);
+                const db = Math.hypot(cx + b.x - tx, cy + b.y - ty);
+                return da - db;
+              });
+              g.dir = choices[0];
+            } else {
+              g.dir = choices[Math.floor(Math.random() * choices.length)];
+            }
           }
         }
       }
@@ -346,7 +366,8 @@ export function initPacman() {
           g.x = g.homeX;
           g.y = g.homeY;
           g.inHouse = true;
-          g.release = 2.0;
+          g.lastTileKey = '';
+          g.release = 1.2;
           playTone(740, 0.12, 'square', 0.045);
           syncHUD(`Ghost cleared! +${200 * Math.pow(2, ghostCombo - 1)}`);
         } else {

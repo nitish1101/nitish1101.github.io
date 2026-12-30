@@ -53,6 +53,14 @@ export const TRACKS = [
     spotifyId: '0VjIjW4GlUZAMYd2vXMi3b',
   },
   {
+    id: 'flower-in-a-hurricane',
+    title: 'Flower In A Hurricane',
+    artist: 'Justice, Tame Impala, SZA & King Gizzard',
+    group: 'chill',
+    album: 'GTAVI: Original Score',
+    spotifyId: '4HCOHRCSQelz2GPX8iTamO',
+  },
+  {
     id: 'sunflower',
     title: 'Sunflower',
     artist: 'Post Malone, Swae Lee',
