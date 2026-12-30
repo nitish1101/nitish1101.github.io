@@ -340,6 +340,7 @@ main {
 }
 
 .brand-mark {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -386,6 +387,7 @@ main {
 
 .nav-primary {
   position: relative;
+  min-width: 0;
 }
 
 .nav-list {
@@ -482,6 +484,7 @@ main {
 }
 
 .nav-actions {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -544,6 +547,41 @@ main {
 /* Mobile Floating Bottom Dock */
 .mobile-dock {
   display: none;
+}
+
+/* Keep Search & Theme toggle always visible on narrow desktop / tablet landscape */
+@media (max-width: 1080px) {
+  .nav-dock {
+    gap: 0.45rem;
+    padding: 0.4rem 0.5rem 0.4rem 0.65rem;
+  }
+  .nav-link {
+    padding: 0.35rem 0.58rem;
+    font-size: 0.8125rem;
+  }
+  .nav-link--after-hours {
+    margin-left: 0.1rem;
+    padding-inline: 0.7rem;
+  }
+  .cmd-trigger .cmd-label,
+  .cmd-trigger kbd {
+    display: none;
+  }
+}
+
+/* Tablet portrait (761px–920px): keep compact nav + NG badge + Search & Theme icons */
+@media (min-width: 761px) and (max-width: 920px) {
+  .brand-mark > span:last-child {
+    display: none;
+  }
+  .nav-link {
+    padding: 0.35rem 0.46rem;
+    font-size: 0.8rem;
+  }
+  .nav-link--after-hours {
+    padding-inline: 0.6rem;
+    gap: 0.35rem;
+  }
 }
 
 @media (max-width: 760px) {
