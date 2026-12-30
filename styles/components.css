@@ -1755,6 +1755,10 @@
   padding-left: 1rem;
 }
 
+.terminal-line--indent-2 {
+  padding-left: 2rem;
+}
+
 .terminal-prompt {
   color: var(--emerald);
   flex-shrink: 0;
