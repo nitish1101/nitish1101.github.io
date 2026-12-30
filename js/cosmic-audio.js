@@ -87,16 +87,37 @@ export function createCosmicAudio({ onStateChange } = {}) {
     emit(isIntroSoundEnabled() ? 'idle' : 'off');
   }
 
-  function setMuted(muted) {
+  function seekTo(sec) {
+    if (sec === null || sec < 0) return;
+    const apply = () => {
+      try {
+        const cap = Number.isFinite(audio.duration) ? Math.max(0, audio.duration - 0.1) : 8.2;
+        const target = Math.min(sec, cap);
+        if (Math.abs(audio.currentTime - target) > 0.35) {
+          audio.currentTime = target;
+        }
+      } catch { /* ignore */ }
+    };
+    if (audio.readyState >= 1) apply();
+    else audio.addEventListener('loadedmetadata', apply, { once: true });
+    audio.addEventListener('playing', apply, { once: true });
+  }
+
+  function setMuted(muted, syncSec = null) {
     const nextMuted = Boolean(muted);
     mutedByPolicy = false;
     audio.muted = nextMuted;
     if (nextMuted) {
+      audio.setAttribute('muted', '');
       emit('off');
       return state;
     }
+    audio.removeAttribute('muted');
+    if (syncSec !== null && (audio.paused || Math.abs(audio.currentTime - syncSec) > 0.45)) {
+      seekTo(syncSec);
+    }
     if (audio.paused && !audio.ended) {
-      // If cold playback had stopped or was blocked, kick it off without resetting currentTime
+      // If cold playback had stopped or was blocked, kick it off synced to current intro time
       audio.play()
         .then(() => {
           if (!audio.paused && !audio.muted) emit('playing');
@@ -118,18 +139,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
     audio.muted = false;
 
     if (seekSec !== null && seekSec >= 0) {
-      const applySeek = () => {
-        try {
-          const cap = Number.isFinite(audio.duration) ? Math.max(0, audio.duration - 0.1) : 8.2;
-          const target = Math.min(seekSec, cap);
-          if (Math.abs(audio.currentTime - target) > 0.2) {
-            audio.currentTime = target;
-          }
-        } catch { /* ignore */ }
-      };
-      if (audio.readyState >= 1) applySeek();
-      else audio.addEventListener('loadedmetadata', applySeek, { once: true });
-      audio.addEventListener('playing', applySeek, { once: true });
+      seekTo(seekSec);
     } else if (restart && audio.readyState >= 1 && audio.currentTime > 0.08) {
       try {
         audio.currentTime = 0;
@@ -145,6 +155,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
       // Fall back to muted background playback so unmuting later never restarts from 0
       mutedByPolicy = true;
       audio.muted = true;
+      audio.setAttribute('muted', '');
       try { audio.play(); } catch { /* ignore */ }
       emit('blocked');
       return state;
@@ -163,6 +174,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
           // Keep track running muted if Chrome blocks unmuted cold autoplay
           mutedByPolicy = true;
           audio.muted = true;
+          audio.setAttribute('muted', '');
           audio.play().catch(() => { /* ignore */ });
           emit('blocked');
         });

@@ -622,8 +622,9 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       cosmicAudio.setMuted(true);
       syncSoundBtn('off');
     } else {
+      const elapsed = Math.max(0, (performance.now() - introStartPerf) / 1000);
       audioSyncedOnce = true;
-      cosmicAudio.setMuted(false);
+      cosmicAudio.setMuted(false, Math.min(elapsed, INTRO_DURATION_SEC - 0.15));
       syncSoundBtn(cosmicAudio.isRunning() && !cosmicAudio.isMuted() ? 'playing' : 'blocked');
     }
   }
@@ -664,7 +665,8 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       e.preventDefault();
       finishIntro({ skipped: true });
     } else if (isIntroRunning && cosmicAudio.isEnabled() && (cosmicAudio.isMuted() || !cosmicAudio.isRunning())) {
-      cosmicAudio.setMuted(false);
+      const elapsed = Math.max(0, (performance.now() - introStartPerf) / 1000);
+      cosmicAudio.setMuted(false, Math.min(elapsed, INTRO_DURATION_SEC - 0.15));
     }
   });
 
