@@ -324,3 +324,118 @@
     justify-content: center;
   }
 }
+
+/* ---------- Floating Corner Mini-Player ---------- */
+.mini-sound-widget {
+  position: fixed;
+  right: clamp(0.85rem, 2vw, 1.5rem);
+  bottom: clamp(0.85rem, 2vw, 1.5rem);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  transition: opacity 0.3s ease, transform 0.35s var(--ease-orbital);
+}
+
+html.intro-playing .mini-sound-widget {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 1rem, 0);
+}
+
+.mini-sound-widget.is-dimmed {
+  opacity: 0.25;
+}
+
+.mini-sound-widget.is-dimmed:hover,
+.mini-sound-widget.is-dimmed:focus-within {
+  opacity: 1;
+}
+
+.mini-sound-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in oklab, var(--emerald) 55%, var(--border-strong));
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.36), 0 0 22px color-mix(in oklab, var(--emerald) 18%, transparent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.22s ease, transform 0.28s var(--ease-orbital), box-shadow 0.24s ease;
+}
+
+.mini-sound-fab:hover {
+  border-color: var(--emerald);
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.42), 0 0 28px color-mix(in oklab, var(--emerald) 30%, transparent);
+}
+
+.mini-fab-mobile {
+  display: none;
+}
+
+.mini-sound-panel {
+  width: min(calc(100vw - 1.75rem), 21rem);
+  padding: 0.65rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mini-sound-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+}
+
+.mini-sound-more {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.mini-sound-more:hover {
+  text-decoration: underline;
+}
+
+.mini-spotify-iframe {
+  width: 100%;
+  height: 80px;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #121212;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .mini-sound-widget {
+    bottom: 4.85rem;
+    right: 0.75rem;
+    left: auto;
+  }
+  .mini-fab-desktop {
+    display: none;
+  }
+  .mini-fab-mobile {
+    display: inline;
+  }
+}
