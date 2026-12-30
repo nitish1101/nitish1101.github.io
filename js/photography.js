@@ -16,8 +16,8 @@ export const PHOTO_SLOTS = [
     src: 'assets/img/photography/shot-01.webp',
     tone: 'twilight',
     frame: '01',
-    title: 'Stillness at Blue Hour',
-    caption: 'Lotus pond & silhouette under dusk clouds',
+    title: 'Look at the Stars',
+    caption: 'Coldplay · Framed print',
     meta: 'FRAME 01',
   },
   {
@@ -113,13 +113,9 @@ export function initPhotographyCarousel() {
               </svg>
             </div>
           </div>
-          <p class="photo-ig-eyebrow mono">End of Roll · More Frames</p>
-          <h3 class="photo-ig-handle">@${INSTAGRAM_HANDLE}</h3>
-          <p class="photo-ig-desc">
-            See the full visual feed, stories, and latest photography shots on Instagram.
-          </p>
+          <h3 class="photo-ig-handle">Catch me up here</h3>
           <a class="btn btn-primary photo-ig-btn" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">
-            Follow @${INSTAGRAM_HANDLE} ↗
+            @${INSTAGRAM_HANDLE} ↗
           </a>
         </div>
       </div>
