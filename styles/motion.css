@@ -268,16 +268,23 @@
   transition: color 0.35s ease;
 }
 
+.intro-callsign:empty,
+.intro-sub:empty {
+  display: none;
+}
+
 .intro-wordmark {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 1.35rem + 3vw, 3.85rem);
+  font-size: clamp(2.4rem, 1.5rem + 7.2vw, 6.2rem);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.04;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
   color: #f8fafc;
+  transform-origin: center center;
   text-shadow:
-    0 6px 32px rgb(0 0 0 / 0.72),
-    0 0 38px color-mix(in oklab, var(--intro-accent) 42%, transparent);
+    0 8px 36px rgb(0 0 0 / 0.78),
+    0 0 46px color-mix(in oklab, var(--intro-accent) 52%, transparent);
 }
 
 .intro-sub {
@@ -384,10 +391,10 @@ html.intro-playing .mobile-dock {
 }
 
 @keyframes intro-word-cut {
-  0%   { opacity: 0; transform: translate3d(0, 1.15rem, 0) scale(1.22); letter-spacing: 0.08em; }
-  22%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); letter-spacing: -0.025em; }
-  88%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03); }
-  100% { opacity: 1; transform: translate3d(0, -0.15rem, 0) scale(1.05); }
+  0%   { opacity: 0; transform: translate3d(0, 1.15rem, 0) scale(1.24); letter-spacing: 0.18em; }
+  22%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); letter-spacing: 0.06em; }
+  88%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03); letter-spacing: 0.06em; }
+  100% { opacity: 1; transform: translate3d(0, -0.1rem, 0) scale(1.05); letter-spacing: 0.06em; }
 }
 
 @keyframes intro-call-cut {
@@ -450,10 +457,17 @@ html.intro-playing .mobile-dock {
   100% { opacity: 1; transform: scale(1.04); }
 }
 
+@keyframes intro-orbit-zoom {
+  0%   { opacity: 1; transform: scale(1); letter-spacing: 0.06em; }
+  45%  { opacity: 1; transform: scale(1.85); letter-spacing: 0.12em; }
+  82%  { opacity: 0.96; transform: scale(3.4); letter-spacing: 0.2em; }
+  100% { opacity: 0; transform: scale(4.8); letter-spacing: 0.24em; }
+}
+
 @keyframes intro-rings-exit {
   0%   { opacity: 1; transform: scale(1); }
-  65%  { opacity: 0.85; transform: scale(3.4); }
-  100% { opacity: 0; transform: scale(5.6); }
+  72%  { opacity: 0.92; transform: scale(2.35); }
+  100% { opacity: 0; transform: scale(3.5); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -483,6 +497,10 @@ html.intro-playing .mobile-dock {
   }
   .intro-overlay.is-active .intro-wordmark.is-cut {
     animation: intro-word-cut 0.62s var(--ease-orbital) both;
+  }
+  .intro-overlay.is-active .intro-wordmark.is-orbit-zoom,
+  .intro-overlay .intro-wordmark.is-orbit-zoom {
+    animation: intro-orbit-zoom 1.48s cubic-bezier(0.5, 0, 0.2, 1) both;
   }
   .intro-overlay.is-active .intro-callsign.is-cut-fast,
   .intro-overlay.is-active .intro-sub.is-cut-fast {

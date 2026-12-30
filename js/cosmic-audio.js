@@ -1,8 +1,8 @@
 /* ==========================================================================
    Intro Audio Engine (assets/audio/intro.mp3)
-   - Plays the trimmed 11.35s orchestral intro track at crisp full volume
+   - Plays the trimmed 8.35s orchestral intro track (first 4s & last 3s cut)
    - Exposes currentTime() so visual cuts stay locked to the soundtrack
-   - Automatic smooth tail fade-out over the final ~0.65s so the cut ends cleanly
+   - Smooth 0.22s head fade-in & 0.6s tail fade-out so both cuts sound seamless
    - Races autoplay play() against a 180ms timeout so blocked cold loads report
      'blocked' accurately instead of hanging or falsely showing 'Sound: On'
    - Smooth volume fade-out on Skip / Esc / Pause
@@ -11,7 +11,8 @@
 const SOUND_PREF_KEY = 'ng_intro_sound_v2';
 const INTRO_AUDIO_SRC = 'assets/audio/intro.mp3';
 const BASE_VOLUME = 0.95;
-const TAIL_FADE_SEC = 0.65;
+const HEAD_FADE_SEC = 0.22;
+const TAIL_FADE_SEC = 0.6;
 
 export function isIntroSoundEnabled() {
   try {
@@ -47,9 +48,13 @@ export function createCosmicAudio() {
   function setTailFade(elapsedSec, totalSec) {
     if (fadeRaf || audio.paused || audio.ended) return;
     const remaining = totalSec - elapsedSec;
-    if (remaining <= TAIL_FADE_SEC) {
+    if (elapsedSec < HEAD_FADE_SEC) {
+      // Soft head fade-in so trimming the first 4s starts cleanly without a click
+      const k = Math.max(0.12, elapsedSec / HEAD_FADE_SEC);
+      audio.volume = BASE_VOLUME * Math.min(1, k);
+    } else if (remaining <= TAIL_FADE_SEC) {
+      // Smooth ease-out fade-out so trimming the last 3s resolves like a studio master
       const k = Math.max(0, remaining / TAIL_FADE_SEC);
-      // Smooth ease-out curve so the frame-trimmed cut resolves like a studio fade
       audio.volume = BASE_VOLUME * (k * k);
     } else if (audio.volume !== BASE_VOLUME) {
       audio.volume = BASE_VOLUME;

@@ -1,27 +1,26 @@
 /* ==========================================================================
-   Deep-Space Warp Starfield Canvas & 11.4s Climax Warship Intro Controller
+   Deep-Space Warp Starfield Canvas & 8.35s Orbit Warp Intro Controller
    - Pre-allocated star pool (zero GC hitches, compositor-smooth transforms)
-   - 8-act rapid cinematic sequence synced to assets/audio/intro.mp3 (11.35s)
-   - Rapid zoom-in portal fill-page transitions, radial hyperspace light beams,
-     cross lens-flares, and smooth non-strobing radial blooms
+   - Rapid word-by-word sequence synced to assets/audio/intro.mp3 (8.35s):
+     YOU -> ARE -> ENTERING -> MY -> ORBIT (rapid zoom-in into landing page)
+   - Portal zoom cuts, radial hyperspace light beams, cross lens-flares,
+     and smooth non-strobing radial blooms
    - Instant skip (Esc / button) & pauses cleanly on hidden tab / Pause motion
    ========================================================================== */
 
 import { createCosmicAudio } from './cosmic-audio.js';
 
 const STAR_COUNT = 320;
-const INTRO_DURATION_SEC = 11.35;
+const INTRO_DURATION_SEC = 8.35;
 
-// 8-act rapid climax warship choreography locked to the 11.35s audio cut
+// 6-act rapid sequence locked to the 8.35s trimmed track (first 4s & last 3s removed)
 const INTRO_ACTS = [
-  { start: 0.0,   end: 1.5,   mode: 'ignition',     callsign: 'ORBITAL COMMAND · STANDBY', title: 'ENGAGE',            sub: 'WARP DRIVE INITIALIZING',      warp: 30,  shake: 1.0 },
-  { start: 1.5,   end: 3.0,   mode: 'jump',         callsign: 'JUMP DRIVE · LOCKED',       title: 'HYPERSPACE',        sub: 'VELOCITY ESCALATING',          warp: 50,  shake: 1.9 },
-  { start: 3.0,   end: 4.45,  mode: 'alert',        callsign: 'SECTOR BREACH · FULL BURN', title: '100+ GLOBAL CCPS',  sub: 'ONE CANONICAL CORE',           warp: 64,  shake: 2.8 },
-  { start: 4.45,  end: 5.75,  mode: 'alert',        callsign: 'THROUGHPUT OVERDRIVE',      title: '20M+ TRADES / DAY', sub: 'KAFKA · AWS · DATABRICKS',     warp: 72,  shake: 3.1 },
-  { start: 5.75,  end: 7.05,  mode: 'climax',       callsign: 'AUTONOMOUS FLEET',          title: 'LANGGRAPH AGENTS',  sub: '5 SPECIALISTS · 95% FASTER',   warp: 80,  shake: 3.5 },
-  { start: 7.05,  end: 8.65,  mode: 'climax',       callsign: 'CLIMAX · MAXIMUM THRUST',   title: 'ORBITAL SCALE',     sub: 'ZERO-DOWNTIME SYSTEMS',        warp: 92,  shake: 4.4 },
-  { start: 8.65,  end: 10.15, mode: 'breakthrough', callsign: 'SYSTEMS ONLINE · ARRIVAL',  title: 'NITISH GUPTA',      sub: 'SDE-2 · DISTRIBUTED SYSTEMS & AI', warp: 38, shake: 2.6 },
-  { start: 10.15, end: 11.35, mode: 'landing',      callsign: 'BREACH COMPLETE',           title: 'ENTERING ORBIT',    sub: 'HYPERSPACE EXIT',              warp: 110, shake: 1.4 },
+  { start: 0.0,  end: 1.25, mode: 'ignition',     title: 'YOU',      warp: 34,  shake: 1.1 },
+  { start: 1.25, end: 2.5,  mode: 'jump',         title: 'ARE',      warp: 54,  shake: 2.0 },
+  { start: 2.5,  end: 3.9,  mode: 'alert',        title: 'ENTERING', warp: 70,  shake: 3.0 },
+  { start: 3.9,  end: 5.25, mode: 'climax',       title: 'MY',       warp: 86,  shake: 3.6 },
+  { start: 5.25, end: 6.8,  mode: 'breakthrough', title: 'ORBIT',    warp: 98,  shake: 4.2 },
+  { start: 6.8,  end: 8.35, mode: 'landing',      title: 'ORBIT',    warp: 118, shake: 1.8 },
 ];
 
 export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
@@ -104,6 +103,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   function resetFxClasses() {
     portalEl?.classList.remove('is-zoom-cut', 'is-zoom-final');
     ringsEl?.classList.remove('is-punch-zoom', 'is-exit-dive');
+    wordmarkEl?.classList.remove('is-orbit-zoom', 'is-cut');
     flashEl?.classList.remove('is-blooming', 'is-pulse');
     beamsEl?.classList.remove('is-surging');
     slashEl?.classList.remove('is-sweeping');
@@ -119,54 +119,47 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     targetWarp = act.warp;
     shakeAmp = act.shake;
 
-    if (callsignEl) callsignEl.textContent = act.callsign;
-    if (wordmarkEl) wordmarkEl.textContent = act.title;
-    if (subEl) subEl.textContent = act.sub;
+    if (callsignEl) callsignEl.textContent = act.callsign || '';
+    if (subEl) subEl.textContent = act.sub || '';
+    if (wordmarkEl && wordmarkEl.textContent !== act.title) {
+      wordmarkEl.textContent = act.title;
+    }
 
-    // Crisp beat-cut typography on every act change
-    pulseElement(wordmarkEl, 'is-cut');
-    pulseElement(callsignEl, 'is-cut-fast');
-    pulseElement(subEl, 'is-cut-fast');
+    if (actIdx < 5) {
+      // Rapid crisp word-cut entrance for YOU -> ARE -> ENTERING -> MY -> ORBIT
+      wordmarkEl?.classList.remove('is-orbit-zoom');
+      pulseElement(wordmarkEl, 'is-cut');
+    }
 
     if (actIdx === 1) {
-      // Jump into hyperspace: rapid portal zoom + slash
+      // ARE: rapid portal zoom + diagonal lens flare
       pulseElement(slashEl, 'is-sweeping');
       pulseElement(portalEl, 'is-zoom-cut');
       pulseElement(ringsEl, 'is-punch-zoom');
     } else if (actIdx === 2) {
-      // Sector breach: amber shockwave + soft pulse light flare + surging beams
+      // ENTERING: amber shockwave + soft radial pulse + surging beams
       pulseElement(shockEl, 'is-bursting');
       pulseElement(flashEl, 'is-pulse');
       pulseElement(beamsEl, 'is-surging');
     } else if (actIdx === 3) {
-      // Throughput overdrive: dual cross-flare + zoom cut
+      // MY: emerald/cyan overdrive cross-flare + zoom cut
       pulseElement(slashEl, 'is-sweeping');
       pulseElement(slash2El, 'is-sweeping-cross');
       pulseElement(portalEl, 'is-zoom-cut');
       pulseElement(ringsEl, 'is-punch-zoom');
     } else if (actIdx === 4) {
-      // Autonomous fleet: emerald surge + shockwave + soft pulse flare
+      // ORBIT: shockwave lock-on + surging beams + cross-flare
       pulseElement(shockEl, 'is-bursting');
-      pulseElement(flashEl, 'is-pulse');
       pulseElement(beamsEl, 'is-surging');
+      pulseElement(slash2El, 'is-sweeping-cross');
+      pulseElement(ringsEl, 'is-punch-zoom');
     } else if (actIdx === 5) {
-      // Climax maximum thrust: dual cross-flare + shockwave + rapid zoom
-      pulseElement(slashEl, 'is-sweeping');
-      pulseElement(slash2El, 'is-sweeping-cross');
-      pulseElement(shockEl, 'is-bursting');
-      pulseElement(portalEl, 'is-zoom-cut');
-      pulseElement(ringsEl, 'is-punch-zoom');
-    } else if (actIdx === 6) {
-      // Breakthrough arrival: NITISH GUPTA + shockwave + beams + cross flare
-      pulseElement(shockEl, 'is-bursting');
-      pulseElement(beamsEl, 'is-surging');
-      pulseElement(slash2El, 'is-sweeping-cross');
-      pulseElement(ringsEl, 'is-punch-zoom');
-    } else if (actIdx === 7) {
-      // Final page-filling zoom-in transition bursting straight into the hero
+      // ORBIT finale: zooms straight into camera filling the screen into landing page!
+      wordmarkEl?.classList.remove('is-cut');
       portalEl?.classList.remove('is-zoom-cut');
       ringsEl?.classList.remove('is-punch-zoom');
       flashEl?.classList.remove('is-pulse');
+      pulseElement(wordmarkEl, 'is-orbit-zoom');
       pulseElement(portalEl, 'is-zoom-final');
       pulseElement(ringsEl, 'is-exit-dive');
       pulseElement(flashEl, 'is-blooming');
@@ -283,7 +276,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       return;
     }
 
-    // Smooth studio tail fade-out over the last ~0.65s of the trimmed MP3
+    // Smooth studio head fade-in & tail fade-out on the trimmed 8.35s MP3
     cosmicAudio.setTailFade(elapsed, INTRO_DURATION_SEC);
 
     const pct = Math.min(1, elapsed / INTRO_DURATION_SEC);
@@ -415,7 +408,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     cosmicAudio.play({ force: true, restart: true }).then((nextState) => {
       syncSoundBtn(nextState);
       if (nextState === 'playing' && isIntroRunning) {
-        // Restart the 11.4s climax timeline from 0.0s in exact lockstep with the MP3
+        // Restart the 8.35s orbit warp timeline from 0.0s in exact lockstep with the MP3
         restartTimeline();
       }
     });
