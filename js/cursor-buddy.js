@@ -50,27 +50,25 @@ const PALETTES = {
 };
 
 function makeDoodleCursor(pal, faceSvg, extraSvg = '') {
-  // Pure outlines only (fill="none") — left horn/ear tip at (7,5) acts as precise pointer hotspot
+  // Pure outlines only (fill="none") — sharp arrow-pointer tip at (2,2) => CSS hotspot (1,1)
   const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Playful outlined doodle head + pointy left ear tip (hotspot) -->
-  <path d="M7 5 L23 17 Q33 13 43 18 L54 9 L50 25 Q56 36 49 46 Q33 56 15 47 Q8 36 12 24 Z"
-    stroke="${pal.main}" stroke-width="3.2" fill="none"/>
-  <!-- Cute inner ear doodle ticks -->
-  <path d="M13 13 L18 20" stroke="${pal.alt}" stroke-width="2.2"/>
-  <path d="M49 16 L44 22" stroke="${pal.alt}" stroke-width="2.2"/>
-  <!-- Tiny curly top hair squiggle -->
-  <path d="M30 14 Q34 5 39 11 Q42 15 37 16" stroke="${pal.pop}" stroke-width="2.6"/>
-  <!-- Waving stubby doodle hands -->
-  <path d="M11 40 Q4 44 6 50" stroke="${pal.alt}" stroke-width="2.6"/>
-  <path d="M51 40 Q58 43 56 49" stroke="${pal.mint}" stroke-width="2.6"/>
-  <!-- Rosy scribble blush lines (pure outline hatches) -->
-  <path d="M16 37 L19 41 M20 37 L23 41" stroke="${pal.blush}" stroke-width="2"/>
-  <path d="M41 37 L44 41 M45 37 L48 41" stroke="${pal.blush}" stroke-width="2"/>
+  <!-- Sharp arrow-pointer head flowing smoothly into a playful outlined doodle face -->
+  <path d="M2 2 L41 19 Q55 25 53 40 Q51 54 34 56 Q18 57 12 43 Z"
+    stroke="${pal.main}" stroke-width="3.4" fill="none"/>
+  <!-- Crisp amber tip-band accent making click precision unmistakable -->
+  <path d="M8.5 16 Q14 13 18 8.5" stroke="${pal.pop}" stroke-width="2.6"/>
+  <!-- Tiny curly top hair squiggle on outer edge -->
+  <path d="M44 20 Q49 11 55 16 Q57 19 52 21" stroke="${pal.alt}" stroke-width="2.4"/>
+  <!-- Waving stubby doodle hand -->
+  <path d="M51 45 Q58 47 57 53" stroke="${pal.mint}" stroke-width="2.6"/>
+  <!-- Rosy scribble blush hatches -->
+  <path d="M18 39 L20.5 43 M22 39 L24.5 43" stroke="${pal.blush}" stroke-width="2"/>
+  <path d="M41 39 L43.5 43 M45 39 L47.5 43" stroke="${pal.blush}" stroke-width="2"/>
   ${faceSvg}
   ${extraSvg}
 </svg>`.trim();
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 5 4`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 1 1`;
 }
 
 function buildCursorSet(theme) {
@@ -80,39 +78,39 @@ function buildCursorSet(theme) {
     p,
     `
     <!-- Goofy cheerful eyes + crooked playful brow -->
-    <circle cx="24" cy="30" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
-    <circle cx="40" cy="30" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
-    <path d="M20 23 L27 25" stroke="${p.alt}" stroke-width="2.4"/>
-    <path d="M37 24.5 L44 23" stroke="${p.alt}" stroke-width="2.4"/>
+    <circle cx="26" cy="33" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
+    <circle cx="40" cy="33" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
+    <path d="M22 26.5 L29 28" stroke="${p.alt}" stroke-width="2.4"/>
+    <path d="M37 27.5 L44 26" stroke="${p.alt}" stroke-width="2.4"/>
     <!-- Cheeky doodle smirk -->
-    <path d="M26 39 Q32 45 39 38" stroke="${p.blush}" stroke-width="2.8"/>
+    <path d="M27 42.5 Q33 48 40 41.5" stroke="${p.blush}" stroke-width="2.8"/>
     `,
   );
 
   const smirk = makeDoodleCursor(
     p,
     `
-    <!-- One sparkling star eye + cheeky raised amber brow -->
-    <path d="M24 26 L25.4 29 L28.5 30 L25.4 31 L24 34 L22.6 31 L19.5 30 L22.6 29 Z" stroke="${p.pop}" stroke-width="2.2"/>
-    <path d="M36 30 Q40 27 44 30" stroke="${p.main}" stroke-width="2.6"/>
-    <path d="M19 22 Q24 19 28 22.5" stroke="${p.pop}" stroke-width="2.4"/>
+    <!-- Sparkling star eye + raised amber brow -->
+    <path d="M26 29 L27.3 32 L30.2 33 L27.3 34 L26 37 L24.7 34 L21.8 33 L24.7 32 Z" stroke="${p.pop}" stroke-width="2.2"/>
+    <path d="M36 33 Q40 30 44 33" stroke="${p.main}" stroke-width="2.6"/>
+    <path d="M21 25 Q26 22 30 25.5" stroke="${p.pop}" stroke-width="2.4"/>
     <!-- Sly crooked grin -->
-    <path d="M25 40 Q33 46 41 37" stroke="${p.blush}" stroke-width="2.9"/>
+    <path d="M26 43 Q34 49 42 40.5" stroke="${p.blush}" stroke-width="2.9"/>
     `,
-    `<path d="M58 10 L59.4 13 L62 14 L59.4 15 L58 18 L56.6 15 L54 14 L56.6 13 Z" stroke="${p.pop}" stroke-width="1.9"/>`,
+    `<path d="M58 6 L59.4 9 L62 10 L59.4 11 L58 14 L56.6 11 L54 10 L56.6 9 Z" stroke="${p.pop}" stroke-width="1.9"/>`,
   );
 
   const laugh = makeDoodleCursor(
     p,
     `
     <!-- Squinted happy ^ ^ arcs + open outlined giggle grin -->
-    <path d="M19 32 Q24 25 29 32" stroke="${p.pop}" stroke-width="2.8"/>
-    <path d="M35 32 Q40 25 45 32" stroke="${p.pop}" stroke-width="2.8"/>
-    <path d="M24 38 Q32 49 40 38 Q32 40.5 24 38 Z" stroke="${p.blush}" stroke-width="2.8"/>
+    <path d="M21 35 Q26 28 31 35" stroke="${p.pop}" stroke-width="2.8"/>
+    <path d="M35 35 Q40 28 45 35" stroke="${p.pop}" stroke-width="2.8"/>
+    <path d="M25 41.5 Q33 52 41 41.5 Q33 44 25 41.5 Z" stroke="${p.blush}" stroke-width="2.8"/>
     `,
     `
     <path d="M57 8 L61 4 M60 15 L63 15 M55 21 L59 24" stroke="${p.pop}" stroke-width="2.1"/>
-    <path d="M10 52 L6 56 M26 57 L26 61 M42 56 L45 60" stroke="${p.mint}" stroke-width="2.1"/>
+    <path d="M10 53 L6 57 M26 59 L26 62 M43 58 L46 61" stroke="${p.mint}" stroke-width="2.1"/>
     `,
   );
 
@@ -120,9 +118,9 @@ function buildCursorSet(theme) {
     p,
     `
     <!-- Silly spiral doodle eyes + wavy squiggle mouth -->
-    <path d="M24 30 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
-    <path d="M40 30 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
-    <path d="M25 41 Q28 37.5 32 41 Q36 44.5 39 41" stroke="${p.blush}" stroke-width="2.6"/>
+    <path d="M26 33 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
+    <path d="M40 33 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
+    <path d="M26 44 Q29 40.5 33 44 Q37 47.5 40 44" stroke="${p.blush}" stroke-width="2.6"/>
     `,
     `<path d="M27 7 L31 3 M36 6 L39 2" stroke="${p.pop}" stroke-width="2.2"/>`,
   );
