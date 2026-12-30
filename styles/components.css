@@ -352,41 +352,6 @@
   color: #cbd5e1;
 }
 
-.stage-telemetry-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.stage-telemetry-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--surface) 88%, transparent);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
-}
-
-.stage-telemetry-chip strong {
-  color: var(--accent);
-}
-
-@media (max-width: 460px) {
-  .stage-telemetry-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .stage-telemetry-chip:last-child {
-    grid-column: span 2;
-  }
-}
-
 /* Mini Live Topology Panel inside Hero */
 .mini-topology {
   aspect-ratio: 1 / 1;
@@ -396,34 +361,12 @@
   padding: 1rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.75rem;
+  justify-content: center;
 }
 
 .mini-topo-svg {
   width: 100%;
   height: auto;
-  flex: 1;
-}
-
-.mini-topo-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-}
-
-.mini-topo-stat {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--ink-muted);
-}
-
-.mini-topo-stat strong {
-  display: block;
-  font-size: 0.9rem;
-  color: var(--ink);
 }
 
 @media (max-width: 900px) {
@@ -438,65 +381,7 @@
 }
 
 /* ==========================================================================
-   2. Telemetry Bento Strip
-   ========================================================================== */
-.metrics-section {
-  padding-block: 1rem 3rem;
-}
-
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.9rem;
-}
-
-.metric-card {
-  padding: 1.3rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.metric-value {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.35rem + 1.2vw, 2.35rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.metric-card:nth-child(2) .metric-value { color: var(--accent); }
-.metric-card:nth-child(4) .metric-value { color: var(--emerald); }
-.metric-card:nth-child(6) .metric-value { color: var(--accent-2); }
-
-.metric-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.metric-detail {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-}
-
-@media (max-width: 960px) {
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 480px) {
-  .metrics-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ==========================================================================
-   3. Interactive Architecture Pipeline Explorer & Case Studies
+   2. Interactive Architecture Pipeline Explorer & Case Studies
    ========================================================================== */
 .pipeline-shell {
   padding: clamp(1.1rem, 1rem + 1vw, 1.75rem);
