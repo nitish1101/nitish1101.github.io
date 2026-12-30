@@ -50,26 +50,29 @@ const space = createSpaceEngine({
   soundBtn: document.getElementById('intro-sound-btn'),
 });
 
-/* ---------- Theme Engine (Deep Space Dark Default + System Support) ---------- */
+/* ---------- Theme Engine (Daylight Observatory Light Default + System Support) ---------- */
+const THEME_STORAGE_KEY = 'ng_theme_v2';
 const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
 const themeToggleBtn = document.getElementById('theme-toggle');
 const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 function getStoredTheme() {
   try {
-    return localStorage.getItem('theme');
+    return localStorage.getItem(THEME_STORAGE_KEY);
   } catch {
     return null;
   }
 }
 
 function getEffectiveScheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  if (cur === 'dark' || cur === 'light') return cur;
   const stored = getStoredTheme();
   if (stored === 'dark' || stored === 'light') return stored;
-  return systemDarkQuery.matches ? 'dark' : 'light';
+  return 'light';
 }
 
-function applyTheme(mode, announce = false) {
+function applyTheme(mode, announce = false, persist = announce) {
   const effective =
     mode === 'system' ? (systemDarkQuery.matches ? 'dark' : 'light') : mode;
 
@@ -78,11 +81,13 @@ function applyTheme(mode, announce = false) {
   }
   document.documentElement.setAttribute('data-theme', effective);
 
-  try {
-    if (mode === 'system') localStorage.removeItem('theme');
-    else localStorage.setItem('theme', mode);
-  } catch {
-    /* ignore storage block */
+  if (persist) {
+    try {
+      if (mode === 'system') localStorage.setItem(THEME_STORAGE_KEY, 'system');
+      else localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      /* ignore storage block */
+    }
   }
 
   if (themeToggleBtn) {
@@ -99,16 +104,16 @@ function applyTheme(mode, announce = false) {
 
 function toggleTheme() {
   const next = getEffectiveScheme() === 'dark' ? 'light' : 'dark';
-  applyTheme(next, true);
+  applyTheme(next, true, true);
 }
 
-applyTheme(getStoredTheme() || 'dark', false);
+applyTheme(getStoredTheme() || 'light', false, false);
 themeToggleBtn?.addEventListener('click', toggleTheme);
 systemDarkQuery.addEventListener('change', () => {
-  if (!getStoredTheme()) applyTheme('system', false);
+  if (getStoredTheme() === 'system') applyTheme('system', false, false);
 });
 window.addEventListener('storage', (event) => {
-  if (event.key === 'theme') applyTheme(event.newValue || 'dark', false);
+  if (event.key === THEME_STORAGE_KEY) applyTheme(event.newValue || 'light', false, false);
 });
 
 /* ---------- Ambient Motion Pause / Play Control (WCAG 2.2.2) ---------- */

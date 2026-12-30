@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark light" />
+  <meta name="color-scheme" content="light dark" />
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('theme') || 'dark';
+        var t = localStorage.getItem('ng_theme_v2') || 'light';
         var m = document.querySelector('meta[name="color-scheme"]');
         if (m) m.content = t === 'system' ? 'light dark' : t;
         var eff = t === 'system'
@@ -21,7 +21,7 @@
           document.documentElement.classList.add('hero-ready');
         }
       } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.setAttribute('data-theme', 'light');
         document.documentElement.classList.add('hero-ready');
       }
     })();
