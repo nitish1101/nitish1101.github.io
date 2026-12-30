@@ -523,7 +523,15 @@ main {
     color: var(--accent);
   }
   body {
-    padding-bottom: 5rem;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-dock a {
+    min-inline-size: 2.65rem;
+    padding: 0.25rem 0.26rem;
+    font-size: 0.6rem;
   }
 }
 
