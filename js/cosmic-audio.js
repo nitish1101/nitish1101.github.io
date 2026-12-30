@@ -1,33 +1,23 @@
 /* ==========================================================================
    Intro Audio Engine (assets/audio/intro.mp3)
-   - Plays the trimmed 8.35s orchestral intro track (first 4s & last 3s cut)
-   - Smooth 0.22s head fade-in & 0.6s tail fade-out so both cuts sound seamless
-   - Honest state updates via onStateChange() so slow Chrome decodes flip to
-     'playing' as soon as playback starts (never prematurely showing muted)
-   - Never sets currentTime=0 before metadata is ready (avoids aborting Chrome's
-     initial range fetch), and always tries unmuted playback first
+   - Always attempts unmuted playback fresh on every reload (mute only lasts
+     for the current intro run — never traps returning reloads muted)
+   - If Chrome blocks cold unmuted autoplay, keeps the track running muted in
+     the background so the first click unmutes mid-beat with zero restart
+   - Smooth 0.22s head fade-in & 0.6s tail fade-out on the 8.35s cut
    ========================================================================== */
 
-const SOUND_PREF_KEY = 'ng_intro_sound_v2';
 const INTRO_AUDIO_SRC = 'assets/audio/intro.mp3';
 const BASE_VOLUME = 0.95;
 const HEAD_FADE_SEC = 0.22;
 const TAIL_FADE_SEC = 0.6;
 
 export function isIntroSoundEnabled() {
-  try {
-    return localStorage.getItem(SOUND_PREF_KEY) !== 'off';
-  } catch {
-    return true;
-  }
+  return true;
 }
 
-export function setIntroSoundEnabled(enabled) {
-  try {
-    localStorage.setItem(SOUND_PREF_KEY, enabled ? 'on' : 'off');
-  } catch {
-    /* ignore storage block */
-  }
+export function setIntroSoundEnabled() {
+  /* Intentionally session-local so reloads always try unmuted by default */
 }
 
 export function createCosmicAudio({ onStateChange } = {}) {
@@ -36,8 +26,9 @@ export function createCosmicAudio({ onStateChange } = {}) {
   audio.muted = false;
   audio.volume = BASE_VOLUME;
 
-  let state = isIntroSoundEnabled() ? 'idle' : 'off';
+  let state = 'idle';
   let fadeRaf = null;
+  let mutedByPolicy = false;
 
   function emit(nextState) {
     if (state === nextState) return;
@@ -66,10 +57,10 @@ export function createCosmicAudio({ onStateChange } = {}) {
     }
   }
 
-  function stop({ fadeMs = 200 } = {}) {
+  function stop({ fadeMs = 200, resetTime = true } = {}) {
     cancelFade();
     if (audio.paused) {
-      if (audio.readyState >= 1 && audio.currentTime > 0.05) {
+      if (resetTime && audio.readyState >= 1 && audio.currentTime > 0.05) {
         try { audio.currentTime = 0; } catch { /* ignore */ }
       }
       audio.volume = BASE_VOLUME;
@@ -86,7 +77,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
       } else {
         fadeRaf = null;
         audio.pause();
-        if (audio.readyState >= 1) {
+        if (resetTime && audio.readyState >= 1) {
           try { audio.currentTime = 0; } catch { /* ignore */ }
         }
         audio.volume = BASE_VOLUME;
@@ -96,17 +87,60 @@ export function createCosmicAudio({ onStateChange } = {}) {
     emit(isIntroSoundEnabled() ? 'idle' : 'off');
   }
 
-  async function play({ force = false, restart = true } = {}) {
-    if (!force && !isIntroSoundEnabled()) {
+  function seekTo(sec) {
+    if (sec === null || sec < 0) return;
+    const apply = () => {
+      try {
+        const cap = Number.isFinite(audio.duration) ? Math.max(0, audio.duration - 0.1) : 8.2;
+        const target = Math.min(sec, cap);
+        if (Math.abs(audio.currentTime - target) > 0.35) {
+          audio.currentTime = target;
+        }
+      } catch { /* ignore */ }
+    };
+    if (audio.readyState >= 1) apply();
+    else audio.addEventListener('loadedmetadata', apply, { once: true });
+    audio.addEventListener('playing', apply, { once: true });
+  }
+
+  function setMuted(muted, syncSec = null) {
+    const nextMuted = Boolean(muted);
+    mutedByPolicy = false;
+    audio.muted = nextMuted;
+    if (nextMuted) {
+      audio.setAttribute('muted', '');
       emit('off');
       return state;
     }
+    audio.removeAttribute('muted');
+    if (syncSec !== null && (audio.paused || Math.abs(audio.currentTime - syncSec) > 0.45)) {
+      seekTo(syncSec);
+    }
+    if (audio.paused && !audio.ended) {
+      // If cold playback had stopped or was blocked, kick it off synced to current intro time
+      audio.play()
+        .then(() => {
+          if (!audio.paused && !audio.muted) emit('playing');
+        })
+        .catch(() => {
+          mutedByPolicy = true;
+          emit('blocked');
+        });
+    } else if (!audio.paused) {
+      emit('playing');
+    }
+    return state;
+  }
 
+  async function play({ force = false, restart = true, seekSec = null } = {}) {
+    mutedByPolicy = false;
     cancelFade();
-    audio.muted = false;
     audio.volume = BASE_VOLUME;
-    // Avoid resetting currentTime before metadata is ready so Chrome doesn't abort its initial fetch
-    if (restart && audio.readyState >= 1 && audio.currentTime > 0.08) {
+    audio.muted = false;
+
+    if (seekSec !== null && seekSec >= 0) {
+      seekTo(seekSec);
+    } else if (restart && audio.readyState >= 1 && audio.currentTime > 0.08) {
       try {
         audio.currentTime = 0;
       } catch {
@@ -118,6 +152,11 @@ export function createCosmicAudio({ onStateChange } = {}) {
     try {
       playPromise = audio.play();
     } catch {
+      // Fall back to muted background playback so unmuting later never restarts from 0
+      mutedByPolicy = true;
+      audio.muted = true;
+      audio.setAttribute('muted', '');
+      try { audio.play(); } catch { /* ignore */ }
       emit('blocked');
       return state;
     }
@@ -127,11 +166,17 @@ export function createCosmicAudio({ onStateChange } = {}) {
       playPromise
         .then(() => {
           settled = true;
-          if (!audio.paused) emit('playing');
+          mutedByPolicy = false;
+          if (!audio.paused) emit(audio.muted ? 'off' : 'playing');
         })
         .catch(() => {
           settled = true;
-          emit(isIntroSoundEnabled() ? 'blocked' : 'off');
+          // Keep track running muted if Chrome blocks unmuted cold autoplay
+          mutedByPolicy = true;
+          audio.muted = true;
+          audio.setAttribute('muted', '');
+          audio.play().catch(() => { /* ignore */ });
+          emit('blocked');
         });
 
       const result = await Promise.race([
@@ -140,28 +185,29 @@ export function createCosmicAudio({ onStateChange } = {}) {
       ]);
 
       if (result === 'ok' && !audio.paused) {
-        emit('playing');
+        emit(audio.muted ? 'off' : 'playing');
         return state;
       }
       if (!settled && audio.paused) {
-        emit(isIntroSoundEnabled() ? 'blocked' : 'off');
+        emit('blocked');
       } else if (result === 'err') {
-        emit(isIntroSoundEnabled() ? 'blocked' : 'off');
+        emit('blocked');
       }
       return state;
     }
 
-    emit(audio.paused ? 'blocked' : 'playing');
+    emit(audio.paused ? 'blocked' : (audio.muted ? (mutedByPolicy ? 'blocked' : 'off') : 'playing'));
     return state;
   }
 
   audio.addEventListener('playing', () => {
-    emit('playing');
+    emit(audio.muted ? (mutedByPolicy ? 'blocked' : 'off') : 'playing');
   });
 
   audio.addEventListener('ended', () => {
     audio.volume = BASE_VOLUME;
-    emit(isIntroSoundEnabled() ? 'idle' : 'off');
+    mutedByPolicy = false;
+    emit('idle');
   });
 
   audio.addEventListener('error', () => {
@@ -171,7 +217,9 @@ export function createCosmicAudio({ onStateChange } = {}) {
   return {
     play,
     stop,
+    setMuted,
     setTailFade,
+    isMuted: () => audio.muted,
     isRunning: () => !audio.paused && !audio.ended,
     getTimeSec: () => (audio.paused ? null : audio.currentTime),
     getState: () => state,

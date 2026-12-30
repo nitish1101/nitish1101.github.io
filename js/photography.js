@@ -13,36 +13,44 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/_nitishhgupta/';
 // Leaving `src: ''` renders a tasteful darkroom placeholder frame (never fake stock images).
 export const PHOTO_SLOTS = [
   {
-    src: 'assets/img/photography/shot-01.webp',
+    src: 'assets/img/photography/shot-03.webp',
+    tone: 'solstice',
+    title: 'By the Pine Lake',
+  },
+  {
+    src: 'assets/img/photography/shot-05.webp',
     tone: 'twilight',
-    frame: '01',
-    title: 'Look at the Stars',
-    caption: 'Coldplay · Framed print',
-    meta: 'FRAME 01',
+    title: 'Stillness at Blue Hour',
+  },
+  {
+    src: 'assets/img/photography/shot-08.webp',
+    tone: 'horizon',
+    title: 'First Light Over the Ridge',
+  },
+  {
+    src: 'assets/img/photography/shot-06.webp',
+    tone: 'cobalt',
+    title: 'Guardian Under the Clouds',
   },
   {
     src: 'assets/img/photography/shot-02.webp',
     tone: 'horizon',
-    frame: '02',
     title: 'Bangkok After Dark',
-    caption: 'Sukhumvit traffic & neon glow near Terminal 21',
-    meta: 'FRAME 02',
-  },
-  {
-    src: 'assets/img/photography/shot-03.webp',
-    tone: 'solstice',
-    frame: '03',
-    title: 'By the Pine Lake',
-    caption: 'Quiet lakeside pause framed through the trunks',
-    meta: 'FRAME 03',
   },
   {
     src: 'assets/img/photography/shot-04.webp',
     tone: 'cobalt',
-    frame: '04',
     title: 'Mist Over the Tea Hills',
-    caption: 'Tall slender trees rising out of emerald rows',
-    meta: 'FRAME 04',
+  },
+  {
+    src: 'assets/img/photography/shot-07.webp',
+    tone: 'solstice',
+    title: 'Quiet Company',
+  },
+  {
+    src: 'assets/img/photography/shot-01.webp',
+    tone: 'twilight',
+    title: 'Look at the Stars',
   },
 ];
 
@@ -61,7 +69,6 @@ export function initPhotographyCarousel() {
 
   const track = root.querySelector('.photo-track');
   const dotsWrap = root.querySelector('.photo-dots');
-  const counterEl = document.getElementById('photo-counter');
   const prevBtn = document.getElementById('photo-prev');
   const nextBtn = document.getElementById('photo-next');
   const viewport = root.querySelector('.photo-viewport');
@@ -75,7 +82,7 @@ export function initPhotographyCarousel() {
   const slidesHtml = PHOTO_SLOTS.map((p, i) => {
     const hasImg = Boolean(p.src);
     return `
-      <div class="photo-slide" data-slide-idx="${i}" role="group" aria-roledescription="slide" aria-label="Frame ${p.frame}: ${escapeHtml(p.title)}">
+      <div class="photo-slide" data-slide-idx="${i}" role="group" aria-roledescription="slide" aria-label="${escapeHtml(p.title)}">
         <div class="photo-frame photo-frame--${p.tone}${hasImg ? ' has-image' : ''}" ${hasImg ? `data-lightbox-idx="${i}" tabindex="0" role="button" aria-label="Open ${escapeHtml(p.title)} full size"` : ''}>
           ${
             hasImg
@@ -86,14 +93,11 @@ export function initPhotographyCarousel() {
                   <span class="photo-corner photo-corner--bl"></span>
                   <span class="photo-corner photo-corner--br"></span>
                   <span class="photo-reticle"></span>
-                  <span class="photo-frame-code mono">${escapeHtml(p.meta)}</span>
                 </div>`
           }
           <div class="photo-vignette" aria-hidden="true"></div>
           <div class="photo-caption">
-            <span class="photo-index mono">FRAME ${escapeHtml(p.frame)}</span>
             <h3 class="photo-title">${escapeHtml(p.title)}</h3>
-            <p class="photo-sub">${escapeHtml(p.caption)}</p>
           </div>
         </div>
       </div>`;
@@ -131,7 +135,7 @@ export function initPhotographyCarousel() {
     dotsWrap.innerHTML = slides
       .map((_, i) => {
         const isIg = i === igSlideIdx;
-        const label = isIg ? `Go to Instagram slide (@${INSTAGRAM_HANDLE})` : `Go to frame ${i + 1}`;
+        const label = isIg ? `Go to Instagram slide (@${INSTAGRAM_HANDLE})` : `Go to photo ${i + 1}`;
         return `<button type="button" class="photo-dot${isIg ? ' photo-dot--ig' : ''}" data-dot-idx="${i}" aria-label="${label}" aria-pressed="${i === 0}"></button>`;
       })
       .join('');
@@ -157,13 +161,6 @@ export function initPhotographyCarousel() {
     dotsWrap?.querySelectorAll('.photo-dot').forEach((d, i) => {
       d.setAttribute('aria-pressed', String(i === activeIdx));
     });
-
-    if (counterEl) {
-      counterEl.textContent =
-        activeIdx === igSlideIdx
-          ? `IG · @${INSTAGRAM_HANDLE}`
-          : `${String(activeIdx + 1).padStart(2, '0')} / ${String(PHOTO_SLOTS.length).padStart(2, '0')}`;
-    }
 
     if (prevBtn) prevBtn.disabled = activeIdx === 0;
     if (nextBtn) nextBtn.disabled = activeIdx === total - 1;
@@ -270,7 +267,7 @@ export function initPhotographyCarousel() {
       if (!shot?.src) return;
       lbImg.src = shot.src;
       lbImg.alt = shot.title;
-      lbCaption.textContent = `${shot.title}${shot.caption ? ` — ${shot.caption}` : ''}`;
+      lbCaption.textContent = shot.title;
       lightbox.showModal();
     }
   });

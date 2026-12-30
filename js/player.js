@@ -101,6 +101,9 @@ export function initMusicPlayer() {
   const miniToggle = document.getElementById('mini-sound-toggle');
   const miniPanel = document.getElementById('mini-sound-panel');
   const miniClose = document.getElementById('mini-sound-close');
+  const miniPrev = document.getElementById('mini-sound-prev');
+  const miniNext = document.getElementById('mini-sound-next');
+  const miniCount = document.getElementById('mini-sound-count');
   const miniIframe = document.getElementById('mini-spotify-embed');
   const miniTitle = document.getElementById('mini-sound-title');
   const miniFabDesktop = document.querySelector('.mini-fab-desktop');
@@ -113,8 +116,16 @@ export function initMusicPlayer() {
   const visibleTracks = () =>
     activeFilter === 'all' ? TRACKS : TRACKS.filter((t) => t.group === activeFilter);
 
+  function syncMiniCount() {
+    if (!miniCount) return;
+    const items = visibleTracks();
+    const idx = Math.max(0, items.findIndex((t) => t.id === activeTrackId));
+    miniCount.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+  }
+
   function renderList() {
     const items = visibleTracks();
+    syncMiniCount();
     listWrap.innerHTML = items
       .map((t, idx) => {
         const isCurrent = t.id === activeTrackId;
@@ -234,6 +245,8 @@ export function initMusicPlayer() {
 
   prevBtn?.addEventListener('click', () => stepTrack(-1));
   nextBtn?.addEventListener('click', () => stepTrack(1));
+  miniPrev?.addEventListener('click', () => stepTrack(-1));
+  miniNext?.addEventListener('click', () => stepTrack(1));
 
   const initial = TRACKS[0];
   const expectedSrc = `https://open.spotify.com/embed/track/${initial.spotifyId}?utm_source=generator&theme=0`;

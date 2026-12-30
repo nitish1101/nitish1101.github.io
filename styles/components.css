@@ -193,6 +193,22 @@
   color: transparent;
 }
 
+/* Harmonize gradient headings with the warm-pearl cerulean × amber light-mode palette */
+:root[data-theme="light"] .gradient-text {
+  background: linear-gradient(118deg, #0c4a6e 0%, #0369a1 52%, #b45309 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Align dark-mode gradient headings with the cyan × amber orbital horizon */
+:root[data-theme="dark"] .gradient-text {
+  background: linear-gradient(118deg, #7dd3fc 0%, #38bdf8 48%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 @media (forced-colors: active) {
   .gradient-text {
     color: Highlight;

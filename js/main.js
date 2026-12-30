@@ -19,6 +19,7 @@ import { initPacman } from './pacman.js';
 import { initPhotographyCarousel } from './photography.js';
 import { initGithubHeatmap } from './github-heatmap.js';
 import { initTriageFlow } from './triage-flow.js';
+import { initCursorBuddy } from './cursor-buddy.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -125,6 +126,7 @@ function setMotionPaused(paused, announce = true) {
   else document.documentElement.removeAttribute('data-motion');
 
   space.setPaused(paused);
+  cursorBuddy?.setPaused(paused);
 
   document.querySelectorAll('[data-motion-toggle]').forEach((btn) => {
     const label = btn.querySelector('[data-motion-label]');
@@ -781,12 +783,13 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 // Launch Apple-style scroll-scrubbed storytelling engine
 const scrolly = createScrollyEngine();
 
-// Initialize interactive flowchart, GitHub heatmap, music player, photography carousel & Orbital Pac-Man arcade
+// Initialize interactive flowchart, GitHub heatmap, music player, photography carousel, Orbital Pac-Man & mischievous cursor buddy
 initTriageFlow();
 initGithubHeatmap();
 initMusicPlayer();
 initPhotographyCarousel();
 initPacman();
+const cursorBuddy = initCursorBuddy();
 
 // Launch cinematic warp intro (once per session, replayable anytime!)
 space.playIntro({ force: false });
