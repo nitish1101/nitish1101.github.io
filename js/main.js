@@ -747,7 +747,7 @@ const COMMANDS = [
   })),
   { label: 'Replay Space Warp Intro', group: 'Experience', run: () => { if (motionPaused) setMotionPaused(false, false); space.playIntro({ force: true }); } },
   { label: 'Copy Email Address', group: 'Action', run: () => copyText(PROFILE.email, `Copied ${PROFILE.email}`) },
-  { label: 'Open Resume PDF', group: 'Links', run: () => window.open(PROFILE.resume, '_blank', 'noopener') },
+  { label: 'Open Resume', group: 'Links', run: () => window.open(PROFILE.resume, '_blank', 'noopener') },
   { label: 'Open GitHub Profile', group: 'Links', run: () => window.open(PROFILE.github, '_blank', 'noopener') },
   { label: 'Open LinkedIn Profile', group: 'Links', run: () => window.open(PROFILE.linkedin, '_blank', 'noopener') },
   { label: 'Theme: Deep Space Dark', group: 'Appearance', run: () => applyTheme('dark', true) },
