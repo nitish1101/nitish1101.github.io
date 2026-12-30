@@ -15,6 +15,7 @@ import {
   SKILLS,
 } from './data.js';
 import { createSpaceEngine } from './space.js';
+import { createScrollyEngine } from './scrolly.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -841,6 +842,9 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('back-to-top')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
+
+// Launch Apple-style scroll-scrubbed storytelling engine
+const scrolly = createScrollyEngine();
 
 // Launch cinematic warp intro (once per session, replayable anytime!)
 space.playIntro({ force: false });

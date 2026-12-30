@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="styles/base.css" />
   <link rel="stylesheet" href="styles/motion.css" />
   <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/scrolly.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
@@ -292,19 +293,136 @@
       </div>
     </section>
 
+    <!-- 1B. APPLE-STYLE PINNED SCROLLYTELLING STAGE (3D Exploded Architecture Stack) -->
+    <section id="story" class="story-track" aria-label="Architecture story">
+      <div class="story-sticky">
+        <div class="container story-grid">
+          <div class="story-copy-col">
+            <div class="story-kicker-row">
+              <span id="story-stage-readout" class="story-readout">01 / 05 · INGESTION &amp; CANONICAL CORE</span>
+              <div class="story-dots" aria-hidden="true">
+                <span class="story-dot is-active"></span>
+                <span class="story-dot"></span>
+                <span class="story-dot"></span>
+              </div>
+            </div>
+
+            <div class="story-beats">
+              <div class="story-beat is-beat-active">
+                <h2 class="story-headline">
+                  100+ clearing venues.<br />
+                  <span class="gradient-text">One unified core.</span>
+                </h2>
+                <p class="story-sub">
+                  Raw S3 drops, email-attached PDFs via DocAI &amp; Textract, and direct vendor APIs converge into a single partitioned Kafka backbone and canonical data model.
+                </p>
+                <div class="story-stat-pills">
+                  <span class="chip chip-accent">100+ Global CCPs</span>
+                  <span class="chip">75% Faster Onboarding</span>
+                  <span class="chip">8 wks → 2 wks</span>
+                </div>
+              </div>
+
+              <div class="story-beat">
+                <h2 class="story-headline">
+                  10M+ daily records.<br />
+                  <span class="gradient-text">42% lower cost.</span>
+                </h2>
+                <p class="story-sub">
+                  AWS cloud-native hydration replaces legacy private cloud &amp; NAS storage — powering Aurora and Databricks Lakehouse with 99.99% uptime and ~$1.2M/yr saved.
+                </p>
+                <div class="story-stat-pills">
+                  <span class="chip chip-emerald">~$1.2M/yr Saved</span>
+                  <span class="chip">99.99% Uptime</span>
+                  <span class="chip">5× ETL · 80% Less RAM</span>
+                </div>
+              </div>
+
+              <div class="story-beat">
+                <h2 class="story-headline">
+                  Autonomous triage.<br />
+                  <span class="gradient-text">95% less toil.</span>
+                </h2>
+                <p class="story-sub">
+                  Context-engineered LangChain specialist agents correlate files, databases, and logs — recording confidence, latency, and token telemetry on every step.
+                </p>
+                <div class="story-stat-pills">
+                  <span class="chip chip-emerald">95% Triage Effort Cut</span>
+                  <span class="chip">16h → 40m Collateral Ops</span>
+                  <span class="chip">GRIT Award</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="story-progress-track" aria-hidden="true">
+              <div class="story-progress-fill"></div>
+            </div>
+            <p class="story-hint">Scroll to explore layers</p>
+          </div>
+
+          <div class="stack-viewport" aria-hidden="true">
+            <div class="stack-3d">
+              <div class="stack-layer stack-layer--ingest">
+                <div class="stack-layer-top">
+                  <span class="stack-layer-badge">LAYER 01</span>
+                  <span>EDGE</span>
+                </div>
+                <p class="stack-layer-name">Multi-Modal Ingest</p>
+                <p class="stack-layer-meta">S3 · Lambda · Textract · Step Functions</p>
+              </div>
+
+              <div class="stack-layer stack-layer--kafka">
+                <div class="stack-layer-top">
+                  <span class="stack-layer-badge">LAYER 02</span>
+                  <span>STREAM</span>
+                </div>
+                <p class="stack-layer-name">Apache Kafka Backbone</p>
+                <p class="stack-layer-meta">AWS MSK · 20M+ trades · Auto-scaled</p>
+              </div>
+
+              <div class="stack-layer stack-layer--model">
+                <div class="stack-layer-top">
+                  <span class="stack-layer-badge">LAYER 03</span>
+                  <span>CORE</span>
+                </div>
+                <p class="stack-layer-name">Canonical Data Model</p>
+                <p class="stack-layer-meta">REST / gRPC Contracts · Lineage</p>
+              </div>
+
+              <div class="stack-layer stack-layer--lake">
+                <div class="stack-layer-top">
+                  <span class="stack-layer-badge">LAYER 04</span>
+                  <span>STORAGE</span>
+                </div>
+                <p class="stack-layer-name">Aurora &amp; Databricks</p>
+                <p class="stack-layer-meta">OLTP + Lakehouse · 42% TCO cut</p>
+              </div>
+
+              <div class="stack-layer stack-layer--ai">
+                <div class="stack-layer-top">
+                  <span class="stack-layer-badge">LAYER 05</span>
+                  <span>AUTONOMY</span>
+                </div>
+                <p class="stack-layer-name">AI Triage &amp; Telemetry</p>
+                <p class="stack-layer-meta">LangChain · Prometheus · Grafana</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. TELEMETRY BENTO METRICS -->
-    <section class="metrics-section" aria-label="Key impact metrics">
+    <section class="metrics-section scene-fade" aria-label="Key impact metrics">
       <div class="container">
         <div id="metrics-grid" class="metrics-grid"></div>
       </div>
     </section>
 
-    <hr class="section-divider" />
-
     <!-- 3. SIGNATURE ARCHITECTURE EXPLORER & CASE STUDIES -->
-    <section id="systems" class="section">
+    <section id="systems" class="section scene-fade">
       <div class="container">
-        <div class="section-header scroll-reveal">
+        <div class="section-header" data-apple-zoom>
           <p class="section-eyebrow">Architecture &amp; Case Studies</p>
           <h2 class="section-title">Inside the systems I build</h2>
           <p class="section-lead">
@@ -355,12 +473,10 @@
       </div>
     </section>
 
-    <hr class="section-divider" />
-
     <!-- 4. ENGINEERING LAB & DISTRIBUTED PARTITION SIMULATOR -->
-    <section id="lab" class="section">
+    <section id="lab" class="section scene-fade">
       <div class="container">
-        <div class="section-header scroll-reveal">
+        <div class="section-header" data-apple-zoom>
           <p class="section-eyebrow">Open Source &amp; Systems Lab</p>
           <h2 class="section-title">Code, algorithms &amp; throughput</h2>
           <p class="section-lead">
@@ -387,12 +503,10 @@
       </div>
     </section>
 
-    <hr class="section-divider" />
-
     <!-- 5. EXPERIENCE TIMELINE & EDUCATION -->
-    <section id="experience" class="section">
+    <section id="experience" class="section scene-fade">
       <div class="container">
-        <div class="section-header scroll-reveal">
+        <div class="section-header" data-apple-zoom>
           <p class="section-eyebrow">Journey &amp; Recognition</p>
           <h2 class="section-title">Where I’ve shipped impact</h2>
           <p class="section-lead">
@@ -408,12 +522,10 @@
       </div>
     </section>
 
-    <hr class="section-divider" />
-
     <!-- 6. FILTERABLE SKILLS MATRIX -->
-    <section id="skills" class="section">
+    <section id="skills" class="section scene-fade">
       <div class="container">
-        <div class="section-header scroll-reveal">
+        <div class="section-header" data-apple-zoom>
           <p class="section-eyebrow">Technical Matrix</p>
           <h2 class="section-title">Tools across the stack</h2>
           <p class="section-lead">
@@ -426,12 +538,10 @@
       </div>
     </section>
 
-    <hr class="section-divider" />
-
     <!-- 7. CONTACT -->
-    <section id="contact" class="section">
+    <section id="contact" class="section scene-fade">
       <div class="container">
-        <div class="glass-card contact-shell scroll-reveal">
+        <div class="glass-card contact-shell" data-apple-zoom>
           <div class="contact-copy">
             <p class="section-eyebrow">Contact</p>
             <h2 class="section-title">Let’s build something resilient at scale</h2>
