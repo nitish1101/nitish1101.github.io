@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="styles/motion.css" />
   <link rel="stylesheet" href="styles/components.css" />
   <link rel="stylesheet" href="styles/scrolly.css" />
+  <link rel="stylesheet" href="styles/extras.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
@@ -576,6 +577,116 @@
             <div class="terminal-line terminal-line--indent"><span class="terminal-key">"focus"</span>: ["Distributed", "Cloud", "AI Agents"],</div>
             <div class="terminal-line terminal-line--indent"><span class="terminal-key">"shortcut"</span>: "Press Cmd+K / Ctrl+K"</div>
             <div class="terminal-line"><span>}</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. MINIMALISTIC SOUND DECK (††† Crosses & Coldplay) -->
+    <section id="sound" class="section scene-fade">
+      <div class="container">
+        <div class="section-header" data-apple-zoom>
+          <p class="section-eyebrow">After Hours · Sound</p>
+          <h2 class="section-title">Late-night rotation</h2>
+            <p class="section-lead">
+              A minimal rotation of ambient alt-electronic and cosmic anthems from ✝✝✝ (Crosses) and Coldplay.
+            </p>
+        </div>
+
+        <div class="glass-card sound-deck">
+          <div class="sound-left">
+            <div class="sound-now">
+              <span class="chip chip-accent" style="width: fit-content;">Now Loaded</span>
+              <p id="sound-now-title" class="sound-now-title">Sensation</p>
+              <p id="sound-now-meta" class="sound-now-meta">✝✝✝ (Crosses) · PERMANENT.RADIANT</p>
+            </div>
+
+            <div class="sound-controls-row">
+              <div id="sound-filters" class="sound-filters" role="group" aria-label="Filter playlist by artist">
+                <button type="button" class="sound-pill" data-sound-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="sound-pill" data-sound-filter="crosses" aria-pressed="false">✝✝✝ (Crosses)</button>
+                <button type="button" class="sound-pill" data-sound-filter="coldplay" aria-pressed="false">Coldplay</button>
+              </div>
+              <div class="sound-step-btns">
+                <button type="button" id="sound-prev" class="icon-btn" aria-label="Previous track">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6"/>
+                  </svg>
+                </button>
+                <button type="button" id="sound-next" class="icon-btn" aria-label="Next track">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 18l6-6-6-6"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="spotify-frame-wrap">
+              <iframe
+                id="spotify-embed"
+                class="spotify-iframe"
+                src="https://open.spotify.com/embed/track/6G0VtsWmC9sVtonNOc5Moc?utm_source=generator&amp;theme=0"
+                title="Sensation by Crosses on Spotify"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+              ></iframe>
+            </div>
+
+            <div class="sound-footnote">
+              <span>Official Spotify preview · Log in for full tracks</span>
+              <a id="sound-open-link" href="https://open.spotify.com/track/6G0VtsWmC9sVtonNOc5Moc" target="_blank" rel="noopener">Open in Spotify ↗</a>
+            </div>
+          </div>
+
+          <div id="sound-tracklist" class="tracklist" role="group" aria-label="Track selector"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. ORBITAL PAC-MAN MINI ARCADE -->
+    <section id="arcade" class="section scene-fade">
+      <div class="container">
+        <div class="section-header" data-apple-zoom>
+          <p class="section-eyebrow">Side Quest · Mini Arcade</p>
+          <h2 class="section-title">Orbital Pac-Man</h2>
+          <p class="section-lead">
+            Take a quick break — clear the sector, grab power pellets to flip the ghosts, and beat the high score saved in your browser.
+          </p>
+        </div>
+
+        <div class="glass-card arcade-shell">
+          <div class="arcade-canvas-wrap">
+            <canvas
+              id="pacman-canvas"
+              width="418"
+              height="462"
+              tabindex="0"
+              aria-label="Orbital Pac-Man game board. Press Play or use arrow keys or WASD to move."
+            ></canvas>
+          </div>
+
+          <div class="arcade-panel">
+            <div class="arcade-stats">
+              <div class="arcade-stat">Score<strong id="pac-score">0</strong></div>
+              <div class="arcade-stat">Best<strong id="pac-high">0</strong></div>
+              <div class="arcade-stat">Lives<strong id="pac-lives">●●●</strong></div>
+              <div class="arcade-stat">Sector<strong id="pac-level">1</strong></div>
+            </div>
+
+            <p id="pac-status" class="arcade-status" aria-live="polite">Press Play or use arrow keys</p>
+
+            <div class="arcade-actions">
+              <button type="button" id="pac-play-btn" class="btn btn-primary">Play</button>
+              <button type="button" id="pac-reset-btn" class="btn btn-secondary">Restart</button>
+              <button type="button" id="pac-sfx-btn" class="btn btn-ghost" aria-label="Enable game sound effects">SFX: Off</button>
+            </div>
+
+            <div id="pac-dpad" class="pac-dpad" role="group" aria-label="Directional game controls">
+              <button type="button" class="pac-dpad-btn pac-dpad-up" data-dir="up" aria-label="Move up">▲</button>
+              <button type="button" class="pac-dpad-btn pac-dpad-left" data-dir="left" aria-label="Move left">◄</button>
+              <button type="button" class="pac-dpad-btn pac-dpad-down" data-dir="down" aria-label="Move down">▼</button>
+              <button type="button" class="pac-dpad-btn pac-dpad-right" data-dir="right" aria-label="Move right">►</button>
+            </div>
           </div>
         </div>
       </div>
