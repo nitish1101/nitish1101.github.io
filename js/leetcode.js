@@ -103,11 +103,7 @@ export async function initLeetcodeHeatmap() {
 
   let selectedYear = years[0];
   const solved = data.solved || { all: 0, easy: 0, medium: 0, hard: 0 };
-  const totalSolved = Math.max(1, solved.all || solved.easy + solved.medium + solved.hard);
-  const pctEasy = ((solved.easy / totalSolved) * 100).toFixed(1);
-  const pctMed = ((solved.medium / totalSolved) * 100).toFixed(1);
-  const pctHard = ((solved.hard / totalSolved) * 100).toFixed(1);
-  const defaultReadout = `Hover or tap any square · ${data.totalSubmissionsAllYears ?? 0} submissions across ${years.length} active years (Updated ${data.updatedAt || 'recently'})`;
+  const defaultReadout = 'Hover or tap any square to inspect';
 
   function render() {
     const yrInfo = data.years?.[String(selectedYear)] || {
@@ -137,42 +133,23 @@ export async function initLeetcodeHeatmap() {
 
     root.innerHTML = `
       <div class="lc-head">
-        <div class="lc-identity">
-          <div class="lc-badge-row">
-            <span class="chip chip-emerald">LeetCode · @${escapeHtml(data.username)}</span>
-            <span class="lc-solved-total"><strong>${solved.all}</strong> Solved</span>
+        <p class="lc-count">
+          <strong>${solved.all}</strong> solved
+          <span class="lc-count-sep" aria-hidden="true">·</span>
+          <span class="lc-count-sub">${yrInfo.totalSubmissions} submissions in ${selectedYear}</span>
+        </p>
+        <div class="lc-head-right">
+          <div class="lc-years" role="group" aria-label="Select LeetCode activity year">
+            ${years
+              .map(
+                (yr) =>
+                  `<button type="button" class="lc-year-pill" data-lc-year="${yr}" aria-pressed="${yr === selectedYear}">${yr}</button>`,
+              )
+              .join('')}
           </div>
-          <div class="lc-breakdown">
-            <div class="lc-bar" aria-hidden="true">
-              <span class="lc-bar-easy" style="width: ${pctEasy}%;"></span>
-              <span class="lc-bar-med" style="width: ${pctMed}%;"></span>
-              <span class="lc-bar-hard" style="width: ${pctHard}%;"></span>
-            </div>
-            <div class="lc-split mono">
-              <span class="lc-c-easy">${solved.easy} Easy</span>
-              <span class="lc-c-med">${solved.medium} Medium</span>
-              <span class="lc-c-hard">${solved.hard} Hard</span>
-            </div>
-          </div>
-        </div>
-        <a class="btn btn-secondary lc-profile-btn" href="${escapeHtml(data.profileUrl)}" target="_blank" rel="noopener">
-          View on LeetCode ↗
-        </a>
-      </div>
-
-      <div class="lc-toolbar">
-        <div class="lc-years" role="group" aria-label="Select LeetCode activity year">
-          ${years
-            .map(
-              (yr) =>
-                `<button type="button" class="sound-pill" data-lc-year="${yr}" aria-pressed="${yr === selectedYear}">${yr}</button>`,
-            )
-            .join('')}
-        </div>
-        <div class="lc-metrics mono">
-          <span><strong>${yrInfo.totalSubmissions}</strong> submissions</span>
-          <span><strong>${yrInfo.activeDays}</strong> active days</span>
-          <span><strong>${yrInfo.maxStreak}d</strong> max streak</span>
+          <a class="lc-profile-link" href="${escapeHtml(data.profileUrl)}" target="_blank" rel="noopener">
+            @${escapeHtml(data.username)} ↗
+          </a>
         </div>
       </div>
 
