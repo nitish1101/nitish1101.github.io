@@ -5,7 +5,7 @@
    resolution + crystalline bell shimmer + tight stereo hall reverb.
    ========================================================================== */
 
-const SOUND_PREF_KEY = 'ng_intro_sound';
+const SOUND_PREF_KEY = 'ng_intro_sound_v2';
 
 export function isIntroSoundEnabled() {
   try {
@@ -123,9 +123,15 @@ export function createCosmicAudio() {
       return state;
     }
 
+    // Call resume() synchronously inside any user gesture (critical for iOS Safari).
+    // Race against a short timeout because Chrome/Safari leave resume() pending forever
+    // when autoplay is blocked on a cold load instead of rejecting it.
     if (audioCtx.state === 'suspended') {
       try {
-        await audioCtx.resume();
+        await Promise.race([
+          audioCtx.resume(),
+          new Promise((resolve) => setTimeout(resolve, 120)),
+        ]);
       } catch {
         state = 'blocked';
         return state;
@@ -320,6 +326,7 @@ export function createCosmicAudio() {
   return {
     play,
     stop,
+    isRunning: () => Boolean(ctx && ctx.state === 'running'),
     getState: () => state,
     isEnabled: isIntroSoundEnabled,
     setEnabled: setIntroSoundEnabled,

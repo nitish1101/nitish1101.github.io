@@ -147,7 +147,7 @@ document.addEventListener('click', (event) => {
   }
   if (event.target.closest('[data-replay-intro]')) {
     if (motionPaused) setMotionPaused(false, false);
-    space.playIntro({ force: true });
+    space.playIntro({ force: true, fromGesture: true });
   }
 });
 
@@ -735,7 +735,7 @@ const COMMANDS = [
     group: 'Systems',
     run: () => openCaseDrawer(cs.id),
   })),
-  { label: 'Replay Space Warp Intro', group: 'Experience', run: () => { if (motionPaused) setMotionPaused(false, false); space.playIntro({ force: true }); } },
+  { label: 'Replay Space Warp Intro', group: 'Experience', run: () => { if (motionPaused) setMotionPaused(false, false); space.playIntro({ force: true, fromGesture: true }); } },
   { label: 'Copy Email Address', group: 'Action', run: () => copyText(PROFILE.email, `Copied ${PROFILE.email}`) },
   { label: 'Open Resume', group: 'Links', run: () => window.open(PROFILE.resume, '_blank', 'noopener') },
   { label: 'Open GitHub Profile', group: 'Links', run: () => window.open(PROFILE.github, '_blank', 'noopener') },

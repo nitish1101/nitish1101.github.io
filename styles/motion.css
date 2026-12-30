@@ -154,7 +154,8 @@ html.intro-playing .mobile-dock {
 
 .intro-sound-btn[data-state="blocked"] {
   color: var(--accent);
-  border-color: color-mix(in oklab, var(--accent) 55%, var(--border-strong));
+  border-color: var(--accent);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--accent) 28%, transparent);
 }
 
 /* Synchronized Space Intro Keyframes (smooth, zero flicker) */

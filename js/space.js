@@ -196,7 +196,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   }
 
-  function playIntro({ force = false } = {}) {
+  function playIntro({ force = false, fromGesture = false } = {}) {
     if (reduceQuery.matches || paused) {
       document.documentElement.classList.remove('intro-playing');
       document.documentElement.classList.add('hero-ready');
@@ -227,9 +227,16 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     targetWarp = 16;
     startLoop();
 
-    // Play original cosmic Fmaj9 startup chime (auto-unlocks on Replay intro or if permitted)
-    syncSoundBtn(cosmicAudio.isEnabled() ? 'playing' : 'off');
-    cosmicAudio.play().then(syncSoundBtn);
+    // Only show "Sound: On" once AudioContext is genuinely running — never lie during blocked autoplay.
+    if (fromGesture) {
+      cosmicAudio.setEnabled(true);
+    }
+    if (!cosmicAudio.isEnabled() && !fromGesture) {
+      syncSoundBtn('off');
+    } else {
+      syncSoundBtn(cosmicAudio.isRunning() ? 'playing' : 'blocked');
+      cosmicAudio.play({ force: fromGesture }).then(syncSoundBtn);
+    }
 
     // Begin silky deceleration halfway through so arrival feels effortless
     setTimeout(() => {
@@ -269,19 +276,36 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     );
   }
 
+  const unlockAndPlay = () => {
+    cosmicAudio.setEnabled(true);
+    cosmicAudio.play({ force: true }).then((nextState) => {
+      syncSoundBtn(nextState);
+      if (nextState === 'playing' && isIntroRunning) {
+        clearTimeout(introTimer);
+        introTimer = setTimeout(finishIntro, 1800);
+      }
+    });
+  };
+
   skipBtn?.addEventListener('click', () => finishIntro({ skipped: true }));
   soundBtn?.addEventListener('click', () => {
     const cur = cosmicAudio.getState();
-    if (cur === 'blocked' || cur === 'off') {
-      cosmicAudio.setEnabled(true);
-      cosmicAudio.play({ force: true }).then(syncSoundBtn);
+    if (!cosmicAudio.isRunning() || cur === 'blocked' || cur === 'off') {
+      unlockAndPlay();
     } else {
       cosmicAudio.setEnabled(false);
       cosmicAudio.stop({ fadeMs: 160 });
       syncSoundBtn('off');
     }
   });
-  syncSoundBtn(cosmicAudio.getState());
+  // Clicking the empty backdrop of the intro overlay also unlocks & plays the chime
+  overlay?.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    if (isIntroRunning && (!cosmicAudio.isRunning() || cosmicAudio.getState() === 'blocked')) {
+      unlockAndPlay();
+    }
+  });
+  syncSoundBtn(cosmicAudio.isEnabled() ? 'blocked' : 'off');
   document.addEventListener('keydown', (e) => {
     if (
       isIntroRunning &&
