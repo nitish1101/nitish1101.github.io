@@ -597,13 +597,10 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     restartTimeline();
 
     if (fromGesture) cosmicAudio.setEnabled(true);
-    if (!cosmicAudio.isEnabled() && !fromGesture) {
-      syncSoundBtn('off');
-    } else {
-      cosmicAudio.play({ force: fromGesture, restart: force }).then((nextState) => {
-        syncSoundBtn(nextState);
-      });
-    }
+    // Track ALWAYS starts running by default (muted only if user muted or browser blocks cold unmuted audio)
+    cosmicAudio.play({ force: fromGesture, restart: force }).then((nextState) => {
+      syncSoundBtn(nextState);
+    });
   }
 
   function setPaused(nextPaused) {
@@ -618,21 +615,16 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   }
 
-  // Toggle intro sound without EVER restarting the intro animation
+  // Pure mute/unmute toggle — track keeps running continuously so it NEVER restarts from 0
   function toggleIntroSound() {
     if (!isIntroRunning) return;
-    if (cosmicAudio.isEnabled() && cosmicAudio.isRunning()) {
-      cosmicAudio.setEnabled(false);
-      cosmicAudio.stop({ fadeMs: 120, resetTime: false });
+    if (!cosmicAudio.isMuted() && cosmicAudio.isRunning()) {
+      cosmicAudio.setMuted(true);
       syncSoundBtn('off');
     } else {
-      const elapsed = Math.max(0, (performance.now() - introStartPerf) / 1000);
-      const seekSec = Math.min(elapsed, INTRO_DURATION_SEC - 0.15);
-      cosmicAudio.setEnabled(true);
       audioSyncedOnce = true;
-      cosmicAudio.play({ force: true, restart: false, seekSec }).then((nextState) => {
-        syncSoundBtn(nextState);
-      });
+      cosmicAudio.setMuted(false);
+      syncSoundBtn(cosmicAudio.isRunning() && !cosmicAudio.isMuted() ? 'playing' : 'blocked');
     }
   }
 
@@ -671,11 +663,8 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     ) {
       e.preventDefault();
       finishIntro({ skipped: true });
-    } else if (isIntroRunning && cosmicAudio.isEnabled() && !cosmicAudio.isRunning()) {
-      const elapsed = Math.max(0, (performance.now() - introStartPerf) / 1000);
-      cosmicAudio.play({ force: true, restart: false, seekSec: Math.min(elapsed, INTRO_DURATION_SEC - 0.15) }).then((nextState) => {
-        syncSoundBtn(nextState);
-      });
+    } else if (isIntroRunning && cosmicAudio.isEnabled() && (cosmicAudio.isMuted() || !cosmicAudio.isRunning())) {
+      cosmicAudio.setMuted(false);
     }
   });
 
