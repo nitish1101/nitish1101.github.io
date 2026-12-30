@@ -1,12 +1,15 @@
 /* ==========================================================================
-   Original Mischievous Chibi Space-Cat — Actual CSS Custom Cursor
-   - Replaces the real mouse cursor (not a floating/hanging mascot div)
-   - 100% original 3D-shaded inline SVG space-cat rendered via cursor: url()
-   - Swaps instantaneously:
-       • default: smug half-lidded prankster smirk
-       • hover on links/buttons: golden raised-brow smirk
-       • click / active press: rosy-blush fang-grin laugh
-       • rapid click (3x): silly spiral dizzy face
+   Original Vibrant 2D Outlined Doodle Pointer Cursor
+   - Pure hand-drawn gel-pen OUTLINES (fill="none") so the blueprint drafting
+     grid shines cleanly right through the character
+   - Completely original playful notebook-doodle buddy (not any existing IP)
+   - Adapts automatically to Light Mode (ocean/amber/coral/indigo ink) and
+     Dark Mode (sky/gold/rose/periwinkle neon ink)
+   - Swaps instantly:
+       • idle: cheerful goofy doodle face + scribble blush
+       • hover on links/buttons: cheeky star-eye smirk + sparkle
+       • click / active press: squinted laugh arcs + coral grin + burst rays
+       • rapid click (3x): silly spiral dizzy eyes + squiggle mouth
    - Zero rAF loop, desktop fine-pointer only, respects Pause motion,
      prefers-reduced-motion, warp intro, and footer Cursor: On / Off toggle
    ========================================================================== */
@@ -29,111 +32,122 @@ function setStoredEnabled(enabled) {
   }
 }
 
-function makeCursorUrl(faceSvg, blushOpacity = '0.55', sparkle = false) {
+const PALETTES = {
+  light: {
+    main: '#0369a1',   // blueprint ocean-blue pen
+    alt: '#4338ca',    // playful indigo pen
+    pop: '#f59e0b',    // sunny amber pen
+    blush: '#f43f5e',  // vibrant coral-pink pen
+    mint: '#059669',   // fresh teal pen
+  },
+  dark: {
+    main: '#38bdf8',   // sky-cyan gel pen
+    alt: '#a5b4fc',    // periwinkle gel pen
+    pop: '#fbbf24',    // gold gel pen
+    blush: '#fb7185',  // rose gel pen
+    mint: '#34d399',   // emerald gel pen
+  },
+};
+
+function makeDoodleCursor(pal, faceSvg, extraSvg = '') {
+  // Pure outlines only (fill="none") — left horn/ear tip at (7,5) acts as precise pointer hotspot
   const svg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 64 64">
-  <defs>
-    <radialGradient id="h" cx="35%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="#43577d"/>
-      <stop offset="55%" stop-color="#1e2a45"/>
-      <stop offset="100%" stop-color="#0d1424"/>
-    </radialGradient>
-    <linearGradient id="e" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#7dd3fc"/>
-      <stop offset="100%" stop-color="#4338ca"/>
-    </linearGradient>
-    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#0284c7"/>
-    </linearGradient>
-  </defs>
-  <!-- Pointed cat ears (left ear tip at hotspot 7,5 acts like classic arrow tip) -->
-  <path d="M13 28 L7 4 L29 16 Z" fill="url(#h)" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M15 24 L11 10 L23 17 Z" fill="url(#e)" opacity="0.92"/>
-  <path d="M51 28 L57 4 L35 16 Z" fill="url(#h)" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M49 24 L53 10 L41 17 Z" fill="url(#e)" opacity="0.92"/>
-  <!-- 3D-shaded round head -->
-  <ellipse cx="32" cy="34" rx="24" ry="20.5" fill="url(#h)" stroke="#e0f2fe" stroke-width="1.2"/>
-  <ellipse cx="22" cy="21" rx="8" ry="3.8" transform="rotate(-18 22 21)" fill="#e0f2fe" opacity="0.28"/>
-  <!-- Tiny cyan tuft -->
-  <path d="M29 14 Q33 7 36 14" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
-  <!-- Ocean-cyan collar + gold bell -->
-  <path d="M17 50 Q32 58 47 50 Q45 57 32 58 Q19 57 17 50 Z" fill="url(#s)"/>
-  <circle cx="32" cy="54.5" r="4.2" fill="#fbbf24" stroke="#b45309" stroke-width="1.1"/>
-  <!-- Blush cheeks -->
-  <ellipse cx="16.5" cy="39.5" rx="5.8" ry="3.4" fill="#fb7185" opacity="${blushOpacity}"/>
-  <ellipse cx="47.5" cy="39.5" rx="5.8" ry="3.4" fill="#fb7185" opacity="${blushOpacity}"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Playful outlined doodle head + pointy left ear tip (hotspot) -->
+  <path d="M7 5 L23 17 Q33 13 43 18 L54 9 L50 25 Q56 36 49 46 Q33 56 15 47 Q8 36 12 24 Z"
+    stroke="${pal.main}" stroke-width="3.2" fill="none"/>
+  <!-- Cute inner ear doodle ticks -->
+  <path d="M13 13 L18 20" stroke="${pal.alt}" stroke-width="2.2"/>
+  <path d="M49 16 L44 22" stroke="${pal.alt}" stroke-width="2.2"/>
+  <!-- Tiny curly top hair squiggle -->
+  <path d="M30 14 Q34 5 39 11 Q42 15 37 16" stroke="${pal.pop}" stroke-width="2.6"/>
+  <!-- Waving stubby doodle hands -->
+  <path d="M11 40 Q4 44 6 50" stroke="${pal.alt}" stroke-width="2.6"/>
+  <path d="M51 40 Q58 43 56 49" stroke="${pal.mint}" stroke-width="2.6"/>
+  <!-- Rosy scribble blush lines (pure outline hatches) -->
+  <path d="M16 37 L19 41 M20 37 L23 41" stroke="${pal.blush}" stroke-width="2"/>
+  <path d="M41 37 L44 41 M45 37 L48 41" stroke="${pal.blush}" stroke-width="2"/>
   ${faceSvg}
-  ${sparkle ? '<path d="M55 15 L56.8 19 L61 20.8 L56.8 22.6 L55 26.6 L53.2 22.6 L49 20.8 L53.2 19 Z" fill="#fbbf24"/>' : ''}
+  ${extraSvg}
 </svg>`.trim();
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 5 4`;
 }
 
-const CURSOR_IDLE = makeCursorUrl(
-  `
-  <path d="M18 30 L26 31.5" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M46 30 L38 31.5" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
-  <ellipse cx="22.5" cy="35" rx="3.5" ry="3.3" fill="#e0f2fe"/>
-  <circle cx="23.2" cy="34.9" r="1.7" fill="#0f172a"/>
-  <ellipse cx="41.5" cy="35" rx="3.5" ry="3.3" fill="#e0f2fe"/>
-  <circle cx="42.2" cy="34.9" r="1.7" fill="#0f172a"/>
-  <path d="M26.5 42 Q32 45 38 40" fill="none" stroke="#f8fafc" stroke-width="2.3" stroke-linecap="round"/>
-  <path d="M36 41.2 L37.5 44" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
-  `,
-  '0.45',
-  false,
-);
+function buildCursorSet(theme) {
+  const p = theme === 'dark' ? PALETTES.dark : PALETTES.light;
 
-const CURSOR_SMIRK = makeCursorUrl(
-  `
-  <path d="M16 28 Q22 24.5 27.5 28.5" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M37.5 31 L47 30.5" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
-  <ellipse cx="22.5" cy="35" rx="4" ry="4" fill="#fef08a"/>
-  <circle cx="23.2" cy="35" r="1.7" fill="#0f172a"/>
-  <ellipse cx="41.5" cy="35" rx="3.4" ry="3" fill="#e0f2fe"/>
-  <circle cx="42" cy="35.1" r="1.5" fill="#0f172a"/>
-  <path d="M25.5 42 Q33.5 46.5 40 39.5" fill="none" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M35.5 42 L37 44.8 L38.6 41.2" fill="#f8fafc"/>
-  `,
-  '0.72',
-  true,
-);
+  const idle = makeDoodleCursor(
+    p,
+    `
+    <!-- Goofy cheerful eyes + crooked playful brow -->
+    <circle cx="24" cy="30" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
+    <circle cx="40" cy="30" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
+    <path d="M20 23 L27 25" stroke="${p.alt}" stroke-width="2.4"/>
+    <path d="M37 24.5 L44 23" stroke="${p.alt}" stroke-width="2.4"/>
+    <!-- Cheeky doodle smirk -->
+    <path d="M26 39 Q32 45 39 38" stroke="${p.blush}" stroke-width="2.8"/>
+    `,
+  );
 
-const CURSOR_LAUGH = makeCursorUrl(
-  `
-  <path d="M17 35 Q22.5 28 28 35" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
-  <path d="M36 35 Q41.5 28 47 35" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
-  <path d="M23.5 40 Q32 52 40.5 40 Q32 42.5 23.5 40 Z" fill="#fb7185" stroke="#f8fafc" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M27.5 41.2 L29 44.4 L30.8 41.6" fill="#ffffff"/>
-  `,
-  '0.95',
-  true,
-);
+  const smirk = makeDoodleCursor(
+    p,
+    `
+    <!-- One sparkling star eye + cheeky raised amber brow -->
+    <path d="M24 26 L25.4 29 L28.5 30 L25.4 31 L24 34 L22.6 31 L19.5 30 L22.6 29 Z" stroke="${p.pop}" stroke-width="2.2"/>
+    <path d="M36 30 Q40 27 44 30" stroke="${p.main}" stroke-width="2.6"/>
+    <path d="M19 22 Q24 19 28 22.5" stroke="${p.pop}" stroke-width="2.4"/>
+    <!-- Sly crooked grin -->
+    <path d="M25 40 Q33 46 41 37" stroke="${p.blush}" stroke-width="2.9"/>
+    `,
+    `<path d="M58 10 L59.4 13 L62 14 L59.4 15 L58 18 L56.6 15 L54 14 L56.6 13 Z" stroke="${p.pop}" stroke-width="1.9"/>`,
+  );
 
-const CURSOR_DIZZY = makeCursorUrl(
-  `
-  <circle cx="22.5" cy="34.5" r="4.5" fill="none" stroke="#7dd3fc" stroke-width="2"/>
-  <circle cx="22.5" cy="34.5" r="1.6" fill="#7dd3fc"/>
-  <circle cx="41.5" cy="34.5" r="4.5" fill="none" stroke="#7dd3fc" stroke-width="2"/>
-  <circle cx="41.5" cy="34.5" r="1.6" fill="#7dd3fc"/>
-  <path d="M26 43.5 Q29 41 32 43.5 Q35 46 38 43.5" fill="none" stroke="#f8fafc" stroke-width="2.3" stroke-linecap="round"/>
-  `,
-  '0.6',
-  false,
-);
+  const laugh = makeDoodleCursor(
+    p,
+    `
+    <!-- Squinted happy ^ ^ arcs + open outlined giggle grin -->
+    <path d="M19 32 Q24 25 29 32" stroke="${p.pop}" stroke-width="2.8"/>
+    <path d="M35 32 Q40 25 45 32" stroke="${p.pop}" stroke-width="2.8"/>
+    <path d="M24 38 Q32 49 40 38 Q32 40.5 24 38 Z" stroke="${p.blush}" stroke-width="2.8"/>
+    `,
+    `
+    <path d="M57 8 L61 4 M60 15 L63 15 M55 21 L59 24" stroke="${p.pop}" stroke-width="2.1"/>
+    <path d="M10 52 L6 56 M26 57 L26 61 M42 56 L45 60" stroke="${p.mint}" stroke-width="2.1"/>
+    `,
+  );
 
-function injectCursorStyles() {
-  if (document.getElementById('custom-cursor-style')) return;
-  const style = document.createElement('style');
-  style.id = 'custom-cursor-style';
+  const dizzy = makeDoodleCursor(
+    p,
+    `
+    <!-- Silly spiral doodle eyes + wavy squiggle mouth -->
+    <path d="M24 30 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
+    <path d="M40 30 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
+    <path d="M25 41 Q28 37.5 32 41 Q36 44.5 39 41" stroke="${p.blush}" stroke-width="2.6"/>
+    `,
+    `<path d="M27 7 L31 3 M36 6 L39 2" stroke="${p.pop}" stroke-width="2.2"/>`,
+  );
+
+  return { idle, smirk, laugh, dizzy };
+}
+
+function updateCursorStyleTag() {
+  const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const { idle, smirk, laugh, dizzy } = buildCursorSet(theme);
+
+  let style = document.getElementById('custom-cursor-style');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'custom-cursor-style';
+    document.head.appendChild(style);
+  }
   style.textContent = `
     @media (hover: hover) and (pointer: fine) {
       html.has-custom-cursor:not(.intro-playing) body,
       html.has-custom-cursor:not(.intro-playing) body * {
-        cursor: ${CURSOR_IDLE}, auto;
+        cursor: ${idle}, auto;
       }
       html.has-custom-cursor:not(.intro-playing) body :is(a, button, [role="button"], summary, select, label) {
-        cursor: ${CURSOR_SMIRK}, pointer;
+        cursor: ${smirk}, pointer;
       }
       html.has-custom-cursor:not(.intro-playing) body :is(input[type="text"], input[type="search"], textarea) {
         cursor: text;
@@ -142,15 +156,14 @@ function injectCursorStyles() {
       html.has-custom-cursor:not(.intro-playing).cursor-laugh body *,
       html.has-custom-cursor:not(.intro-playing) body:active,
       html.has-custom-cursor:not(.intro-playing) body :active {
-        cursor: ${CURSOR_LAUGH}, pointer !important;
+        cursor: ${laugh}, pointer !important;
       }
       html.has-custom-cursor:not(.intro-playing).cursor-dizzy body,
       html.has-custom-cursor:not(.intro-playing).cursor-dizzy body * {
-        cursor: ${CURSOR_DIZZY}, pointer !important;
+        cursor: ${dizzy}, pointer !important;
       }
     }
   `;
-  document.head.appendChild(style);
 }
 
 export function initCursorBuddy() {
@@ -158,7 +171,14 @@ export function initCursorBuddy() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const toggleBtns = document.querySelectorAll('[data-mascot-toggle]');
 
-  injectCursorStyles();
+  updateCursorStyleTag();
+
+  // Keep outline pen colors perfectly matched whenever user toggles Light / Dark theme
+  const themeObserver = new MutationObserver(() => updateCursorStyleTag());
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
 
   let enabled = isStoredEnabled();
   let motionPaused = false;
@@ -171,7 +191,7 @@ export function initCursorBuddy() {
       const label = btn.querySelector('[data-mascot-label]');
       if (label) label.textContent = enabled ? 'Cursor: On' : 'Cursor: Off';
       btn.setAttribute('aria-pressed', String(enabled));
-      btn.setAttribute('aria-label', enabled ? 'Use default cursor' : 'Use custom mascot cursor');
+      btn.setAttribute('aria-label', enabled ? 'Use default cursor' : 'Use custom doodle cursor');
     });
     const active = enabled && !motionPaused && finePointer.matches && !reduceMotion.matches;
     document.documentElement.classList.toggle('has-custom-cursor', active);
