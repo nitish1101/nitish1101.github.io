@@ -1177,3 +1177,109 @@ html[data-motion="paused"] .photo-slide.is-active .photo-frame img {
     margin-inline: 0;
   }
 }
+
+/* ---------- Original Mischievous Chibi Space-Cat Cursor Buddy ---------- */
+.cursor-buddy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 160;
+  width: 54px;
+  height: 58px;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: translate3d(-120px, -120px, 0);
+  transform-origin: center 62%;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 10px 18px rgb(15 23 42 / 0.28));
+  transition: opacity 0.25s ease;
+}
+
+:root[data-theme="dark"] .cursor-buddy {
+  filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.55)) drop-shadow(0 0 12px rgb(56 189 248 / 0.22));
+}
+
+.cursor-buddy.is-visible {
+  opacity: 1;
+}
+
+html.intro-playing .cursor-buddy {
+  opacity: 0 !important;
+}
+
+.buddy-svg {
+  display: block;
+  width: 54px;
+  height: 58px;
+  overflow: visible;
+}
+
+.cursor-buddy .face {
+  display: none;
+}
+
+.cursor-buddy[data-mood="idle"] .face-idle,
+.cursor-buddy[data-mood="smirk"] .face-smirk,
+.cursor-buddy[data-mood="dash"] .face-dash,
+.cursor-buddy[data-mood="laugh"] .face-laugh,
+.cursor-buddy[data-mood="dizzy"] .face-dizzy {
+  display: inline;
+}
+
+.cursor-buddy .buddy-blush {
+  opacity: 0.45;
+  transition: opacity 0.18s ease;
+}
+
+.cursor-buddy[data-mood="smirk"] .buddy-blush {
+  opacity: 0.72;
+}
+
+.cursor-buddy[data-mood="laugh"] .buddy-blush {
+  opacity: 1;
+}
+
+.buddy-tail {
+  transform-origin: 56px 64px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes buddy-tail-wag {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(10deg); }
+  }
+  .cursor-buddy.is-visible .buddy-tail {
+    animation: buddy-tail-wag 1.3s ease-in-out infinite;
+  }
+  .cursor-buddy[data-mood="laugh"] .buddy-tail,
+  .cursor-buddy[data-mood="dash"] .buddy-tail {
+    animation-duration: 0.36s;
+  }
+  :root[data-motion="paused"] .buddy-tail {
+    animation-play-state: paused !important;
+  }
+}
+
+.buddy-bubble {
+  position: absolute;
+  left: 50%;
+  top: -1.45rem;
+  transform: translate3d(-50%, 0, 0);
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.18);
+  pointer-events: none;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-buddy {
+    display: none !important;
+  }
+}
