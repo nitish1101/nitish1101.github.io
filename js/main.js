@@ -46,6 +46,7 @@ const space = createSpaceEngine({
   canvas: document.getElementById('space-canvas'),
   overlay: document.getElementById('intro-overlay'),
   skipBtn: document.getElementById('intro-skip-btn'),
+  soundBtn: document.getElementById('intro-sound-btn'),
 });
 
 /* ---------- Theme Engine (Deep Space Dark Default + System Support) ---------- */
