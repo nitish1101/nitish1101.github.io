@@ -182,64 +182,6 @@ export const CASE_STUDIES = [
   },
 ];
 
-export const REPOS = [
-  {
-    name: 'lld-exercise',
-    url: 'https://github.com/nitish1101/lld-exercise',
-    lang: 'Java · Spring Boot',
-    badge: 'Active · Nov 2026',
-    desc: 'Multi-module Maven workspace for low-level design: thread-safe in-memory Stack Overflow facade with idempotent IDs & tree File System with pluggable strict/permissive validation policies.',
-    highlights: ['2 modules', 'JUnit tests', 'Clean OOP'],
-  },
-  {
-    name: 'leetcode',
-    url: 'https://github.com/nitish1101/leetcode',
-    lang: 'C++ · Algorithms',
-    badge: '224+ problems · Dec 2026',
-    desc: 'Continuously updated archive of 224+ algorithmic problem solutions covering dynamic programming, graphs, trees, sliding window, and optimal space-time tradeoffs.',
-    highlights: ['224 dirs', 'Graphs & DP', 'Consistent'],
-  },
-  {
-    name: 'grpcapi_spring_boot',
-    url: 'https://github.com/nitish1101/grpcapi_spring_boot',
-    lang: 'Java · gRPC · Protobuf',
-    badge: 'RPC Service',
-    desc: 'Strongly-typed gRPC API service built with Spring Boot and Protocol Buffers, paired with a companion client repo for end-to-end contract verification.',
-    highlights: ['Protobuf', 'Spring Boot', 'gRPC'],
-  },
-];
-
-export const SIM_MODES = {
-  legacy: {
-    id: 'legacy',
-    label: 'Legacy Single Queue',
-    note: 'Single broker queue bottlenecks under bursts — high heap footprint & vertical scaling ceiling.',
-    throughput: '6.6M / hr',
-    capacity: '1× baseline',
-    memory: '15 GB heap',
-    lanes: [
-      { name: 'Node A', load: 0.96, label: '96% sat', hot: true },
-      { name: 'Node B', load: 0.14, label: '14% idle', idle: true },
-      { name: 'Node C', load: 0.08, label: '8% idle', idle: true },
-      { name: 'Node D', load: 0.05, label: '5% idle', idle: true },
-    ],
-  },
-  kafka: {
-    id: 'kafka',
-    label: 'Kafka Auto-Scaled',
-    note: 'Dynamic partition rebalancing spreads trade volume evenly across workers with 80% less RAM.',
-    throughput: '20M+ / hr',
-    capacity: '3× capacity',
-    memory: '3 GB heap',
-    lanes: [
-      { name: 'Shard P0', load: 0.68, label: '68% balanced' },
-      { name: 'Shard P1', load: 0.64, label: '64% balanced' },
-      { name: 'Shard P2', load: 0.66, label: '66% balanced' },
-      { name: 'Shard P3', load: 0.62, label: '62% balanced' },
-    ],
-  },
-};
-
 export const EXPERIENCE = [
   {
     id: 'gs',
