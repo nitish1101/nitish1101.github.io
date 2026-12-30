@@ -16,7 +16,7 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.65s var(--ease-cinematic), visibility 0.65s ease;
+  transition: opacity 0.52s var(--ease-cinematic), visibility 0.52s ease;
   --intro-accent: #38bdf8;
   --intro-accent-2: #818cf8;
 }
@@ -460,8 +460,8 @@ html.intro-playing .mobile-dock {
 .hero-grid,
 .mobile-dock {
   transition:
-    opacity 0.65s var(--ease-cinematic),
-    transform 0.72s var(--ease-cinematic);
+    opacity 0.5s var(--ease-cinematic),
+    transform 0.56s var(--ease-cinematic);
 }
 
 html.intro-playing .site-header {
@@ -498,8 +498,8 @@ html.intro-playing .planet-horizon {
 
 @media (prefers-reduced-motion: no-preference) {
   html.hero-ready .hero-stagger > * {
-    --stagger-step: 0.08s;
-    animation: hero-curtain-up 0.82s var(--ease-cinematic) both;
+    --stagger-step: 0.055s;
+    animation: hero-curtain-up 0.6s var(--ease-cinematic) both;
   }
 
   @supports (animation-delay: calc(sibling-index() * 0.1s)) {
@@ -510,14 +510,14 @@ html.intro-playing .planet-horizon {
 
   @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
     html.hero-ready .hero-stagger > *:nth-child(1) { animation-delay: 0s; }
-    html.hero-ready .hero-stagger > *:nth-child(2) { animation-delay: 0.08s; }
-    html.hero-ready .hero-stagger > *:nth-child(3) { animation-delay: 0.16s; }
-    html.hero-ready .hero-stagger > *:nth-child(4) { animation-delay: 0.24s; }
-    html.hero-ready .hero-stagger > *:nth-child(5) { animation-delay: 0.32s; }
+    html.hero-ready .hero-stagger > *:nth-child(2) { animation-delay: 0.055s; }
+    html.hero-ready .hero-stagger > *:nth-child(3) { animation-delay: 0.11s; }
+    html.hero-ready .hero-stagger > *:nth-child(4) { animation-delay: 0.165s; }
+    html.hero-ready .hero-stagger > *:nth-child(5) { animation-delay: 0.22s; }
   }
 
   html.hero-ready .stage-frame {
-    animation: hero-curtain-up 0.95s var(--ease-cinematic) 0.14s both;
+    animation: hero-curtain-up 0.68s var(--ease-cinematic) 0.08s both;
   }
 }
 

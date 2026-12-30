@@ -13,6 +13,7 @@ import { createCosmicAudio } from './cosmic-audio.js';
 
 const STAR_COUNT = 210;
 const INTRO_DURATION_SEC = 8.35;
+const HERO_REVEAL_SEC = 7.45;
 
 const INTRO_ACTS = [
   { start: 0.0,  end: 1.25, mode: 'ignition',     title: 'YOU',      warp: 32,  shake: 0.9 },
@@ -61,6 +62,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
 
   let paused = false;
   let isIntroRunning = false;
+  let heroRevealed = false;
   let introStartPerf = 0;
   let currentActIdx = -1;
   let audioSyncedOnce = false;
@@ -296,35 +298,35 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
         { duration: 500, easing: EASE_ORBITAL },
       );
     } else if (actIdx === 5) {
-      // ORBIT finale: buttery GPU zoom filling the viewport straight into hero!
+      // ORBIT finale: buttery GPU zoom bursting directly into the hero at ~7.45s
       runAnim(
         wordmarkEl,
         [
           { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.7)', offset: 0.48 },
-          { opacity: 0.92, transform: 'translate3d(0, 0, 0) scale(2.85)', offset: 0.8 },
-          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.8)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.7)', offset: 0.45 },
+          { opacity: 0.85, transform: 'translate3d(0, 0, 0) scale(2.85)', offset: 0.78 },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.6)' },
         ],
-        { duration: 1460, easing: EASE_ZOOM_IN },
+        { duration: 1120, easing: EASE_ZOOM_IN },
       );
       runAnim(
         ringsEl,
         [
           { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-          { opacity: 0.9, transform: 'translate3d(0, 0, 0) scale(2.15)', offset: 0.7 },
-          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(2.9)' },
+          { opacity: 0.85, transform: 'translate3d(0, 0, 0) scale(2.15)', offset: 0.68 },
+          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(2.85)' },
         ],
-        { duration: 1440, easing: EASE_ZOOM_IN },
+        { duration: 1100, easing: EASE_ZOOM_IN },
       );
       runAnim(
         portalEl,
         [
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.26)' },
           { opacity: 0.94, transform: 'translate3d(0, 0, 0) scale(1.3)', offset: 0.36 },
-          { opacity: 0.82, transform: 'translate3d(0, 0, 0) scale(3.2)', offset: 0.76 },
+          { opacity: 0.72, transform: 'translate3d(0, 0, 0) scale(3.2)', offset: 0.72 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(4.2)' },
         ],
-        { duration: 1500, easing: EASE_CINEMATIC },
+        { duration: 1180, easing: EASE_CINEMATIC },
       );
       runAnim(
         flashEl,
@@ -333,16 +335,16 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
           { opacity: 0.86, offset: 0.42 },
           { opacity: 0 },
         ],
-        { duration: 1480, easing: EASE_CINEMATIC },
+        { duration: 1160, easing: EASE_CINEMATIC },
       );
       runAnim(
         beamsEl,
         [
           { opacity: 0.28, transform: 'translate3d(0, 0, 0) rotate(0deg) scale(1)' },
-          { opacity: 0.56, transform: 'translate3d(0, 0, 0) rotate(22deg) scale(1.32)', offset: 0.44 },
+          { opacity: 0.56, transform: 'translate3d(0, 0, 0) rotate(22deg) scale(1.32)', offset: 0.42 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) rotate(40deg) scale(1.45)' },
         ],
-        { duration: 1480, easing: EASE_CINEMATIC },
+        { duration: 1160, easing: EASE_CINEMATIC },
       );
     }
   }
@@ -454,6 +456,11 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       cosmicAudio.setTailFade(audioSec, INTRO_DURATION_SEC);
     }
 
+    // Begin melting the overlay directly into the landing page right after the flash peak
+    if (!heroRevealed && elapsed >= HERO_REVEAL_SEC) {
+      revealHeroNow();
+    }
+
     if (elapsed >= INTRO_DURATION_SEC) {
       finishIntro({ skipped: false });
       return;
@@ -507,6 +514,17 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   }
 
+  function revealHeroNow() {
+    if (heroRevealed) return;
+    heroRevealed = true;
+    targetWarp = 1;
+    shakeAmp = 0;
+    overlay?.classList.remove('is-active');
+    if (overlay) overlay.dataset.mode = '';
+    document.documentElement.classList.remove('intro-playing', 'hero-instant');
+    document.documentElement.classList.add('hero-ready');
+  }
+
   function finishIntro({ skipped = false } = {}) {
     if (!isIntroRunning) return;
     isIntroRunning = false;
@@ -524,16 +542,20 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     document.documentElement.classList.remove('intro-playing');
 
     if (skipped) {
+      heroRevealed = true;
       resetAllAnims();
       cosmicAudio.stop({ fadeMs: 180 });
       document.documentElement.classList.remove('hero-ready');
       document.documentElement.classList.add('hero-instant');
+    } else if (heroRevealed) {
+      // Overlay already faded in sync with the hero reveal — clear animations cleanly now
+      resetAllAnims();
     } else {
-      // Wait for the smooth 0.65s overlay fade-out before clearing final WAAPI frames
+      heroRevealed = true;
       exitCleanupTimer = setTimeout(() => {
         exitCleanupTimer = null;
         if (!isIntroRunning) resetAllAnims();
-      }, 720);
+      }, 600);
       document.documentElement.classList.remove('hero-instant');
       document.documentElement.classList.add('hero-ready');
     }
@@ -545,6 +567,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       exitCleanupTimer = null;
     }
     resetAllAnims();
+    heroRevealed = false;
     introStartPerf = performance.now();
     currentActIdx = -1;
     audioSyncedOnce = false;
