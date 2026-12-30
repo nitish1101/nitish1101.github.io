@@ -20,6 +20,7 @@ import { initMusicPlayer } from './player.js';
 import { initPacman } from './pacman.js';
 import { initPhotographyCarousel } from './photography.js';
 import { initGithubHeatmap } from './github-heatmap.js';
+import { initTriageFlow } from './triage-flow.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -845,7 +846,8 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 // Launch Apple-style scroll-scrubbed storytelling engine
 const scrolly = createScrollyEngine();
 
-// Initialize GitHub heatmap, music player, photography carousel & Orbital Pac-Man arcade
+// Initialize interactive flowchart, GitHub heatmap, music player, photography carousel & Orbital Pac-Man arcade
+initTriageFlow();
 initGithubHeatmap();
 initMusicPlayer();
 initPhotographyCarousel();

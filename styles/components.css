@@ -662,157 +662,319 @@
   font-weight: 600;
 }
 
-.triage-tracks {
+.triage-title-row {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.35rem;
 }
 
-.triage-track {
-  padding: 0.95rem 1rem;
-  border-radius: var(--radius-md);
+/* Interactive Animated Flowchart & Hover-to-Expand Panels */
+.tf-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.tf-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.22rem;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--bg-subtle) 88%, transparent);
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
+  background: var(--bg-subtle);
 }
 
-.triage-track--eval {
-  border-color: color-mix(in oklab, var(--accent-2) 28%, var(--border));
+.tf-tab {
+  min-block-size: 2rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
-.triage-track-label {
+.tf-tab:hover {
+  color: var(--ink);
+}
+
+.tf-tab[aria-selected="true"] {
+  background: var(--surface-2);
+  color: var(--accent);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.22);
+}
+
+.tf-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  gap: 0.4rem;
+}
+
+.tf-step-counter {
+  font-size: 0.7rem;
   color: var(--ink-muted);
+  margin-right: 0.25rem;
 }
 
-.triage-eval-dot {
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border-radius: 50%;
-  background: var(--accent-2);
-  flex-shrink: 0;
+.tf-step-btn {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0;
+  font-size: 1.05rem;
+  line-height: 1;
 }
 
-.triage-flow {
-  list-style: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: 0.45rem;
-}
-
-.triage-step {
+.tf-stage {
+  padding: 1.15rem 1.1rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg-subtle) 85%, transparent);
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  gap: 0.35rem;
+}
+
+.tf-nodes-wrap {
+  position: relative;
+  padding-block: 0.35rem 0.15rem;
+}
+
+.tf-rail {
+  position: absolute;
+  top: 1.48rem;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--border-strong);
+  opacity: 0.45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tf-rail-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--emerald));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 0.52s var(--ease-orbital);
+}
+
+.tf-stage[data-accent="indigo"] .tf-rail-fill {
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+}
+
+.tf-nodes {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.tf-node {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.35rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.22s ease, transform 0.28s var(--ease-orbital);
+}
+
+.tf-node-dot {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
   background: var(--surface);
-  min-width: 0;
-}
-
-.triage-step--accent {
-  border-color: color-mix(in oklab, var(--accent) 42%, var(--border));
-  background: color-mix(in oklab, var(--accent) 7%, var(--surface));
-}
-
-.triage-step--indigo {
-  border-color: color-mix(in oklab, var(--accent-2) 42%, var(--border));
-  background: color-mix(in oklab, var(--accent-2) 7%, var(--surface));
-}
-
-.triage-step--emerald {
-  border-color: color-mix(in oklab, var(--emerald) 45%, var(--border));
-  background: color-mix(in oklab, var(--emerald) 8%, var(--surface));
-}
-
-.triage-step-num {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
   color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.24s ease, background-color 0.24s ease, color 0.24s ease, transform 0.3s var(--ease-orbital), box-shadow 0.28s ease;
 }
 
-.triage-step strong {
+.tf-node-title {
   font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
   line-height: 1.2;
 }
 
-.triage-step span:last-child {
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-  line-height: 1.3;
+.tf-node:hover,
+.tf-node.is-active {
+  color: var(--ink);
 }
 
-.triage-arrow {
+.tf-node.is-passed .tf-node-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tf-node.is-active .tf-node-dot {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px color-mix(in oklab, var(--emerald) 32%, transparent);
+}
+
+.tf-stage[data-accent="indigo"] .tf-node.is-active .tf-node-dot {
+  border-color: var(--accent-2);
+  background: color-mix(in oklab, var(--accent-2) 18%, var(--surface));
+  color: var(--accent-2);
+  box-shadow: 0 0 20px color-mix(in oklab, var(--accent-2) 32%, transparent);
+}
+
+/* Smooth CSS grid-row collapse/expand drawer (zero jank!) */
+.tf-detail-wrap {
   display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  color: var(--ink-muted);
-  user-select: none;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.38s var(--ease-orbital), opacity 0.28s ease, margin-top 0.32s ease;
 }
 
-.triage-agents {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  padding-top: 0.55rem;
-  border-top: 1px dashed var(--border);
+.tf-detail-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.65rem;
 }
 
-.triage-agents-label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-  margin-right: 0.2rem;
+.tf-detail-inner {
+  overflow: hidden;
 }
 
-.triage-primitives {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.triage-prim {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.7rem 0.85rem;
+.tf-detail-body {
+  padding: 0.9rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--surface) 78%, transparent);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.triage-prim strong {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+.tf-detail-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--emerald);
-  letter-spacing: 0.01em;
 }
 
-.triage-prim span {
-  font-size: 0.74rem;
+.tf-stage[data-accent="indigo"] .tf-detail-kicker {
+  color: var(--accent-2);
+}
+
+.tf-detail-desc {
+  font-size: var(--text-sm);
   color: var(--ink-soft);
-  line-height: 1.4;
+  line-height: 1.55;
+  max-width: 72ch;
 }
 
-.triage-tags {
+.tf-detail-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.38rem;
+  gap: 0.35rem;
+}
+
+/* Building Blocks — collapsed hover/tap-to-expand tiles */
+.tf-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.65rem;
+}
+
+.tf-block {
+  text-align: start;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg-subtle) 85%, transparent);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.24s ease, background-color 0.24s ease;
+}
+
+.tf-block:hover,
+.tf-block:focus-visible,
+.tf-block.is-open {
+  border-color: color-mix(in oklab, var(--emerald) 48%, var(--border-strong));
+  background: var(--surface);
+}
+
+.tf-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tf-block-head strong {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--emerald);
+}
+
+.tf-block-plus {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--ink-muted);
+  transition: transform 0.28s var(--ease-orbital), color 0.2s ease;
+}
+
+.tf-block-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.36s var(--ease-orbital), opacity 0.26s ease, margin-top 0.28s ease;
+}
+
+.tf-block-collapse > p {
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.tf-block:hover .tf-block-collapse,
+.tf-block:focus-visible .tf-block-collapse,
+.tf-block.is-open .tf-block-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.55rem;
+}
+
+.tf-block:hover .tf-block-plus,
+.tf-block:focus-visible .tf-block-plus,
+.tf-block.is-open .tf-block-plus {
+  transform: rotate(45deg);
+  color: var(--emerald);
 }
 
 /* Bento Case Studies Grid */
@@ -911,17 +1073,18 @@
 }
 
 @media (max-width: 900px) {
-  .triage-flow {
+  .tf-rail {
+    display: none;
+  }
+  .tf-nodes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .tf-node-title {
+    font-size: 0.7rem;
+  }
+  .tf-blocks {
     grid-template-columns: 1fr;
-    gap: 0.3rem;
-  }
-  .triage-arrow {
-    transform: rotate(90deg);
-    line-height: 1;
-    height: 1.05rem;
-  }
-  .triage-primitives {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .triage-inspect-btn {
     width: 100%;
@@ -935,8 +1098,25 @@
 }
 
 @media (max-width: 540px) {
-  .triage-primitives {
-    grid-template-columns: 1fr;
+  .tf-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .tf-tab {
+    flex: 1 1 auto;
+    padding: 0.28rem 0.45rem;
+    font-size: 0.64rem;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .tf-nodes {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    gap: 0.45rem;
+  }
+  .tf-nodes li {
+    flex: 0 0 5.4rem;
   }
 }
 
