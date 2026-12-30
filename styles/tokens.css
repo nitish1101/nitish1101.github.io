@@ -1,0 +1,267 @@
+/* ==========================================================================
+   Design Tokens — Fluid Systems × Instrument Craft
+   Uses light-dark() with explicit fallback for older browsers.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+  interpolate-size: allow-keywords;
+
+  /* Raw Palette — Obsidian Dark */
+  --raw-bg-dark: #080a0f;
+  --raw-bg-subtle-dark: #0c1018;
+  --raw-surface-dark: #0f131b;
+  --raw-surface-2-dark: #151b26;
+  --raw-surface-glass-dark: rgb(15 19 27 / 0.72);
+  --raw-ink-dark: #f1f5f9;
+  --raw-ink-soft-dark: #b6c2d4;
+  --raw-ink-muted-dark: #8898b0;
+  --raw-border-dark: rgb(148 163 184 / 0.16);
+  --raw-border-strong-dark: rgb(148 163 184 / 0.36);
+  --raw-accent-dark: #38bdf8;
+  --raw-accent-2-dark: #818cf8;
+  --raw-accent-ink-dark: #04131c;
+  --raw-accent-soft-dark: rgb(56 189 248 / 0.14);
+  --raw-emerald-dark: #34d399;
+  --raw-emerald-soft-dark: rgb(52 211 153 / 0.14);
+  --raw-amber-dark: #fbbf24;
+  --raw-amber-soft-dark: rgb(251 191 36 / 0.14);
+  --raw-grid-dark: rgb(148 163 184 / 0.09);
+  --raw-glow-dark: rgb(56 189 248 / 0.12);
+  --raw-shadow-dark: 0 24px 64px rgb(0 0 0 / 0.55);
+
+  /* Raw Palette — Daylight Blueprint Light */
+  --raw-bg-light: #f6f8fb;
+  --raw-bg-subtle-light: #edf1f7;
+  --raw-surface-light: #ffffff;
+  --raw-surface-2-light: #eef2f7;
+  --raw-surface-glass-light: rgb(255 255 255 / 0.78);
+  --raw-ink-light: #0f172a;
+  --raw-ink-soft-light: #334155;
+  --raw-ink-muted-light: #526277;
+  --raw-border-light: rgb(15 23 42 / 0.12);
+  --raw-border-strong-light: rgb(15 23 42 / 0.34);
+  --raw-accent-light: #0369a1;
+  --raw-accent-2-light: #4338ca;
+  --raw-accent-ink-light: #ffffff;
+  --raw-accent-soft-light: rgb(3 105 161 / 0.1);
+  --raw-emerald-light: #047857;
+  --raw-emerald-soft-light: rgb(4 120 87 / 0.1);
+  --raw-amber-light: #b45309;
+  --raw-amber-soft-light: rgb(180 83 9 / 0.1);
+  --raw-grid-light: rgb(15 23 42 / 0.075);
+  --raw-glow-light: rgb(3 105 161 / 0.09);
+  --raw-shadow-light: 0 20px 50px rgb(15 23 42 / 0.09);
+
+  /* Semantic tokens — default fallback (dark hero default) */
+  --bg: var(--raw-bg-dark);
+  --bg-subtle: var(--raw-bg-subtle-dark);
+  --surface: var(--raw-surface-dark);
+  --surface-2: var(--raw-surface-2-dark);
+  --surface-glass: var(--raw-surface-glass-dark);
+  --ink: var(--raw-ink-dark);
+  --ink-soft: var(--raw-ink-soft-dark);
+  --ink-muted: var(--raw-ink-muted-dark);
+  --border: var(--raw-border-dark);
+  --border-strong: var(--raw-border-strong-dark);
+  --accent: var(--raw-accent-dark);
+  --accent-2: var(--raw-accent-2-dark);
+  --accent-ink: var(--raw-accent-ink-dark);
+  --accent-soft: var(--raw-accent-soft-dark);
+  --emerald: var(--raw-emerald-dark);
+  --emerald-soft: var(--raw-emerald-soft-dark);
+  --amber: var(--raw-amber-dark);
+  --amber-soft: var(--raw-amber-soft-dark);
+  --grid-dot: var(--raw-grid-dark);
+  --spotlight: var(--raw-glow-dark);
+  --shadow-lg: var(--raw-shadow-dark);
+
+  @media (prefers-color-scheme: light) {
+    --bg: var(--raw-bg-light);
+    --bg-subtle: var(--raw-bg-subtle-light);
+    --surface: var(--raw-surface-light);
+    --surface-2: var(--raw-surface-2-light);
+    --surface-glass: var(--raw-surface-glass-light);
+    --ink: var(--raw-ink-light);
+    --ink-soft: var(--raw-ink-soft-light);
+    --ink-muted: var(--raw-ink-muted-light);
+    --border: var(--raw-border-light);
+    --border-strong: var(--raw-border-strong-light);
+    --accent: var(--raw-accent-light);
+    --accent-2: var(--raw-accent-2-light);
+    --accent-ink: var(--raw-accent-ink-light);
+    --accent-soft: var(--raw-accent-soft-light);
+    --emerald: var(--raw-emerald-light);
+    --emerald-soft: var(--raw-emerald-soft-light);
+    --amber: var(--raw-amber-light);
+    --amber-soft: var(--raw-amber-soft-light);
+    --grid-dot: var(--raw-grid-light);
+    --spotlight: var(--raw-glow-light);
+    --shadow-lg: var(--raw-shadow-light);
+  }
+
+  /* Modern automatic light-dark() tokens */
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--raw-bg-light), var(--raw-bg-dark));
+    --bg-subtle: light-dark(var(--raw-bg-subtle-light), var(--raw-bg-subtle-dark));
+    --surface: light-dark(var(--raw-surface-light), var(--raw-surface-dark));
+    --surface-2: light-dark(var(--raw-surface-2-light), var(--raw-surface-2-dark));
+    --surface-glass: light-dark(var(--raw-surface-glass-light), var(--raw-surface-glass-dark));
+    --ink: light-dark(var(--raw-ink-light), var(--raw-ink-dark));
+    --ink-soft: light-dark(var(--raw-ink-soft-light), var(--raw-ink-soft-dark));
+    --ink-muted: light-dark(var(--raw-ink-muted-light), var(--raw-ink-muted-dark));
+    --border: light-dark(var(--raw-border-light), var(--raw-border-dark));
+    --border-strong: light-dark(var(--raw-border-strong-light), var(--raw-border-strong-dark));
+    --accent: light-dark(var(--raw-accent-light), var(--raw-accent-dark));
+    --accent-2: light-dark(var(--raw-accent-2-light), var(--raw-accent-2-dark));
+    --accent-ink: light-dark(var(--raw-accent-ink-light), var(--raw-accent-ink-dark));
+    --accent-soft: light-dark(var(--raw-accent-soft-light), var(--raw-accent-soft-dark));
+    --emerald: light-dark(var(--raw-emerald-light), var(--raw-emerald-dark));
+    --emerald-soft: light-dark(var(--raw-emerald-soft-light), var(--raw-emerald-soft-dark));
+    --amber: light-dark(var(--raw-amber-light), var(--raw-amber-dark));
+    --amber-soft: light-dark(var(--raw-amber-soft-light), var(--raw-amber-soft-dark));
+    --grid-dot: light-dark(var(--raw-grid-light), var(--raw-grid-dark));
+    --spotlight: light-dark(var(--raw-glow-light), var(--raw-glow-dark));
+    --shadow-lg: light-dark(var(--raw-shadow-light), var(--raw-shadow-dark));
+  }
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Type Scale (max <= 2.5x min for 200% zoom compliance) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-2xl: clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem);
+  --text-hero: clamp(2.15rem, 1.3rem + 3.1vw, 4.1rem);
+
+  /* Layout */
+  --container-max: 74rem;
+  --nav-height: 3.75rem;
+  --section-gap: clamp(4.5rem, 3rem + 5vw, 7.5rem);
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Physics-based Easing Curves (with standard fallbacks) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    /* Snappy critically-damped UI spring with subtle ~4% settle overshoot */
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+      1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+      1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+      0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+    );
+    /* Crisp tactile micro-spring for pills, cards, and toggles */
+    --ease-out-expo: linear(
+      0, 0.012 0.8%, 0.049 1.7%, 0.193 3.8%, 0.569 9.5%, 0.779 14%,
+      0.903 18.7%, 0.972 23.6%, 1.008 29%, 1.022 35%, 1.021 42%,
+      1.006 58%, 1 82%, 1
+    );
+  }
+
+  /* Scrollbar theming (never animate scrollbar-color) */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: light-dark(rgb(15 23 42 / 0.28), rgb(148 163 184 / 0.34));
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--accent);
+}
+
+/* Reflect <meta name="color-scheme"> override back onto CSS color-scheme */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Fallback theme pin for browsers without light-dark() or :has() */
+@supports not (color: light-dark(white, black)) {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: var(--raw-bg-dark);
+    --bg-subtle: var(--raw-bg-subtle-dark);
+    --surface: var(--raw-surface-dark);
+    --surface-2: var(--raw-surface-2-dark);
+    --surface-glass: var(--raw-surface-glass-dark);
+    --ink: var(--raw-ink-dark);
+    --ink-soft: var(--raw-ink-soft-dark);
+    --ink-muted: var(--raw-ink-muted-dark);
+    --border: var(--raw-border-dark);
+    --border-strong: var(--raw-border-strong-dark);
+    --accent: var(--raw-accent-dark);
+    --accent-2: var(--raw-accent-2-dark);
+    --accent-ink: var(--raw-accent-ink-dark);
+    --accent-soft: var(--raw-accent-soft-dark);
+    --emerald: var(--raw-emerald-dark);
+    --emerald-soft: var(--raw-emerald-soft-dark);
+    --amber: var(--raw-amber-dark);
+    --amber-soft: var(--raw-amber-soft-dark);
+    --grid-dot: var(--raw-grid-dark);
+    --spotlight: var(--raw-glow-dark);
+    --shadow-lg: var(--raw-shadow-dark);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: var(--raw-bg-light);
+    --bg-subtle: var(--raw-bg-subtle-light);
+    --surface: var(--raw-surface-light);
+    --surface-2: var(--raw-surface-2-light);
+    --surface-glass: var(--raw-surface-glass-light);
+    --ink: var(--raw-ink-light);
+    --ink-soft: var(--raw-ink-soft-light);
+    --ink-muted: var(--raw-ink-muted-light);
+    --border: var(--raw-border-light);
+    --border-strong: var(--raw-border-strong-light);
+    --accent: var(--raw-accent-light);
+    --accent-2: var(--raw-accent-2-light);
+    --accent-ink: var(--raw-accent-ink-light);
+    --accent-soft: var(--raw-accent-soft-light);
+    --emerald: var(--raw-emerald-light);
+    --emerald-soft: var(--raw-emerald-soft-light);
+    --amber: var(--raw-amber-light);
+    --amber-soft: var(--raw-amber-soft-light);
+    --grid-dot: var(--raw-grid-light);
+    --spotlight: var(--raw-glow-light);
+    --shadow-lg: var(--raw-shadow-light);
+  }
+}
+
+/* Legacy scrollbar fallback for older Blink/WebKit without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  html::-webkit-scrollbar { width: 10px; height: 10px; }
+  html::-webkit-scrollbar-track { background: transparent; }
+  html::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+}
+
+/* High Contrast / Forced Colors Mode support */
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-2: Canvas;
+    --ink: CanvasText;
+    --ink-soft: CanvasText;
+    --ink-muted: GrayText;
+    --border: CanvasText;
+    --border-strong: Highlight;
+    --accent: LinkText;
+    --accent-2: Highlight;
+    --emerald: Highlight;
+  }
+}

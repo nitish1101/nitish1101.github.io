@@ -1,0 +1,332 @@
+/* ==========================================================================
+   Motion System — Compositor-Only, Scroll-Driven, Physics Springs & Top Layer
+   ========================================================================== */
+
+/* 1. Scroll-Driven Progress Rail */
+@keyframes grow-scroll-rail {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress-rail {
+      animation: grow-scroll-rail auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* 2. Hero Entrance Choreography (always ends visible; static under reduced motion) */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stagger > * {
+    --stagger-step: 0.065s;
+    animation: hero-rise 0.68s var(--ease-out-expo) both;
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .hero-stagger > * {
+      animation-delay: calc((sibling-index() - 1) * var(--stagger-step));
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+    .hero-stagger > *:nth-child(1) { animation-delay: 0s; }
+    .hero-stagger > *:nth-child(2) { animation-delay: 0.065s; }
+    .hero-stagger > *:nth-child(3) { animation-delay: 0.13s; }
+    .hero-stagger > *:nth-child(4) { animation-delay: 0.195s; }
+    .hero-stagger > *:nth-child(5) { animation-delay: 0.26s; }
+  }
+
+  .stage-frame {
+    animation: hero-rise 0.8s var(--ease-out-expo) 0.12s both;
+  }
+}
+
+/* 3. Scroll-Linked Entry Reveals (View Timeline + IO fallback) */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .scroll-reveal {
+      animation: reveal-up auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+
+  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(1.25rem);
+      transition: opacity 0.55s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
+    }
+    .scroll-reveal.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Hero subtle scroll parallax on desktop */
+@keyframes hero-depth-drift {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-2.25rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+  @supports ((animation-timeline: view()) and (animation-range: exit)) {
+    .hero-stage-parallax {
+      animation: hero-depth-drift auto linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* 4. Timeline Scroll-Drawn Progress Spine */
+@keyframes draw-spine {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .timeline-progress-line {
+      animation: draw-spine auto linear both;
+      animation-timeline: --timeline-scope;
+      animation-range: entry 15% exit 85%;
+    }
+  }
+}
+
+/* 5. Ambient Living Telemetry (Pausable via [data-motion="paused"] or reduced motion) */
+@keyframes status-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes packet-dash {
+  from { stroke-dashoffset: 48; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes chip-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-dot::after,
+  .status-dot-live::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--emerald);
+    animation: status-pulse 2.4s ease-out infinite;
+  }
+
+  .pipeline-packet-path {
+    animation: packet-dash 1.35s linear infinite;
+  }
+
+  .stage-telemetry-chip {
+    animation: chip-float 5.2s ease-in-out infinite;
+  }
+  .stage-telemetry-chip:nth-of-type(2) {
+    animation-delay: -1.7s;
+  }
+  .stage-telemetry-chip:nth-of-type(3) {
+    animation-delay: -3.4s;
+  }
+
+  /* Respect explicit Pause/Play user control (WCAG 2.2.2) */
+  :root[data-motion="paused"] .pipeline-packet-path,
+  :root[data-motion="paused"] .stage-telemetry-chip,
+  :root[data-motion="paused"] .brand-dot::after,
+  :root[data-motion="paused"] .status-dot-live::after {
+    animation-play-state: paused !important;
+  }
+}
+
+/* 6. View Transitions — Skill Matrix & Lab Filters */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.skill-card-vt) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-new(.skill-card-vt):only-child {
+  animation: vt-enter 0.32s var(--ease-out-expo) both;
+}
+
+::view-transition-old(.skill-card-vt):only-child {
+  animation: vt-exit 0.2s ease-in both;
+}
+
+@keyframes vt-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.96);
+  }
+}
+
+@keyframes vt-exit {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* 7. Top-Layer Native <dialog> Animations (@starting-style + allow-discrete + fallback) */
+dialog.drawer-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.34s;
+  transition-timing-function: var(--ease-smooth);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateX(3.5rem);
+  }
+}
+
+dialog.drawer-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateX(0);
+
+    @starting-style {
+      transform: translateX(3.5rem);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(3 6 12 / 0.64);
+    backdrop-filter: blur(6px);
+
+    @starting-style {
+      background-color: rgb(3 6 12 / 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+dialog.cmd-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: var(--ease-out-expo);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-0.75rem) scale(0.97);
+  }
+}
+
+dialog.cmd-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(-0.75rem) scale(0.97);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(3 6 12 / 0.6);
+    backdrop-filter: blur(6px);
+
+    @starting-style {
+      background-color: rgb(3 6 12 / 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+dialog::backdrop {
+  background-color: rgb(3 6 12 / 0);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer-dialog,
+  dialog.cmd-dialog {
+    transition-duration: 0.1s;
+  }
+}
+
+/* 8. Intrinsic Height Disclosure (Experience Accordion) */
+.exp-details-panel {
+  overflow: hidden;
+  block-size: 0;
+  opacity: 0;
+  transition: block-size 0.36s var(--ease-smooth), opacity 0.26s ease;
+}
+
+.exp-details-panel.is-open {
+  block-size: auto;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-details-panel {
+    transition: none !important;
+  }
+}
