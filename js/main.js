@@ -7,8 +7,6 @@ import {
   PROFILE,
   PIPELINE_NODES,
   CASE_STUDIES,
-  REPOS,
-  SIM_MODES,
   EXPERIENCE,
   SKILL_CATEGORIES,
   SKILLS,
@@ -388,74 +386,6 @@ caseDialog?.addEventListener('click', (e) => {
   if (e.target === caseDialog) closeTopLayer(caseDialog);
 });
 
-// Open Source / Engineering Lab Grid
-const labGrid = document.getElementById('lab-grid');
-if (labGrid) {
-  labGrid.innerHTML = REPOS.map(
-    (repo) => `
-    <a class="glass-card repo-card scroll-reveal" href="${escapeHtml(repo.url)}" target="_blank" rel="noopener">
-      <div class="repo-header">
-        <span class="chip chip-emerald">${escapeHtml(repo.badge)}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M7 17L17 7M7 7h10v10"/>
-        </svg>
-      </div>
-      <h3 class="repo-name">${escapeHtml(repo.name)}</h3>
-      <p class="repo-desc">${escapeHtml(repo.desc)}</p>
-      <div class="repo-meta">
-        <span>${escapeHtml(repo.lang)}</span>
-        <div class="case-tags">
-          ${repo.highlights.map((h) => `<span class="chip">${escapeHtml(h)}</span>`).join('')}
-        </div>
-      </div>
-    </a>`,
-  ).join('');
-}
-
-// Interactive Distributed Partition & Throughput Simulator
-const simControls = document.getElementById('sim-controls');
-const simDisplay = document.getElementById('sim-display');
-const simNote = document.getElementById('sim-note');
-
-function renderSim(modeId) {
-  const mode = SIM_MODES[modeId] || SIM_MODES.kafka;
-  simControls?.querySelectorAll('.sim-btn').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.simMode === mode.id));
-  });
-  if (simNote) simNote.textContent = mode.note;
-  if (!simDisplay) return;
-
-  simDisplay.innerHTML = `
-    <div class="sim-lanes">
-      ${mode.lanes
-        .map(
-          (lane) => `
-          <div class="sim-lane ${lane.hot ? 'sim-lane--hot' : lane.idle ? 'sim-lane--idle' : ''}">
-            <span>${escapeHtml(lane.name)}</span>
-            <div class="sim-bar-track" aria-hidden="true">
-              <div class="sim-bar-fill" style="transform: scaleX(${lane.load});"></div>
-            </div>
-            <span style="text-align: end;">${escapeHtml(lane.label)}</span>
-          </div>`,
-        )
-        .join('')}
-    </div>
-    <div class="sim-summary-row">
-      <div>Throughput<strong>${escapeHtml(mode.throughput)}</strong></div>
-      <div>Trade Scale<strong>${escapeHtml(mode.capacity)}</strong></div>
-      <div>Memory Usage<strong>${escapeHtml(mode.memory)}</strong></div>
-    </div>
-  `;
-}
-
-if (simControls) {
-  simControls.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-sim-mode]');
-    if (btn) renderSim(btn.dataset.simMode);
-  });
-  renderSim('kafka');
-}
-
 // Experience Timeline (top 2 major roles open; older entries collapsible to cut clutter)
 const timelineList = document.getElementById('timeline-list');
 if (timelineList) {
@@ -724,7 +654,7 @@ const cmdCloseBtn = document.getElementById('cmd-close-btn');
 
 const COMMANDS = [
   { label: 'Go to Architecture & Systems', group: 'Navigate', run: () => jumpTo('#systems') },
-  { label: 'Go to Engineering Lab', group: 'Navigate', run: () => jumpTo('#lab') },
+  { label: 'Go to Coding (GitHub Contributions)', group: 'Navigate', run: () => jumpTo('#lab') },
   { label: 'Go to Experience Timeline', group: 'Navigate', run: () => jumpTo('#experience') },
   { label: 'Go to Skills Matrix', group: 'Navigate', run: () => jumpTo('#skills') },
   { label: 'Go to Contact', group: 'Navigate', run: () => jumpTo('#contact') },

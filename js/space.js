@@ -1,41 +1,42 @@
 /* ==========================================================================
-   Deep-Space Warp Starfield Canvas & Cinematic Intro Controller
-   - Pre-allocated star pool (zero GC hitches)
-   - dt-clamped rAF loop (zero jump/glitch on tab switch or variable Hz)
-   - Pauses automatically on hidden tab, Pause toggle, or reduced motion
+   Deep-Space Warp Starfield Canvas & 15s Climax Warship Intro Controller
+   - Pre-allocated star pool (zero GC hitches, compositor-smooth transforms)
+   - 7-act rapid cinematic sequence synced to assets/audio/intro.mp3 (15.2s)
+   - Soft, non-strobing radial glows + micro camera shake during climax hits
+   - Instant skip (Esc / button) & pauses cleanly on hidden tab / Pause motion
    ========================================================================== */
 
 import { createCosmicAudio } from './cosmic-audio.js';
 
-const STAR_COUNT = 220;
-const INTRO_DURATION_MS = 2200;
+const STAR_COUNT = 260;
+const INTRO_DURATION_SEC = 15.2;
+
+// 7-act rapid climax warship choreography (times in seconds)
+const INTRO_ACTS = [
+  { start: 0.0,  end: 1.85, mode: 'ignition',     callsign: 'ORBITAL COMMAND · STANDBY', title: 'ENGAGE',              sub: 'WARP DRIVE INITIALIZING', warp: 26, shake: 0.8 },
+  { start: 1.85, end: 3.9,  mode: 'jump',         callsign: 'JUMP DRIVE · LOCKED',       title: 'HYPERSPACE',          sub: 'VELOCITY ESCALATING',     warp: 42, shake: 1.6 },
+  { start: 3.9,  end: 6.1,  mode: 'alert',        callsign: 'SECTOR BREACH · FULL BURN', title: '100+ GLOBAL CCPS',    sub: 'ONE CANONICAL CORE',      warp: 56, shake: 2.6 },
+  { start: 6.1,  end: 7.45, mode: 'alert',        callsign: 'THROUGHPUT OVERDRIVE',      title: '20M+ TRADES / DAY',   sub: 'KAFKA · AWS · DATABRICKS',warp: 62, shake: 2.8 },
+  { start: 7.45, end: 8.85, mode: 'climax',       callsign: 'AUTONOMOUS FLEET',          title: 'LANGGRAPH AGENTS',    sub: '5 SPECIALISTS · 95% FASTER', warp: 68, shake: 3.0 },
+  { start: 8.85, end: 11.4, mode: 'climax',       callsign: 'CLIMAX · MAXIMUM THRUST',   title: 'ORBITAL SCALE',       sub: 'ZERO-DOWNTIME SYSTEMS',   warp: 78, shake: 4.0 },
+  { start: 11.4, end: 13.7, mode: 'breakthrough', callsign: 'SYSTEMS ONLINE · ARRIVAL',  title: 'NITISH GUPTA',        sub: 'SDE-2 · DISTRIBUTED SYSTEMS & AI', warp: 18, shake: 2.2 },
+  { start: 13.7, end: 15.2, mode: 'landing',      callsign: 'DOCKING COMPLETE',          title: 'NITISH GUPTA',        sub: 'ENTERING ORBIT',          warp: 1.4, shake: 0.0 },
+];
 
 export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   const ctx = canvas?.getContext('2d', { alpha: true });
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const cosmicAudio = createCosmicAudio();
 
-  function syncSoundBtn(state) {
-    if (!soundBtn) return;
-    soundBtn.dataset.state = state;
-    if (state === 'playing') {
-      soundBtn.textContent = 'Sound: On';
-      soundBtn.setAttribute('aria-pressed', 'true');
-      soundBtn.setAttribute('aria-label', 'Mute cosmic intro sound');
-    } else if (state === 'blocked') {
-      soundBtn.textContent = 'Enable sound';
-      soundBtn.setAttribute('aria-pressed', 'false');
-      soundBtn.setAttribute('aria-label', 'Play cosmic intro sound');
-    } else if (state === 'off') {
-      soundBtn.textContent = 'Sound: Off';
-      soundBtn.setAttribute('aria-pressed', 'false');
-      soundBtn.setAttribute('aria-label', 'Enable cosmic intro sound');
-    } else {
-      soundBtn.textContent = 'Sound: On';
-      soundBtn.setAttribute('aria-pressed', 'true');
-      soundBtn.setAttribute('aria-label', 'Mute cosmic intro sound');
-    }
-  }
+  const callsignEl = document.getElementById('intro-callsign');
+  const wordmarkEl = document.getElementById('intro-wordmark');
+  const subEl = document.getElementById('intro-sub');
+  const barFillEl = document.getElementById('intro-bar-fill');
+  const timeEl = document.getElementById('intro-time');
+  const warpEl = document.getElementById('intro-warp-readout');
+  const slashEl = document.getElementById('intro-slash');
+  const flashEl = document.getElementById('intro-flash');
+  const shockEl = document.getElementById('intro-shockwave');
 
   let width = 0;
   let height = 0;
@@ -43,31 +44,85 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   let rafId = null;
   let lastTime = 0;
 
-  // Warp multiplier: 1 = calm orbital drift, ~28 = cinematic hyperspace intro
   let warp = 1;
   let targetWarp = 1;
+  let shakeAmp = 0;
   let pointerX = 0;
   let pointerY = 0;
   let smoothPX = 0;
   let smoothPY = 0;
 
   let paused = false;
-  let introTimer = null;
   let isIntroRunning = false;
+  let introStartPerf = 0;
+  let currentActIdx = -1;
 
-  // Pre-allocated typed star pool
+  // Pre-allocated star pool
   const stars = Array.from({ length: STAR_COUNT }, () => makeStar(true));
 
   function makeStar(randomZ = false) {
-    // Spread across normalized space centered at origin
     return {
-      x: (Math.random() - 0.5) * 2.2,
-      y: (Math.random() - 0.5) * 2.2,
+      x: (Math.random() - 0.5) * 2.4,
+      y: (Math.random() - 0.5) * 2.4,
       z: randomZ ? Math.random() * 0.96 + 0.04 : 1,
-      size: Math.random() * 1.45 + 0.45,
-      hue: Math.random() < 0.16 ? 198 : Math.random() < 0.12 ? 235 : 215,
+      size: Math.random() * 1.55 + 0.45,
+      hue: Math.random() < 0.2 ? 196 : Math.random() < 0.14 ? 238 : Math.random() < 0.08 ? 38 : 212,
       alpha: Math.random() * 0.55 + 0.35,
     };
+  }
+
+  function syncSoundBtn(state) {
+    if (!soundBtn) return;
+    soundBtn.dataset.state = state;
+    if (state === 'playing') {
+      soundBtn.textContent = 'Sound: On';
+      soundBtn.setAttribute('aria-pressed', 'true');
+      soundBtn.setAttribute('aria-label', 'Mute intro soundtrack');
+    } else if (state === 'blocked') {
+      soundBtn.textContent = 'Enable sound';
+      soundBtn.setAttribute('aria-pressed', 'false');
+      soundBtn.setAttribute('aria-label', 'Play intro soundtrack from start');
+    } else {
+      soundBtn.textContent = 'Sound: Off';
+      soundBtn.setAttribute('aria-pressed', 'false');
+      soundBtn.setAttribute('aria-label', 'Enable intro soundtrack');
+    }
+  }
+
+  function pulseElement(el, className) {
+    if (!el) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
+  }
+
+  function applyAct(actIdx) {
+    const act = INTRO_ACTS[actIdx];
+    if (!act || !overlay) return;
+
+    overlay.dataset.mode = act.mode;
+    targetWarp = act.warp;
+    shakeAmp = act.shake;
+
+    if (callsignEl) callsignEl.textContent = act.callsign;
+    if (wordmarkEl) wordmarkEl.textContent = act.title;
+    if (subEl) subEl.textContent = act.sub;
+
+    // Trigger crisp beat-cut animations on every act change
+    pulseElement(wordmarkEl, 'is-cut');
+    pulseElement(callsignEl, 'is-cut-fast');
+    pulseElement(subEl, 'is-cut-fast');
+
+    if (actIdx === 1 || actIdx === 3 || actIdx === 5) {
+      pulseElement(slashEl, 'is-sweeping');
+    }
+    if (actIdx === 2 || actIdx === 4 || actIdx === 5 || actIdx === 6) {
+      pulseElement(shockEl, 'is-bursting');
+    }
+    if (actIdx === 6) {
+      // Breakthrough warp-exit bloom
+      pulseElement(flashEl, 'is-blooming');
+    }
   }
 
   function resize() {
@@ -88,22 +143,33 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   function drawFrame(dt) {
     if (!ctx || width === 0 || height === 0) return;
 
-    // Ease warp & pointer smoothly with exponential damping (never overshoots)
-    const warpLerp = 1 - Math.exp(-3.4 * dt);
-    warp += (targetWarp - warp) * warpLerp;
+    // Aggressive acceleration in intro, silky damping on arrival
+    const lerpRate = isIntroRunning ? 4.8 : 3.2;
+    warp += (targetWarp - warp) * (1 - Math.exp(-lerpRate * dt));
 
     const pLerp = 1 - Math.exp(-4.5 * dt);
     smoothPX += (pointerX - smoothPX) * pLerp;
     smoothPY += (pointerY - smoothPY) * pLerp;
 
+    // Subtle compositor camera shake during warship climax hits
+    let jx = 0;
+    let jy = 0;
+    if (isIntroRunning && shakeAmp > 0.1 && !reduceQuery.matches) {
+      jx = (Math.random() - 0.5) * shakeAmp * 2.2;
+      jy = (Math.random() - 0.5) * shakeAmp * 2.2;
+    }
+
     ctx.clearRect(0, 0, width, height);
 
-    const cx = width * 0.5 + smoothPX * 26;
-    const cy = height * 0.5 + smoothPY * 18;
-    const scale = Math.max(width, height) * 0.56;
+    const cx = width * 0.5 + smoothPX * 26 + jx;
+    const cy = height * 0.5 + smoothPY * 18 + jy;
+    const scale = Math.max(width, height) * 0.58;
     const light = isLightTheme();
-    const speed = (0.048 + warp * 0.042) * dt;
-    const streak = Math.max(0, (warp - 1.35) * 0.008);
+    const speed = (0.048 + warp * 0.048) * dt;
+    const streak = Math.max(0, (warp - 1.3) * 0.011);
+    const mode = overlay?.dataset?.mode || '';
+    const isAlert = isIntroRunning && mode === 'alert';
+    const isClimax = isIntroRunning && mode === 'climax';
 
     ctx.lineCap = 'round';
 
@@ -114,34 +180,32 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
         s.z -= speed;
       }
 
-      if (s.z <= 0.025) {
-        s.x = (Math.random() - 0.5) * 2.2;
-        s.y = (Math.random() - 0.5) * 2.2;
+      if (s.z <= 0.022) {
+        s.x = (Math.random() - 0.5) * 2.4;
+        s.y = (Math.random() - 0.5) * 2.4;
         s.z = 1;
         continue;
       }
 
       const px = cx + (s.x / s.z) * scale;
       const py = cy + (s.y / s.z) * scale;
-
-      if (px < -40 || px > width + 40 || py < -40 || py > height + 40) {
-        continue;
-      }
+      if (px < -60 || px > width + 60 || py < -60 || py > height + 60) continue;
 
       const depth = 1 - s.z;
-      const radius = Math.max(0.55, s.size * (0.55 + depth * 1.35));
-      const warpBoost = warp > 2 ? 1.35 : 1;
-      const a = Math.min(1, s.alpha * (0.42 + depth * 0.9) * warpBoost * (light ? 0.36 : 1));
-      const color = light
-        ? `hsla(${s.hue}, 58%, 36%, ${a.toFixed(3)})`
-        : `hsla(${s.hue}, 92%, ${Math.round(86 + depth * 14)}%, ${a.toFixed(3)})`;
+      const radius = Math.max(0.55, s.size * (0.55 + depth * 1.45));
+      const warpBoost = warp > 2 ? 1.4 : 1;
+      const a = Math.min(1, s.alpha * (0.42 + depth * 0.9) * warpBoost * (light && !isIntroRunning ? 0.36 : 1));
+      const hue = isAlert && i % 3 === 0 ? 34 : isClimax && i % 4 === 0 ? 162 : s.hue;
+      const color = light && !isIntroRunning
+        ? `hsla(${hue}, 58%, 36%, ${a.toFixed(3)})`
+        : `hsla(${hue}, 95%, ${Math.round(82 + depth * 18)}%, ${a.toFixed(3)})`;
 
       if (streak > 0.001 && !reduceQuery.matches) {
-        const tailZ = Math.min(1, prevZ + streak * 1.85);
+        const tailZ = Math.min(1, prevZ + streak * 2.15);
         const tx = cx + (s.x / tailZ) * scale;
         const ty = cy + (s.y / tailZ) * scale;
         ctx.strokeStyle = color;
-        ctx.lineWidth = radius * 1.1;
+        ctx.lineWidth = radius * (warp > 45 ? 1.45 : 1.15);
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(px, py);
@@ -155,6 +219,32 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   }
 
+  function updateIntroTimeline(now) {
+    if (!isIntroRunning) return;
+
+    // Lock visuals directly to MP3 playback time when running so hits never drift
+    const audioSec = cosmicAudio.getTimeSec();
+    const elapsed = audioSec !== null && audioSec >= 0
+      ? audioSec
+      : (now - introStartPerf) / 1000;
+
+    if (elapsed >= INTRO_DURATION_SEC) {
+      finishIntro({ skipped: false });
+      return;
+    }
+
+    const pct = Math.min(1, elapsed / INTRO_DURATION_SEC);
+    if (barFillEl) barFillEl.style.transform = `scaleX(${pct.toFixed(4)})`;
+    if (timeEl) timeEl.textContent = `T+${elapsed.toFixed(1).padStart(4, '0')}S / ${INTRO_DURATION_SEC.toFixed(1)}S`;
+    if (warpEl) warpEl.textContent = `WARP ${(warp / 10).toFixed(1)}`;
+
+    const actIdx = INTRO_ACTS.findIndex((a) => elapsed >= a.start && elapsed < a.end);
+    if (actIdx !== -1 && actIdx !== currentActIdx) {
+      currentActIdx = actIdx;
+      applyAct(actIdx);
+    }
+  }
+
   function tick(now) {
     rafId = null;
     if (document.hidden || paused || reduceQuery.matches) return;
@@ -162,6 +252,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     const dt = Math.min(0.05, Math.max(0.001, rawDt));
     lastTime = now;
 
+    if (isIntroRunning) updateIntroTimeline(now);
     drawFrame(dt);
     rafId = requestAnimationFrame(tick);
   }
@@ -182,18 +273,31 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   function finishIntro({ skipped = false } = {}) {
     if (!isIntroRunning) return;
     isIntroRunning = false;
-    clearTimeout(introTimer);
+    currentActIdx = -1;
     targetWarp = 1;
+    shakeAmp = 0;
     overlay?.classList.remove('is-active');
+    if (overlay) overlay.dataset.mode = '';
     document.documentElement.classList.remove('intro-playing');
+
     if (skipped) {
       cosmicAudio.stop({ fadeMs: 180 });
       document.documentElement.classList.remove('hero-ready');
       document.documentElement.classList.add('hero-instant');
     } else {
+      // Let final orchestral tail ring smoothly out if still finishing
       document.documentElement.classList.remove('hero-instant');
       document.documentElement.classList.add('hero-ready');
     }
+  }
+
+  function restartTimeline() {
+    introStartPerf = performance.now();
+    currentActIdx = -1;
+    warp = 20;
+    applyAct(0);
+    currentActIdx = 0;
+    startLoop();
   }
 
   function playIntro({ force = false, fromGesture = false } = {}) {
@@ -205,45 +309,35 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       return;
     }
 
-    // Scroll cleanly to top when replaying the cinematic intro (truly instant)
     if (force) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
 
-    clearTimeout(introTimer);
     isIntroRunning = true;
     document.documentElement.classList.remove('hero-ready', 'hero-instant');
     document.documentElement.classList.add('intro-playing');
 
-    // Restart overlay CSS keyframes cleanly without flicker
     if (overlay) {
       overlay.classList.remove('is-active');
       void overlay.offsetWidth;
       overlay.classList.add('is-active');
     }
 
-    // Hyperspace impulse smoothly eases down to orbital cruise
-    warp = 24;
-    targetWarp = 16;
-    startLoop();
+    restartTimeline();
 
-    // Only show "Sound: On" once AudioContext is genuinely running — never lie during blocked autoplay.
-    if (fromGesture) {
-      cosmicAudio.setEnabled(true);
-    }
+    if (fromGesture) cosmicAudio.setEnabled(true);
     if (!cosmicAudio.isEnabled() && !fromGesture) {
       syncSoundBtn('off');
     } else {
       syncSoundBtn(cosmicAudio.isRunning() ? 'playing' : 'blocked');
-      cosmicAudio.play({ force: fromGesture }).then(syncSoundBtn);
+      cosmicAudio.play({ force: fromGesture, restart: true }).then((nextState) => {
+        syncSoundBtn(nextState);
+        if (nextState === 'playing' && isIntroRunning) {
+          // Resync timeline start to exact moment MP3 actually starts playing
+          restartTimeline();
+        }
+      });
     }
-
-    // Begin silky deceleration halfway through so arrival feels effortless
-    setTimeout(() => {
-      if (isIntroRunning) targetWarp = 1.6;
-    }, 950);
-
-    introTimer = setTimeout(finishIntro, INTRO_DURATION_MS);
   }
 
   function setPaused(nextPaused) {
@@ -257,6 +351,17 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       startLoop();
     }
   }
+
+  const unlockAndPlay = () => {
+    cosmicAudio.setEnabled(true);
+    cosmicAudio.play({ force: true, restart: true }).then((nextState) => {
+      syncSoundBtn(nextState);
+      if (nextState === 'playing' && isIntroRunning) {
+        // Restart the 15s climax timeline from 0.0s in exact lockstep with the MP3
+        restartTimeline();
+      }
+    });
+  };
 
   // Event bindings
   window.addEventListener('resize', resize, { passive: true });
@@ -276,17 +381,6 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     );
   }
 
-  const unlockAndPlay = () => {
-    cosmicAudio.setEnabled(true);
-    cosmicAudio.play({ force: true }).then((nextState) => {
-      syncSoundBtn(nextState);
-      if (nextState === 'playing' && isIntroRunning) {
-        clearTimeout(introTimer);
-        introTimer = setTimeout(finishIntro, 1800);
-      }
-    });
-  };
-
   skipBtn?.addEventListener('click', () => finishIntro({ skipped: true }));
   soundBtn?.addEventListener('click', () => {
     const cur = cosmicAudio.getState();
@@ -298,7 +392,6 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       syncSoundBtn('off');
     }
   });
-  // Clicking the empty backdrop of the intro overlay also unlocks & plays the chime
   overlay?.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
     if (isIntroRunning && (!cosmicAudio.isRunning() || cosmicAudio.getState() === 'blocked')) {
@@ -306,6 +399,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   });
   syncSoundBtn(cosmicAudio.isEnabled() ? 'blocked' : 'off');
+
   document.addEventListener('keydown', (e) => {
     if (
       isIntroRunning &&
@@ -327,7 +421,6 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   });
 
-  // Boot
   resize();
   drawFrame(0.016);
   startLoop();

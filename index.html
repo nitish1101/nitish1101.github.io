@@ -63,22 +63,38 @@
   </div>
   <div class="canvas-spotlight" aria-hidden="true"></div>
 
-  <!-- Cinematic Space-Movie Arrival Overlay (skippable, runs once per session) -->
+  <!-- Cinematic 15s Climax Warship Space-Warp Arrival Overlay (skippable, runs on every reload) -->
   <div id="intro-overlay" class="intro-overlay">
+    <div class="intro-backdrop" aria-hidden="true"></div>
+    <div id="intro-slash" class="intro-slash" aria-hidden="true"></div>
+    <div id="intro-flash" class="intro-flash" aria-hidden="true"></div>
     <div class="intro-rings" aria-hidden="true">
+      <div id="intro-shockwave" class="intro-shockwave"></div>
       <svg class="intro-ring-svg" viewBox="0 0 400 400" fill="none">
-        <circle class="intro-ring-outer" cx="200" cy="200" r="176" stroke-width="1.2"/>
-        <circle class="intro-ring-inner" cx="200" cy="200" r="138" stroke-width="2"/>
-        <circle class="intro-ring-core" cx="200" cy="200" r="88" stroke-width="1"/>
+        <circle class="intro-ring-outer" cx="200" cy="200" r="184" stroke-width="1.4"/>
+        <circle class="intro-ring-mid" cx="200" cy="200" r="154" stroke-width="2.2"/>
+        <circle class="intro-ring-inner" cx="200" cy="200" r="122" stroke-width="1.6"/>
+        <circle class="intro-ring-core" cx="200" cy="200" r="88" stroke-width="1.2"/>
+        <g class="intro-ticks" stroke-width="1.6">
+          <line x1="200" y1="6" x2="200" y2="26"/>
+          <line x1="200" y1="374" x2="200" y2="394"/>
+          <line x1="6" y1="200" x2="26" y2="200"/>
+          <line x1="374" y1="200" x2="394" y2="200"/>
+        </g>
       </svg>
       <div class="intro-center">
-        <p class="intro-callsign">Systems Online · Orbital Lock</p>
-        <p class="intro-wordmark">Nitish Gupta</p>
-        <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+        <p id="intro-callsign" class="intro-callsign">ORBITAL COMMAND · STANDBY</p>
+        <p id="intro-wordmark" class="intro-wordmark">ENGAGE</p>
+        <p id="intro-sub" class="intro-sub mono">WARP DRIVE INITIALIZING</p>
+        <div class="intro-bar"><div id="intro-bar-fill" class="intro-bar-fill"></div></div>
       </div>
     </div>
+    <div class="intro-telemetry mono" aria-hidden="true">
+      <span id="intro-time">T+00.0S / 15.2S</span>
+      <span id="intro-warp-readout">WARP 1.0</span>
+    </div>
     <div class="intro-controls">
-      <button type="button" id="intro-sound-btn" class="intro-skip intro-sound-btn" aria-pressed="true">Enable sound</button>
+      <button type="button" id="intro-sound-btn" class="intro-skip intro-sound-btn" aria-pressed="false">Enable sound</button>
       <button type="button" id="intro-skip-btn" class="intro-skip">Skip intro · Esc</button>
     </div>
   </div>
@@ -98,7 +114,7 @@
         <div class="nav-active-pill" aria-hidden="true"></div>
         <ul class="nav-list">
           <li><a class="nav-link" href="#systems">Systems</a></li>
-          <li><a class="nav-link" href="#lab">Lab</a></li>
+          <li><a class="nav-link" href="#lab">Coding</a></li>
           <li><a class="nav-link" href="#experience">Experience</a></li>
           <li><a class="nav-link" href="#skills">Skills</a></li>
           <li><a class="nav-link" href="#contact">Contact</a></li>
@@ -143,7 +159,7 @@
     </a>
     <a href="#lab">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 9l3 3-3 3M13 15h3"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
-      <span>Lab</span>
+      <span>Coding</span>
     </a>
     <a href="#experience">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -491,35 +507,15 @@
       </div>
     </section>
 
-    <!-- 4. ENGINEERING LAB & DISTRIBUTED PARTITION SIMULATOR -->
+    <!-- 4. CODING — GITHUB CONTRIBUTIONS HEATMAP -->
     <section id="lab" class="section scene-fade">
       <div class="container">
         <div class="section-header" data-apple-zoom>
-          <p class="section-eyebrow">Open Source &amp; Systems Lab</p>
-          <h2 class="section-title">Code, algorithms &amp; throughput</h2>
-          <p class="section-lead">
-            Public GitHub repositories covering low-level design, data structures, and gRPC services — paired with my GitHub contribution graph and an interactive partition-balancing model.
-          </p>
+          <p class="section-eyebrow">Coding</p>
+          <h2 class="section-title">Contributions</h2>
         </div>
-
-        <div id="lab-grid" class="lab-grid"></div>
 
         <div id="github-heatmap-card" class="glass-card lc-card scroll-reveal"></div>
-
-        <div class="glass-card load-sim scroll-reveal">
-          <div class="load-sim-info">
-            <span class="chip chip-accent" style="width: fit-content;">Scaling Simulation</span>
-            <h3 class="load-sim-title">Queue bottleneck vs. Kafka partitioning</h3>
-            <p id="sim-note" class="load-sim-desc">
-              Dynamic partition rebalancing spreads trade volume evenly across workers with 80% less RAM.
-            </p>
-            <div id="sim-controls" class="sim-controls" role="group" aria-label="Select queue architecture">
-              <button type="button" class="sim-btn" data-sim-mode="legacy" aria-pressed="false">Legacy Single Queue</button>
-              <button type="button" class="sim-btn" data-sim-mode="kafka" aria-pressed="true">Kafka Auto-Scaled</button>
-            </div>
-          </div>
-          <div id="sim-display" class="sim-display" aria-live="polite"></div>
-        </div>
       </div>
     </section>
 

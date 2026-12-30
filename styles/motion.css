@@ -3,17 +3,20 @@
    Strictly animates transform, opacity, and clip-path — zero layout thrash.
    ========================================================================== */
 
-/* 1. Cinematic Space-Movie Arrival Overlay (skippable, runs once per session) */
+/* 1. Cinematic 15s Climax Warship Arrival Overlay (skippable, runs every reload) */
 .intro-overlay {
   position: fixed;
   inset: 0;
   z-index: 220;
   display: grid;
   place-items: center;
+  overflow: hidden;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.75s var(--ease-cinematic), visibility 0.75s ease;
+  transition: opacity 0.85s var(--ease-cinematic), visibility 0.85s ease;
+  --intro-accent: #38bdf8;
+  --intro-accent-2: #818cf8;
 }
 
 .intro-overlay.is-active {
@@ -22,13 +25,83 @@
   pointer-events: auto;
 }
 
-/* Soft orbital vignette & subtle targeting rings */
+.intro-overlay[data-mode="alert"] {
+  --intro-accent: #fbbf24;
+  --intro-accent-2: #f97316;
+}
+
+.intro-overlay[data-mode="climax"] {
+  --intro-accent: #34d399;
+  --intro-accent-2: #38bdf8;
+}
+
+.intro-overlay[data-mode="breakthrough"],
+.intro-overlay[data-mode="landing"] {
+  --intro-accent: #38bdf8;
+  --intro-accent-2: #34d399;
+}
+
+/* Dark tactical cockpit backdrop (lets the bright warp starfield shine behind it) */
+.intro-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 22%, rgb(4 6 11 / 0.62) 78%, rgb(2 4 8 / 0.86) 100%);
+  pointer-events: none;
+  transition: background 0.6s ease;
+}
+
+.intro-overlay[data-mode="alert"] .intro-backdrop {
+  background:
+    radial-gradient(circle at 50% 50%, rgb(249 115 22 / 0.08) 0%, transparent 45%, rgb(12 6 2 / 0.72) 100%);
+}
+
+/* Soft diagonal lens-flare slash on act transitions */
+.intro-slash {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 44%,
+    color-mix(in oklab, var(--intro-accent) 42%, transparent) 49.5%,
+    rgb(255 255 255 / 0.45) 50%,
+    color-mix(in oklab, var(--intro-accent-2) 32%, transparent) 50.5%,
+    transparent 56%
+  );
+  transform: translate3d(-110%, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Gentle radial warp-exit breakthrough bloom (non-strobing) */
+.intro-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgb(224 242 254 / 0.68), rgb(56 189 248 / 0.22) 48%, transparent 78%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Concentric shockwave burst ring */
+.intro-shockwave {
+  position: absolute;
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  border: 2.5px solid var(--intro-accent);
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+}
+
+/* Multi-ring gunnery / tactical HUD reticle */
 .intro-rings {
   position: relative;
-  width: min(72vmin, 34rem);
-  height: min(72vmin, 34rem);
+  width: min(82vmin, 38rem);
+  height: min(82vmin, 38rem);
   display: grid;
   place-items: center;
+  pointer-events: none;
 }
 
 .intro-ring-svg {
@@ -40,24 +113,34 @@
 }
 
 .intro-ring-outer {
-  stroke: color-mix(in oklab, var(--accent) 42%, transparent);
+  stroke: color-mix(in oklab, var(--intro-accent) 55%, transparent);
   stroke-dasharray: 8 10;
   transform-origin: center;
-  opacity: 0;
+  transition: stroke 0.45s ease;
+}
+
+.intro-ring-mid {
+  stroke: color-mix(in oklab, var(--intro-accent-2) 72%, transparent);
+  stroke-dasharray: 160 110 80 120;
+  transform-origin: center;
+  transition: stroke 0.45s ease;
 }
 
 .intro-ring-inner {
-  stroke: color-mix(in oklab, var(--accent-2) 55%, transparent);
-  stroke-dasharray: 180 600;
-  stroke-dashoffset: 780;
+  stroke: color-mix(in oklab, var(--intro-accent) 78%, transparent);
+  stroke-dasharray: 45 30;
   transform-origin: center;
-  opacity: 0;
+  transition: stroke 0.45s ease;
 }
 
 .intro-ring-core {
-  stroke: color-mix(in oklab, var(--emerald) 75%, transparent);
+  stroke: color-mix(in oklab, var(--emerald) 65%, transparent);
   transform-origin: center;
-  opacity: 0;
+}
+
+.intro-ticks {
+  stroke: color-mix(in oklab, var(--intro-accent) 82%, transparent);
+  transform-origin: center;
 }
 
 .intro-center {
@@ -66,46 +149,69 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   text-align: center;
   padding: 1.5rem;
 }
 
 .intro-callsign {
   font-family: var(--font-mono);
-  font-size: clamp(0.72rem, 0.68rem + 0.2vw, 0.85rem);
-  letter-spacing: 0.26em;
+  font-size: clamp(0.68rem, 0.62rem + 0.25vw, 0.84rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--accent);
-  opacity: 0;
-  transform: translate3d(0, 0.65rem, 0);
+  color: var(--intro-accent);
+  text-shadow: 0 0 18px color-mix(in oklab, var(--intro-accent) 55%, transparent);
+  transition: color 0.35s ease;
 }
 
 .intro-wordmark {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.35rem);
+  font-size: clamp(1.9rem, 1.35rem + 3vw, 3.85rem);
   font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  opacity: 0;
-  transform: translate3d(0, 0.85rem, 0) scale(0.96);
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  color: #f8fafc;
+  text-shadow:
+    0 6px 32px rgb(0 0 0 / 0.72),
+    0 0 38px color-mix(in oklab, var(--intro-accent) 42%, transparent);
+}
+
+.intro-sub {
+  font-size: clamp(0.68rem, 0.64rem + 0.18vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(226 232 240 / 0.82);
 }
 
 .intro-bar {
-  width: min(14rem, 56vw);
-  height: 2px;
+  width: min(16rem, 62vw);
+  height: 2.5px;
   border-radius: 2px;
-  background: color-mix(in oklab, var(--ink) 14%, transparent);
+  background: rgb(241 245 249 / 0.16);
   overflow: hidden;
-  opacity: 0;
+  margin-top: 0.35rem;
 }
 
 .intro-bar-fill {
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--emerald));
+  background: linear-gradient(90deg, var(--intro-accent), var(--intro-accent-2), #34d399);
   transform-origin: 0 50%;
   transform: scaleX(0);
+}
+
+.intro-telemetry {
+  position: fixed;
+  left: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1.15rem, 3vw, 2.15rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: rgb(203 213 225 / 0.76);
+  pointer-events: none;
 }
 
 .intro-controls {
@@ -125,10 +231,10 @@
   padding: 0.35rem 0.9rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
-  background: var(--surface-glass);
+  background: rgb(8 12 21 / 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: var(--ink-soft);
+  color: #e2e8f0;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
@@ -137,8 +243,8 @@
 }
 
 .intro-skip:hover {
-  color: var(--ink);
-  border-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--intro-accent);
 }
 
 html.intro-playing .mobile-dock {
@@ -147,78 +253,112 @@ html.intro-playing .mobile-dock {
 }
 
 .intro-sound-btn[data-state="playing"] {
-  color: var(--emerald);
-  border-color: color-mix(in oklab, var(--emerald) 55%, var(--border-strong));
-  box-shadow: 0 0 18px color-mix(in oklab, var(--emerald) 20%, transparent);
+  color: #34d399;
+  border-color: rgb(52 211 153 / 0.62);
+  box-shadow: 0 0 18px rgb(52 211 153 / 0.25);
 }
 
 .intro-sound-btn[data-state="blocked"] {
-  color: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 18px color-mix(in oklab, var(--accent) 28%, transparent);
+  color: #38bdf8;
+  border-color: #38bdf8;
+  box-shadow: 0 0 22px rgb(56 189 248 / 0.36);
 }
 
-/* Synchronized Space Intro Keyframes (smooth, zero flicker) */
-@keyframes ring-lock-outer {
-  0%   { opacity: 0; transform: scale(1.38) rotate(-32deg); }
-  25%  { opacity: 0.85; }
-  75%  { opacity: 0.7; transform: scale(1) rotate(10deg); }
-  100% { opacity: 0; transform: scale(1.12) rotate(22deg); }
+/* Rapid Climax Warship Keyframes (compositor-only, smooth & non-strobing) */
+@keyframes hud-spin-cw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
-@keyframes ring-sweep-inner {
-  0%   { opacity: 0; stroke-dashoffset: 780; transform: rotate(-60deg) scale(1.2); }
-  30%  { opacity: 0.95; }
-  78%  { opacity: 0.8; stroke-dashoffset: 0; transform: rotate(25deg) scale(1); }
-  100% { opacity: 0; stroke-dashoffset: -120; transform: rotate(45deg) scale(1.08); }
+@keyframes hud-spin-ccw {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
 }
 
-@keyframes ring-pulse-core {
-  0%   { opacity: 0; transform: scale(0.6); }
-  35%  { opacity: 0.9; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.55); }
+@keyframes core-breathe {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50%      { transform: scale(1.16); opacity: 0.95; }
 }
 
-@keyframes intro-text-in {
-  0%   { opacity: 0; transform: translate3d(0, 0.9rem, 0) scale(0.97); }
-  28%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  78%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(0, -0.6rem, 0) scale(1.02); }
+@keyframes intro-word-cut {
+  0%   { opacity: 0; transform: translate3d(0, 1.15rem, 0) scale(1.22); letter-spacing: 0.08em; }
+  22%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); letter-spacing: -0.025em; }
+  88%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03); }
+  100% { opacity: 0.9; transform: translate3d(0, -0.15rem, 0) scale(1.05); }
 }
 
-@keyframes intro-bar-fill {
-  0%   { transform: scaleX(0); }
-  100% { transform: scaleX(1); }
+@keyframes intro-call-cut {
+  0%   { opacity: 0; transform: translate3d(0, -0.45rem, 0); }
+  28%  { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-@keyframes intro-fade-hold {
+@keyframes intro-slash-sweep {
+  0%   { opacity: 0; transform: translate3d(-110%, 0, 0); }
+  18%  { opacity: 0.92; }
+  100% { opacity: 0; transform: translate3d(110%, 0, 0); }
+}
+
+@keyframes intro-shock-burst {
+  0%   { opacity: 0.85; transform: scale(0.32); }
+  100% { opacity: 0; transform: scale(3.15); }
+}
+
+@keyframes intro-flash-bloom {
   0%   { opacity: 0; }
-  20%  { opacity: 1; }
-  80%  { opacity: 1; }
+  28%  { opacity: 0.95; }
   100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .intro-overlay.is-active .intro-ring-outer {
-    animation: ring-lock-outer 2.1s var(--ease-cinematic) forwards;
+    animation: hud-spin-cw 14s linear infinite;
+  }
+  .intro-overlay.is-active .intro-ring-mid {
+    animation: hud-spin-ccw 6.5s linear infinite;
   }
   .intro-overlay.is-active .intro-ring-inner {
-    animation: ring-sweep-inner 2.05s var(--ease-cinematic) forwards;
+    animation: hud-spin-cw 3.6s linear infinite;
   }
   .intro-overlay.is-active .intro-ring-core {
-    animation: ring-pulse-core 1.85s var(--ease-orbital) 0.15s forwards;
+    animation: core-breathe 1.15s var(--ease-orbital) infinite;
   }
-  .intro-overlay.is-active .intro-callsign {
-    animation: intro-text-in 1.95s var(--ease-cinematic) 0.08s forwards;
+  .intro-overlay.is-active[data-mode="climax"] .intro-ring-mid {
+    animation-duration: 2.2s;
   }
-  .intro-overlay.is-active .intro-wordmark {
-    animation: intro-text-in 1.95s var(--ease-cinematic) 0.18s forwards;
+  .intro-overlay.is-active[data-mode="climax"] .intro-ring-inner {
+    animation-duration: 1.4s;
   }
-  .intro-overlay.is-active .intro-bar {
-    animation: intro-fade-hold 1.9s ease 0.15s forwards;
+  .intro-overlay.is-active .intro-wordmark.is-cut {
+    animation: intro-word-cut 0.72s var(--ease-orbital) both;
   }
-  .intro-overlay.is-active .intro-bar-fill {
-    animation: intro-bar-fill 1.65s var(--ease-cinematic) 0.2s forwards;
+  .intro-overlay.is-active .intro-callsign.is-cut-fast,
+  .intro-overlay.is-active .intro-sub.is-cut-fast {
+    animation: intro-call-cut 0.42s var(--ease-orbital) both;
+  }
+  .intro-overlay.is-active .intro-slash.is-sweeping {
+    animation: intro-slash-sweep 0.78s var(--ease-cinematic) both;
+  }
+  .intro-overlay.is-active .intro-shockwave.is-bursting {
+    animation: intro-shock-burst 0.95s var(--ease-orbital) both;
+  }
+  .intro-overlay.is-active .intro-flash.is-blooming {
+    animation: intro-flash-bloom 1.1s var(--ease-cinematic) both;
+  }
+}
+
+@media (max-width: 640px) {
+  .intro-telemetry {
+    left: 1rem;
+    right: 1rem;
+    bottom: 4.1rem;
+    justify-content: center;
+  }
+  .intro-controls {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    justify-content: center;
   }
 }
 
