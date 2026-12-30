@@ -819,10 +819,10 @@
   <aside id="mini-sound-widget" class="mini-sound-widget" aria-label="Quick music player">
     <div id="mini-sound-panel" class="mini-sound-panel" hidden>
       <div class="mini-sound-head">
-        <span id="mini-sound-title" class="mono" style="font-size: 0.72rem; color: var(--emerald);">● Flower In A Hurricane</span>
-        <div style="display: flex; align-items: center; gap: 0.45rem;">
+        <span id="mini-sound-title" class="mini-sound-title mono">● Flower In A Hurricane</span>
+        <div class="mini-sound-head-actions">
           <a href="#sound" class="mini-sound-more">Playlist</a>
-          <button type="button" id="mini-sound-close" class="icon-btn" aria-label="Close mini player" style="min-inline-size: 1.85rem; min-block-size: 1.85rem; padding: 0;">×</button>
+          <button type="button" id="mini-sound-close" class="icon-btn mini-sound-close" aria-label="Close mini player">×</button>
         </div>
       </div>
       <iframe
@@ -831,6 +831,21 @@
         title="Flower In A Hurricane mini player on Spotify"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       ></iframe>
+      <div class="mini-sound-foot">
+        <button type="button" id="mini-sound-prev" class="mini-step-btn" aria-label="Previous track">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 20L9 12l10-8v16z"/><line x1="5" y1="19" x2="5" y2="5"/>
+          </svg>
+          <span>Prev</span>
+        </button>
+        <span id="mini-sound-count" class="mini-sound-count mono">01 / 09</span>
+        <button type="button" id="mini-sound-next" class="mini-step-btn" aria-label="Next track">
+          <span>Next</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4l10 8-10 8V4z"/><line x1="19" y1="5" x2="19" y2="19"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <button
       type="button"

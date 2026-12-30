@@ -471,6 +471,28 @@ html.intro-playing .mini-sound-widget {
   padding-inline: 0.25rem;
 }
 
+.mini-sound-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--emerald);
+}
+
+.mini-sound-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.mini-sound-close {
+  min-inline-size: 1.85rem;
+  min-block-size: 1.85rem;
+  padding: 0;
+}
+
 .mini-sound-more {
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -480,6 +502,48 @@ html.intro-playing .mini-sound-widget {
 
 .mini-sound-more:hover {
   text-decoration: underline;
+}
+
+.mini-sound-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.1rem;
+}
+
+.mini-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 2rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.mini-step-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mini-step-btn:active {
+  transform: scale(0.96);
+}
+
+.mini-sound-count {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .mini-spotify-iframe {
