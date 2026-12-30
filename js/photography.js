@@ -23,6 +23,11 @@ export const PHOTO_SLOTS = [
     title: 'Stillness at Blue Hour',
   },
   {
+    src: 'assets/img/photography/shot-08.webp',
+    tone: 'horizon',
+    title: 'First Light Over the Ridge',
+  },
+  {
     src: 'assets/img/photography/shot-06.webp',
     tone: 'cobalt',
     title: 'Guardian Under the Clouds',
