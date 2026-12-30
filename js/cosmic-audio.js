@@ -1,7 +1,8 @@
 /* ==========================================================================
-   Cosmic Startup Chime Synthesizer (Web Audio API — zero audio assets)
-   Original PlayStation-inspired Fmaj9 ethereal swell + crystalline overtones
-   + soft hyperspace air sweep + synthetic stereo reverb tail.
+   Cosmic Console-Boot Startup Chime (Web Audio API — zero audio assets)
+   Original loud, crystal-clear two-stage swell inspired by classic console
+   startups: monumental deep bass open-fifth -> radiant glass-choir major
+   resolution + crystalline bell shimmer + tight stereo hall reverb.
    ========================================================================== */
 
 const SOUND_PREF_KEY = 'ng_intro_sound';
@@ -36,7 +37,7 @@ export function createCosmicAudio() {
     return ctx;
   }
 
-  function buildReverbBuffer(audioCtx, durationSec = 2.4, decay = 2.8) {
+  function buildReverbBuffer(audioCtx, durationSec = 2.0, decay = 3.0) {
     if (reverbBuffer && reverbBuffer.sampleRate === audioCtx.sampleRate) {
       return reverbBuffer;
     }
@@ -48,8 +49,7 @@ export function createCosmicAudio() {
       for (let i = 0; i < len; i++) {
         const env = Math.pow(1 - i / len, decay);
         const white = Math.random() * 2 - 1;
-        // Gentle lowpass smoothing so the reverb sounds velvety & cosmic
-        lp = lp * 0.72 + white * 0.28;
+        lp = lp * 0.62 + white * 0.38;
         data[i] = lp * env;
       }
     }
@@ -132,7 +132,6 @@ export function createCosmicAudio() {
       }
     }
 
-    // Still suspended means browser blocked autoplay pending user gesture
     if (audioCtx.state !== 'running') {
       state = 'blocked';
       return state;
@@ -141,103 +140,122 @@ export function createCosmicAudio() {
     cleanupNodes();
 
     const now = audioCtx.currentTime;
-    const totalDur = 3.9;
+    const totalDur = 4.4;
 
-    // Master bus: safe limiter -> master gain -> destination
+    // Loud, crystal-clear mastering chain: presence EQ -> limiter -> master gain
+    const airShelf = audioCtx.createBiquadFilter();
+    airShelf.type = 'highshelf';
+    airShelf.frequency.setValueAtTime(2600, now);
+    airShelf.gain.setValueAtTime(4.5, now);
+
     const compressor = audioCtx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-16, now);
-    compressor.knee.setValueAtTime(18, now);
-    compressor.ratio.setValueAtTime(6, now);
-    compressor.attack.setValueAtTime(0.01, now);
-    compressor.release.setValueAtTime(0.25, now);
+    compressor.threshold.setValueAtTime(-10, now);
+    compressor.knee.setValueAtTime(12, now);
+    compressor.ratio.setValueAtTime(8, now);
+    compressor.attack.setValueAtTime(0.008, now);
+    compressor.release.setValueAtTime(0.18, now);
 
     masterGain = audioCtx.createGain();
     masterGain.gain.setValueAtTime(0.0001, now);
-    masterGain.gain.exponentialRampToValueAtTime(0.28, now + 0.22);
-    masterGain.gain.setValueAtTime(0.28, now + 1.55);
+    masterGain.gain.exponentialRampToValueAtTime(0.62, now + 0.18);
+    masterGain.gain.setValueAtTime(0.62, now + 2.15);
     masterGain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur);
 
     const dryGain = audioCtx.createGain();
-    dryGain.gain.value = 0.66;
+    dryGain.gain.value = 0.86;
 
     const wetGain = audioCtx.createGain();
-    wetGain.gain.value = 0.44;
+    wetGain.gain.value = 0.28;
 
     const convolver = audioCtx.createConvolver();
-    convolver.buffer = buildReverbBuffer(audioCtx, 2.4, 2.6);
+    convolver.buffer = buildReverbBuffer(audioCtx, 2.0, 3.0);
 
     const mixBus = audioCtx.createGain();
     mixBus.gain.value = 1;
 
     mixBus.connect(dryGain);
-    dryGain.connect(compressor);
+    dryGain.connect(airShelf);
     mixBus.connect(convolver);
     convolver.connect(wetGain);
-    wetGain.connect(compressor);
+    wetGain.connect(airShelf);
+    airShelf.connect(compressor);
     compressor.connect(masterGain);
     masterGain.connect(audioCtx.destination);
 
-    // 1. Deep Sub-Bass Orbital Swell (F1 + F2 subtle upward lock)
-    const subGain = audioCtx.createGain();
-    subGain.gain.setValueAtTime(0.0001, now);
-    subGain.gain.exponentialRampToValueAtTime(0.32, now + 0.55);
-    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
-    subGain.connect(mixBus);
+    // 1. Monumental Bass Swell (classic C2 + C3 + G3 open-fifth foundation)
+    const bassFilter = audioCtx.createBiquadFilter();
+    bassFilter.type = 'lowpass';
+    bassFilter.frequency.setValueAtTime(180, now);
+    bassFilter.frequency.exponentialRampToValueAtTime(980, now + 1.0);
+    bassFilter.frequency.exponentialRampToValueAtTime(360, now + 3.4);
 
-    [43.65, 87.31].forEach((freq, idx) => {
+    const bassGain = audioCtx.createGain();
+    bassGain.gain.setValueAtTime(0.0001, now);
+    bassGain.gain.exponentialRampToValueAtTime(0.46, now + 0.35);
+    bassGain.gain.setValueAtTime(0.38, now + 1.5);
+    bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
+    bassFilter.connect(bassGain);
+    bassGain.connect(mixBus);
+
+    [
+      { freq: 65.41, type: 'sine', vol: 0.72 },      // C2 deep sub
+      { freq: 130.81, type: 'sawtooth', vol: 0.22 }, // C3 rich harmonic body
+      { freq: 196.0, type: 'triangle', vol: 0.34 },  // G3 open fifth power
+    ].forEach(({ freq, type, vol }) => {
       const osc = track(audioCtx.createOscillator());
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq * 0.985, now);
-      osc.frequency.exponentialRampToValueAtTime(freq, now + 0.9);
-      const voiceG = audioCtx.createGain();
-      voiceG.gain.value = idx === 0 ? 0.55 : 0.75;
-      osc.connect(voiceG);
-      voiceG.connect(subGain);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq * 0.992, now);
+      osc.frequency.exponentialRampToValueAtTime(freq, now + 0.55);
+      const g = audioCtx.createGain();
+      g.gain.value = vol;
+      osc.connect(g);
+      g.connect(bassFilter);
       osc.start(now);
-      osc.stop(now + 3.3);
+      osc.stop(now + 3.6);
     });
 
-    // 2. Ethereal Detuned Fmaj9 Pad Chord (filter sweep blooms on ring lock)
-    const padFilter = audioCtx.createBiquadFilter();
-    padFilter.type = 'lowpass';
-    padFilter.Q.setValueAtTime(1.8, now);
-    padFilter.frequency.setValueAtTime(220, now);
-    padFilter.frequency.exponentialRampToValueAtTime(2150, now + 1.15);
-    padFilter.frequency.exponentialRampToValueAtTime(520, now + totalDur);
+    // 2. Radiant Glass-Choir Chord Resolution (opens brightly at 0.9s -> 4.3s)
+    const choirFilter = audioCtx.createBiquadFilter();
+    choirFilter.type = 'lowpass';
+    choirFilter.Q.setValueAtTime(1.4, now);
+    choirFilter.frequency.setValueAtTime(340, now + 0.5);
+    choirFilter.frequency.exponentialRampToValueAtTime(4200, now + 1.55);
+    choirFilter.frequency.exponentialRampToValueAtTime(920, now + totalDur);
 
-    const padGain = audioCtx.createGain();
-    padGain.gain.setValueAtTime(0.0001, now);
-    padGain.gain.exponentialRampToValueAtTime(0.18, now + 0.65);
-    padGain.gain.setValueAtTime(0.16, now + 1.45);
-    padGain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur - 0.15);
+    const choirGain = audioCtx.createGain();
+    choirGain.gain.setValueAtTime(0.0001, now);
+    choirGain.gain.setValueAtTime(0.0001, now + 0.55);
+    choirGain.gain.exponentialRampToValueAtTime(0.32, now + 1.15);
+    choirGain.gain.setValueAtTime(0.28, now + 2.2);
+    choirGain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur - 0.1);
+    choirFilter.connect(choirGain);
+    choirGain.connect(mixBus);
 
-    padFilter.connect(padGain);
-    padGain.connect(mixBus);
-
-    const chord = [174.61, 261.63, 329.63, 392.0, 440.0]; // F3 C4 E4 G4 A4
-    chord.forEach((freq) => {
-      [-6.5, 6.5].forEach((detune, idx) => {
+    // D5 suspended major sheen: D4 A4 D5 E5 F#5 A5
+    const resolutionNotes = [293.66, 440.0, 587.33, 659.25, 739.99, 880.0];
+    resolutionNotes.forEach((freq) => {
+      [-5.5, 5.5].forEach((detune, idx) => {
         const osc = track(audioCtx.createOscillator());
         osc.type = idx === 0 ? 'triangle' : 'sawtooth';
-        osc.frequency.setValueAtTime(freq, now);
-        osc.detune.setValueAtTime(detune, now);
+        osc.frequency.setValueAtTime(freq, now + 0.55);
+        osc.detune.setValueAtTime(detune, now + 0.55);
         const g = audioCtx.createGain();
-        g.gain.value = idx === 0 ? 0.24 : 0.085;
+        g.gain.value = idx === 0 ? 0.24 : 0.11;
         osc.connect(g);
-        g.connect(padFilter);
-        osc.start(now + 0.06);
+        g.connect(choirFilter);
+        osc.start(now + 0.55);
         osc.stop(now + totalDur);
       });
     });
 
-    // 3. Crystalline Starlight Bell Harmonics (staggered shimmer)
+    // 3. Crisp Crystalline Shimmer Bells (unmistakable console-boot sparkle)
     const bells = [
-      { freq: 523.25, t: 0.42 }, // C5
-      { freq: 783.99, t: 0.72 }, // G5
-      { freq: 880.0, t: 1.02 },  // A5
-      { freq: 1318.51, t: 1.32 }, // E6
+      { freq: 587.33, t: 0.72, amp: 0.2 },   // D5
+      { freq: 880.0, t: 0.98, amp: 0.19 },   // A5
+      { freq: 1174.66, t: 1.24, amp: 0.17 }, // D6
+      { freq: 1479.98, t: 1.5, amp: 0.15 },  // F#6
     ];
-    bells.forEach(({ freq, t }) => {
+    bells.forEach(({ freq, t, amp }) => {
       const osc = track(audioCtx.createOscillator());
       const overtone = track(audioCtx.createOscillator());
       const bg = audioCtx.createGain();
@@ -245,13 +263,13 @@ export function createCosmicAudio() {
 
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now + t);
-      overtone.type = 'sine';
+      overtone.type = 'triangle';
       overtone.frequency.setValueAtTime(freq * 2, now + t);
 
-      og.gain.value = 0.22;
+      og.gain.value = 0.26;
       bg.gain.setValueAtTime(0.0001, now + t);
-      bg.gain.exponentialRampToValueAtTime(0.11, now + t + 0.035);
-      bg.gain.exponentialRampToValueAtTime(0.0001, now + t + 2.0);
+      bg.gain.exponentialRampToValueAtTime(amp, now + t + 0.025);
+      bg.gain.exponentialRampToValueAtTime(0.0001, now + t + 2.35);
 
       osc.connect(bg);
       overtone.connect(og);
@@ -260,11 +278,11 @@ export function createCosmicAudio() {
 
       osc.start(now + t);
       overtone.start(now + t);
-      osc.stop(now + t + 2.05);
-      overtone.stop(now + t + 2.05);
+      osc.stop(now + t + 2.4);
+      overtone.stop(now + t + 2.4);
     });
 
-    // 4. Soft Hyperspace Air Whoosh synced to deceleration
+    // 4. Clean Hyperspace Air Sweep
     const noiseLen = Math.floor(audioCtx.sampleRate * 1.45);
     const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
     const nd = noiseBuf.getChannelData(0);
@@ -275,14 +293,14 @@ export function createCosmicAudio() {
 
     const whooshFilter = audioCtx.createBiquadFilter();
     whooshFilter.type = 'bandpass';
-    whooshFilter.Q.setValueAtTime(2.1, now);
-    whooshFilter.frequency.setValueAtTime(240, now);
-    whooshFilter.frequency.exponentialRampToValueAtTime(1450, now + 0.65);
-    whooshFilter.frequency.exponentialRampToValueAtTime(320, now + 1.4);
+    whooshFilter.Q.setValueAtTime(2.0, now);
+    whooshFilter.frequency.setValueAtTime(280, now);
+    whooshFilter.frequency.exponentialRampToValueAtTime(2200, now + 0.65);
+    whooshFilter.frequency.exponentialRampToValueAtTime(420, now + 1.4);
 
     const whooshGain = audioCtx.createGain();
     whooshGain.gain.setValueAtTime(0.0001, now);
-    whooshGain.gain.exponentialRampToValueAtTime(0.085, now + 0.45);
+    whooshGain.gain.exponentialRampToValueAtTime(0.14, now + 0.35);
     whooshGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.42);
 
     noiseSrc.connect(whooshFilter);

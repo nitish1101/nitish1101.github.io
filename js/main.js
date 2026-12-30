@@ -19,7 +19,8 @@ import { createScrollyEngine } from './scrolly.js';
 import { initMusicPlayer } from './player.js';
 import { initPacman } from './pacman.js';
 import { initPhotographyCarousel } from './photography.js';
-import { initLeetcodeHeatmap } from './leetcode.js';
+import { initGithubHeatmap } from './github-heatmap.js';
+import { initTriageFlow } from './triage-flow.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -637,12 +638,12 @@ const navList = document.querySelector('.nav-list');
 const navPill = document.querySelector('.nav-active-pill');
 const desktopNavLinks = Array.from(document.querySelectorAll('.nav-link'));
 const mobileNavLinks = Array.from(document.querySelectorAll('.mobile-dock a'));
-const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'sound', 'photography', 'arcade']
+const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'arcade', 'sound', 'photography']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
 
 function mapSectionToNav(id) {
-  if (id === 'arcade' || id === 'photography') return 'sound';
+  if (id === 'sound' || id === 'photography') return 'arcade';
   return id;
 }
 
@@ -845,8 +846,9 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 // Launch Apple-style scroll-scrubbed storytelling engine
 const scrolly = createScrollyEngine();
 
-// Initialize LeetCode heatmap, music player, photography carousel & Orbital Pac-Man arcade
-initLeetcodeHeatmap();
+// Initialize interactive flowchart, GitHub heatmap, music player, photography carousel & Orbital Pac-Man arcade
+initTriageFlow();
+initGithubHeatmap();
 initMusicPlayer();
 initPhotographyCarousel();
 initPacman();

@@ -15,7 +15,7 @@
           : t;
         document.documentElement.setAttribute('data-theme', eff);
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduce && sessionStorage.getItem('ng_intro_seen') !== '1') {
+        if (!reduce) {
           document.documentElement.classList.add('intro-playing');
         } else {
           document.documentElement.classList.add('hero-ready');
@@ -103,7 +103,7 @@
           <li><a class="nav-link" href="#skills">Skills</a></li>
           <li><a class="nav-link" href="#contact">Contact</a></li>
           <li>
-            <a class="nav-link nav-link--after-hours" href="#sound">
+            <a class="nav-link nav-link--after-hours" href="#arcade">
               <span class="after-hours-dot" aria-hidden="true"></span>
               <span>After Hours</span>
             </a>
@@ -157,7 +157,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
       <span>Contact</span>
     </a>
-    <a class="mobile-dock-after" href="#sound">
+    <a class="mobile-dock-after" href="#arcade">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       <span>After</span>
     </a>
@@ -460,141 +460,31 @@
           </div>
         </div>
 
-        <!-- Flagship Featured Project Spotlight: LangGraph Multi-Agent Issue Triage -->
+        <!-- Flagship Featured Project Spotlight: Interactive Animated Flowchart -->
         <article class="glass-card triage-spotlight scroll-reveal" aria-labelledby="triage-spotlight-title">
           <div class="triage-spotlight-bar" aria-hidden="true"></div>
           <div class="triage-head">
             <div class="triage-badges">
               <span class="chip chip-emerald">Flagship · Goldman Sachs</span>
-              <span class="chip chip-accent">LangGraph Multi-Agent</span>
+              <span class="chip chip-accent">LangGraph</span>
               <span class="case-metric">95% triage effort reduced</span>
             </div>
             <button type="button" class="btn btn-secondary triage-inspect-btn" data-case-id="ai-triage">
-              <span>Inspect Architecture</span>
+              <span>Full Case Study</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M7 17L17 7M7 7h10v10"/>
               </svg>
             </button>
           </div>
 
-          <h3 id="triage-spotlight-title" class="triage-title">LangGraph Multi-Agent Issue Triage &amp; RCA</h3>
-          <p class="triage-summary">
-            Triggered automatically when a monitoring alert fires: the backend opens a new <strong>LangGraph session</strong>, checks past incidents in memory, and runs a <strong>Planner LLM</strong> + <strong>Orchestrator LLM</strong> leading <strong>5 isolated specialist agents</strong> on a shared filesystem. Before the final RCA goes to Teams or email, a permission policy pauses for human approval — while unknown issues feed a developer-approved daily eval suite.
-          </p>
-
-          <div class="triage-tracks">
-            <div class="triage-track">
-              <div class="triage-track-label">
-                <span class="status-dot-live" aria-hidden="true"></span>
-                <span>LIVE INCIDENT GRAPH · LANGGRAPH SESSION</span>
-              </div>
-              <ol class="triage-flow">
-                <li class="triage-step">
-                  <span class="triage-step-num">01</span>
-                  <strong>Alert → Session</strong>
-                  <span>Payload &amp; memory lookup</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step triage-step--accent">
-                  <span class="triage-step-num">02</span>
-                  <strong>Planner LLM</strong>
-                  <span>Drafts investigation plan</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step triage-step--accent">
-                  <span class="triage-step-num">03</span>
-                  <strong>Orchestrator LLM</strong>
-                  <span>Leads specialist agents</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step">
-                  <span class="triage-step-num">04</span>
-                  <strong>5 Isolated Agents</strong>
-                  <span>Own context · shared FS</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step triage-step--emerald">
-                  <span class="triage-step-num">05</span>
-                  <strong>Approve → RCA</strong>
-                  <span>Human gate → Teams / email</span>
-                </li>
-              </ol>
-              <div class="triage-agents" role="list" aria-label="Specialist agents led by the Orchestrator">
-                <span class="triage-agents-label">Led by Orchestrator:</span>
-                <span class="chip chip-accent" role="listitem">Log Search Agent</span>
-                <span class="chip chip-accent" role="listitem">DB Agent</span>
-                <span class="chip chip-accent" role="listitem">Filesystem Agent</span>
-                <span class="chip chip-accent" role="listitem">Kafka Agent</span>
-                <span class="chip chip-accent" role="listitem">K8s Pod Agent</span>
-              </div>
-            </div>
-
-            <div class="triage-track triage-track--eval">
-              <div class="triage-track-label">
-                <span class="triage-eval-dot" aria-hidden="true"></span>
-                <span>MEMORY &amp; CONTINUOUS EVAL LOOP · UNKNOWN ISSUES</span>
-              </div>
-              <ol class="triage-flow">
-                <li class="triage-step triage-step--indigo">
-                  <span class="triage-step-num">01</span>
-                  <strong>Memory Store</strong>
-                  <span>Reads past RCAs · writes back</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step">
-                  <span class="triage-step-num">02</span>
-                  <strong>Unknown Issue</strong>
-                  <span>Unseen prod failure</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step triage-step--indigo">
-                  <span class="triage-step-num">03</span>
-                  <strong>Daily Eval Job</strong>
-                  <span>Drafts expected steps</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step triage-step--indigo">
-                  <span class="triage-step-num">04</span>
-                  <strong>Dev Approval</strong>
-                  <span>Human-in-the-loop review</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step triage-step--emerald">
-                  <span class="triage-step-num">05</span>
-                  <strong>Eval Test Suite</strong>
-                  <span>Added as regression test</span>
-                </li>
-              </ol>
-            </div>
+          <div class="triage-title-row">
+            <h3 id="triage-spotlight-title" class="triage-title">LangGraph Multi-Agent Issue Triage &amp; RCA</h3>
+            <p class="triage-summary">
+              Autonomous prod-issue diagnosis — hover or step through the flowchart to explore each stage.
+            </p>
           </div>
 
-          <div class="triage-primitives" aria-label="Managed agent platform capabilities">
-            <div class="triage-prim">
-              <strong>Sessions &amp; Sandboxes</strong>
-              <span>1 session per alert; isolated context window per specialist on a shared filesystem &amp; sandboxed env.</span>
-            </div>
-            <div class="triage-prim">
-              <strong>Custom Tools &amp; MCP</strong>
-              <span>Backend tool callbacks into the live session plus MCP connectors for Teams, Slack &amp; Jira.</span>
-            </div>
-            <div class="triage-prim">
-              <strong>Incident Memory</strong>
-              <span>Reads past incidents before starting to flag recurring patterns, then writes resolved RCAs back.</span>
-            </div>
-            <div class="triage-prim">
-              <strong>Permission Policy</strong>
-              <span>Sensitive outbound actions pause for human draft approval before posting to Teams or email.</span>
-            </div>
-          </div>
-
-          <div class="triage-tags">
-            <span class="chip">LangGraph</span>
-            <span class="chip">Planner + Orchestrator LLMs</span>
-            <span class="chip">5 Specialist Agents</span>
-            <span class="chip">MCP &amp; Sandboxes</span>
-            <span class="chip">Memory + Approval Gate</span>
-            <span class="chip">Daily Eval Suite</span>
-          </div>
+          <div id="triage-interactive" class="tf-root"></div>
         </article>
 
         <div id="case-grid" class="case-grid"></div>
@@ -608,13 +498,13 @@
           <p class="section-eyebrow">Open Source &amp; Systems Lab</p>
           <h2 class="section-title">Code, algorithms &amp; throughput</h2>
           <p class="section-lead">
-            Public GitHub repositories covering low-level design, data structures, and gRPC services — paired with LeetCode problem-solving activity and an interactive partition-balancing model.
+            Public GitHub repositories covering low-level design, data structures, and gRPC services — paired with my GitHub contribution graph and an interactive partition-balancing model.
           </p>
         </div>
 
         <div id="lab-grid" class="lab-grid"></div>
 
-        <div id="leetcode-card" class="glass-card lc-card scroll-reveal"></div>
+        <div id="github-heatmap-card" class="glass-card lc-card scroll-reveal"></div>
 
         <div class="glass-card load-sim scroll-reveal">
           <div class="load-sim-info">
@@ -715,14 +605,63 @@
       </div>
     </section>
 
-    <!-- 8. MINIMALISTIC SOUND DECK (Positive Vibes Rotation) -->
+    <!-- 8. AFTER HOURS · ORBITAL PAC-MAN MINI ARCADE -->
+    <section id="arcade" class="section scene-fade">
+      <div class="container">
+        <div class="section-header" data-apple-zoom>
+          <p class="section-eyebrow">After Hours · Mini Arcade · Hard Mode</p>
+          <h2 class="section-title">Orbital Pac-Man</h2>
+          <p class="section-lead">
+            Take a quick break — clear the sector, grab power pellets to flip the ghosts, and beat the high score saved in your browser.
+          </p>
+        </div>
+
+        <div class="glass-card arcade-shell">
+          <div class="arcade-canvas-wrap">
+            <canvas
+              id="pacman-canvas"
+              width="418"
+              height="462"
+              tabindex="0"
+              aria-label="Orbital Pac-Man game board. Press Play, swipe on the board, or use arrow keys or WASD to move."
+            ></canvas>
+          </div>
+
+          <div class="arcade-panel">
+            <div class="arcade-stats">
+              <div class="arcade-stat">Score<strong id="pac-score">0</strong></div>
+              <div class="arcade-stat">Best<strong id="pac-high">0</strong></div>
+              <div class="arcade-stat">Lives<strong id="pac-lives">●●●</strong></div>
+              <div class="arcade-stat">Sector<strong id="pac-level">1</strong></div>
+            </div>
+
+            <p id="pac-status" class="arcade-status" aria-live="polite">Press Play, swipe, or use arrows</p>
+
+            <div class="arcade-actions">
+              <button type="button" id="pac-play-btn" class="btn btn-primary">Play</button>
+              <button type="button" id="pac-reset-btn" class="btn btn-secondary">Restart</button>
+              <button type="button" id="pac-sfx-btn" class="btn btn-ghost" aria-label="Enable game sound effects">SFX: Off</button>
+            </div>
+
+            <div id="pac-dpad" class="pac-dpad" role="group" aria-label="Directional game controls">
+              <button type="button" class="pac-dpad-btn pac-dpad-up" data-dir="up" aria-label="Move up">▲</button>
+              <button type="button" class="pac-dpad-btn pac-dpad-left" data-dir="left" aria-label="Move left">◄</button>
+              <button type="button" class="pac-dpad-btn pac-dpad-down" data-dir="down" aria-label="Move down">▼</button>
+              <button type="button" class="pac-dpad-btn pac-dpad-right" data-dir="right" aria-label="Move right">►</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8B. AFTER HOURS · MINIMALISTIC SOUND DECK -->
     <section id="sound" class="section scene-fade">
       <div class="container">
         <div class="section-header" data-apple-zoom>
-          <p class="section-eyebrow">After Hours · Music &amp; Arcade</p>
-          <h2 class="section-title">Good vibes &amp; quick breaks</h2>
+          <p class="section-eyebrow">After Hours · Music</p>
+          <h2 class="section-title">Good vibes &amp; calm tracks</h2>
           <p class="section-lead">
-            A calm soundtrack and a round of Orbital Pac-Man below.
+            A calm soundtrack while you browse or unwind.
           </p>
         </div>
 
@@ -780,14 +719,14 @@
       </div>
     </section>
 
-    <!-- 8B. AFTER HOURS · PHOTOGRAPHY CAROUSEL -->
+    <!-- 9. AFTER HOURS · THROUGH MY LENS -->
     <section id="photography" class="section scene-fade">
       <div class="container">
         <div class="section-header" data-apple-zoom>
-          <p class="section-eyebrow">After Hours · Through the Lens</p>
-          <h2 class="section-title">Photography</h2>
+          <p class="section-eyebrow">After Hours · Photography</p>
+          <h2 class="section-title">Through My Lens</h2>
           <p class="section-lead">
-            A quiet roll of frames — swipe or step through to the end for my Instagram (@_nitishhgupta).
+            A quiet roll of frames — swipe or step through to the end for my Instagram.
           </p>
         </div>
 
@@ -810,55 +749,6 @@
                   <path d="M9 18l6-6-6-6"/>
                 </svg>
               </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 9. ORBITAL PAC-MAN MINI ARCADE -->
-    <section id="arcade" class="section scene-fade">
-      <div class="container">
-        <div class="section-header" data-apple-zoom>
-          <p class="section-eyebrow">Side Quest · Mini Arcade · Hard Mode</p>
-          <h2 class="section-title">Orbital Pac-Man</h2>
-          <p class="section-lead">
-            Take a quick break — clear the sector, grab power pellets to flip the ghosts, and beat the high score saved in your browser.
-          </p>
-        </div>
-
-        <div class="glass-card arcade-shell">
-          <div class="arcade-canvas-wrap">
-            <canvas
-              id="pacman-canvas"
-              width="418"
-              height="462"
-              tabindex="0"
-              aria-label="Orbital Pac-Man game board. Press Play, swipe on the board, or use arrow keys or WASD to move."
-            ></canvas>
-          </div>
-
-          <div class="arcade-panel">
-            <div class="arcade-stats">
-              <div class="arcade-stat">Score<strong id="pac-score">0</strong></div>
-              <div class="arcade-stat">Best<strong id="pac-high">0</strong></div>
-              <div class="arcade-stat">Lives<strong id="pac-lives">●●●</strong></div>
-              <div class="arcade-stat">Sector<strong id="pac-level">1</strong></div>
-            </div>
-
-            <p id="pac-status" class="arcade-status" aria-live="polite">Press Play, swipe, or use arrows</p>
-
-            <div class="arcade-actions">
-              <button type="button" id="pac-play-btn" class="btn btn-primary">Play</button>
-              <button type="button" id="pac-reset-btn" class="btn btn-secondary">Restart</button>
-              <button type="button" id="pac-sfx-btn" class="btn btn-ghost" aria-label="Enable game sound effects">SFX: Off</button>
-            </div>
-
-            <div id="pac-dpad" class="pac-dpad" role="group" aria-label="Directional game controls">
-              <button type="button" class="pac-dpad-btn pac-dpad-up" data-dir="up" aria-label="Move up">▲</button>
-              <button type="button" class="pac-dpad-btn pac-dpad-left" data-dir="left" aria-label="Move left">◄</button>
-              <button type="button" class="pac-dpad-btn pac-dpad-down" data-dir="down" aria-label="Move down">▼</button>
-              <button type="button" class="pac-dpad-btn pac-dpad-right" data-dir="right" aria-label="Move right">►</button>
             </div>
           </div>
         </div>
