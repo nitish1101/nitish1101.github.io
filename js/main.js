@@ -1,6 +1,6 @@
 /* ==========================================================================
    Interactive Portfolio Engine — Nitish Gupta
-   Zero dependencies · Progressive enhancement · Full a11y & reduced motion
+   Zero dependencies · Space-movie warp intro · Glitch-free compositor motion
    ========================================================================== */
 
 import {
@@ -9,11 +9,12 @@ import {
   PIPELINE_NODES,
   CASE_STUDIES,
   REPOS,
-  MOTION_CURVES,
+  SIM_MODES,
   EXPERIENCE,
   SKILL_CATEGORIES,
   SKILLS,
 } from './data.js';
+import { createSpaceEngine } from './space.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +38,14 @@ function showToast(message) {
   toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2400);
 }
 
-/* ---------- Theme Engine (Obsidian Dark Hero Default + System Support) ---------- */
+/* ---------- Deep-Space Starfield & Cinematic Intro ---------- */
+const space = createSpaceEngine({
+  canvas: document.getElementById('space-canvas'),
+  overlay: document.getElementById('intro-overlay'),
+  skipBtn: document.getElementById('intro-skip-btn'),
+});
+
+/* ---------- Theme Engine (Deep Space Dark Default + System Support) ---------- */
 const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
 const themeToggleBtn = document.getElementById('theme-toggle');
 const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -57,7 +65,6 @@ function getEffectiveScheme() {
 }
 
 function applyTheme(mode, announce = false) {
-  // mode: 'dark' | 'light' | 'system'
   const effective =
     mode === 'system' ? (systemDarkQuery.matches ? 'dark' : 'light') : mode;
 
@@ -79,6 +86,7 @@ function applyTheme(mode, announce = false) {
     themeToggleBtn.setAttribute('aria-label', nextLabel);
     themeToggleBtn.setAttribute('title', nextLabel);
   }
+  space.redraw();
   if (announce) {
     showToast(mode === 'system' ? `Theme set to System (${effective})` : `Theme switched to ${mode}`);
   }
@@ -89,7 +97,6 @@ function toggleTheme() {
   applyTheme(next, true);
 }
 
-// Sync initial button label & listen to system / cross-tab changes
 applyTheme(getStoredTheme() || 'dark', false);
 themeToggleBtn?.addEventListener('click', toggleTheme);
 systemDarkQuery.addEventListener('change', () => {
@@ -106,6 +113,8 @@ function setMotionPaused(paused, announce = true) {
   motionPaused = paused;
   if (paused) document.documentElement.setAttribute('data-motion', 'paused');
   else document.documentElement.removeAttribute('data-motion');
+
+  space.setPaused(paused);
 
   document.querySelectorAll('[data-motion-toggle]').forEach((btn) => {
     const label = btn.querySelector('[data-motion-label]');
@@ -129,6 +138,10 @@ document.addEventListener('click', (event) => {
   if (event.target.closest('[data-motion-toggle]')) {
     setMotionPaused(!motionPaused, true);
   }
+  if (event.target.closest('[data-replay-intro]')) {
+    if (motionPaused) setMotionPaused(false, false);
+    space.playIntro({ force: true });
+  }
 });
 
 /* ---------- Copy Email Helper ---------- */
@@ -150,8 +163,7 @@ async function copyText(text, okMessage) {
 }
 
 document.addEventListener('click', (event) => {
-  const copyBtn = event.target.closest('[data-copy-email]');
-  if (!copyBtn) return;
+  if (!event.target.closest('[data-copy-email]')) return;
   copyText(PROFILE.email, `Copied ${PROFILE.email}`);
 });
 
@@ -193,7 +205,7 @@ async function closeTopLayer(dialogEl) {
   dialogEl.close();
 }
 
-/* ---------- Pointer Spotlight & Card Glow (GPU-composited) ---------- */
+/* ---------- Pointer Spotlight & Card Glow ---------- */
 if (window.matchMedia('(hover: hover)').matches && !prefersReducedMotion()) {
   let rafId = null;
   let lastX = 0;
@@ -328,7 +340,6 @@ if (caseGrid) {
 // Case Study Native <dialog> Drawer
 const caseDialog = document.getElementById('case-drawer');
 const caseDrawerBody = document.getElementById('case-drawer-body');
-const caseDrawerClose = document.getElementById('case-drawer-close');
 
 function openCaseDrawer(caseId) {
   const cs = CASE_STUDIES.find((c) => c.id === caseId);
@@ -355,8 +366,8 @@ function openCaseDrawer(caseId) {
       <ul>${cs.architecture.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
     </div>
     <div class="drawer-block">
-      <h3>UI / Developer Experience Craft</h3>
-      <p>${escapeHtml(cs.craft)}</p>
+      <h3>Engineering Execution</h3>
+      <p>${escapeHtml(cs.engineering)}</p>
     </div>
     <div class="drawer-block">
       <h3>Measured Impact</h3>
@@ -373,7 +384,6 @@ function openCaseDrawer(caseId) {
   caseDialog.showModal();
 }
 
-caseDrawerClose?.addEventListener('click', () => closeTopLayer(caseDialog));
 caseDialog?.addEventListener('cancel', (e) => {
   e.preventDefault();
   closeTopLayer(caseDialog);
@@ -406,66 +416,54 @@ if (labGrid) {
   ).join('');
 }
 
-// Interactive Motion Curve Craft Playground
-const curveControls = document.getElementById('curve-controls');
-const motionTrack = document.getElementById('motion-track');
-const motionReadout = document.getElementById('motion-readout');
-const fireCurveBtn = document.getElementById('fire-curve-btn');
-const copyCurveBtn = document.getElementById('copy-curve-btn');
-let activeCurve = MOTION_CURVES[0];
+// Interactive Distributed Partition & Throughput Simulator
+const simControls = document.getElementById('sim-controls');
+const simDisplay = document.getElementById('sim-display');
+const simNote = document.getElementById('sim-note');
 
-function updateTravelDistance() {
-  if (!motionTrack) return;
-  const puck = motionTrack.querySelector('.motion-puck');
-  if (!puck) return;
-  const travel = Math.max(0, motionTrack.clientWidth - puck.offsetWidth - 14);
-  motionTrack.style.setProperty('--travel-x', `${travel}px`);
-}
-
-function selectCurve(curveId) {
-  activeCurve = MOTION_CURVES.find((c) => c.id === curveId) || MOTION_CURVES[0];
-  curveControls?.querySelectorAll('.motion-curve-btn').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.curveId === activeCurve.id));
+function renderSim(modeId) {
+  const mode = SIM_MODES[modeId] || SIM_MODES.kafka;
+  simControls?.querySelectorAll('.sim-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.simMode === mode.id));
   });
-  motionTrack?.style.setProperty('--active-curve', activeCurve.css);
-  if (motionReadout) {
-    motionReadout.innerHTML = `<span>${escapeHtml(activeCurve.short)}</span><span>${escapeHtml(activeCurve.note)}</span>`;
-  }
-  if (motionTrack && !prefersReducedMotion()) {
-    updateTravelDistance();
-    motionTrack.classList.toggle('is-fired');
-  }
+  if (simNote) simNote.textContent = mode.note;
+  if (!simDisplay) return;
+
+  simDisplay.innerHTML = `
+    <div class="sim-lanes">
+      ${mode.lanes
+        .map(
+          (lane) => `
+          <div class="sim-lane ${lane.hot ? 'sim-lane--hot' : lane.idle ? 'sim-lane--idle' : ''}">
+            <span>${escapeHtml(lane.name)}</span>
+            <div class="sim-bar-track" aria-hidden="true">
+              <div class="sim-bar-fill" style="transform: scaleX(${lane.load});"></div>
+            </div>
+            <span style="text-align: end;">${escapeHtml(lane.label)}</span>
+          </div>`,
+        )
+        .join('')}
+    </div>
+    <div class="sim-summary-row">
+      <div>Throughput<strong>${escapeHtml(mode.throughput)}</strong></div>
+      <div>Trade Scale<strong>${escapeHtml(mode.capacity)}</strong></div>
+      <div>Memory Usage<strong>${escapeHtml(mode.memory)}</strong></div>
+    </div>
+  `;
 }
 
-if (curveControls) {
-  curveControls.innerHTML = MOTION_CURVES.map(
-    (c, i) => `
-    <button type="button" class="motion-curve-btn" data-curve-id="${c.id}" aria-pressed="${i === 0}">
-      ${escapeHtml(c.label)}
-    </button>`,
-  ).join('');
-  curveControls.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-curve-id]');
-    if (btn) selectCurve(btn.dataset.curveId);
+if (simControls) {
+  simControls.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sim-mode]');
+    if (btn) renderSim(btn.dataset.simMode);
   });
-  selectCurve(MOTION_CURVES[0].id);
-  window.addEventListener('resize', updateTravelDistance, { passive: true });
+  renderSim('kafka');
 }
 
-fireCurveBtn?.addEventListener('click', () => {
-  updateTravelDistance();
-  motionTrack?.classList.toggle('is-fired');
-});
-copyCurveBtn?.addEventListener('click', () => {
-  copyText(`transition-timing-function: ${activeCurve.css};`, `Copied ${activeCurve.label} CSS`);
-});
-
-// Experience Timeline
+// Experience Timeline (all 5 entries default expanded & consistent)
 const timelineList = document.getElementById('timeline-list');
 if (timelineList) {
-  timelineList.innerHTML = EXPERIENCE.map((exp) => {
-    const isInitiallyOpen = true;
-    return `
+  timelineList.innerHTML = EXPERIENCE.map((exp) => `
       <article class="glass-card timeline-item scroll-reveal">
         <span class="timeline-node ${exp.current ? 'timeline-node--current' : ''}" aria-hidden="true"></span>
         <div class="timeline-head">
@@ -487,7 +485,7 @@ if (timelineList) {
             : ''
         }
         <p class="timeline-summary">${escapeHtml(exp.summary)}</p>
-        <div id="exp-panel-${exp.id}" class="exp-details-panel ${isInitiallyOpen ? 'is-open' : ''}">
+        <div id="exp-panel-${exp.id}" class="exp-details-panel is-open">
           <ul class="timeline-highlights">
             ${exp.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
           </ul>
@@ -496,12 +494,11 @@ if (timelineList) {
           <div class="timeline-tags">
             ${exp.tags.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join('')}
           </div>
-          <button type="button" class="expand-btn" data-exp-toggle="exp-panel-${exp.id}" aria-expanded="${isInitiallyOpen}" aria-controls="exp-panel-${exp.id}">
-            ${isInitiallyOpen ? 'Hide details' : 'Show details'}
+          <button type="button" class="expand-btn" data-exp-toggle="exp-panel-${exp.id}" aria-expanded="true" aria-controls="exp-panel-${exp.id}">
+            Hide details
           </button>
         </div>
-      </article>`;
-  }).join('');
+      </article>`).join('');
 
   timelineList.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-exp-toggle]');
@@ -515,7 +512,7 @@ if (timelineList) {
   });
 }
 
-// Skill Matrix with View Transitions
+// Skill Matrix with Smooth View Transitions
 const skillFilterBar = document.getElementById('skill-filters');
 const skillsGrid = document.getElementById('skills-grid');
 
@@ -563,7 +560,7 @@ if (skillFilterBar && skillsGrid) {
   });
 }
 
-/* ---------- Hero Portrait / Live Topology Stage Switcher ---------- */
+/* ---------- Hero Portrait / Live Orbital Topology Switcher ---------- */
 const stageTabs = document.querySelectorAll('.stage-tab');
 const portraitPanel = document.getElementById('stage-portrait');
 const topologyPanel = document.getElementById('stage-topology');
@@ -584,7 +581,24 @@ stageTabs.forEach((tab) => {
   });
 });
 
-/* ---------- Scroll Progress Fallback & Reveal Observer ---------- */
+/* ---------- Glitch-Free Scroll Reveals (Smooth IntersectionObserver) ---------- */
+if (!prefersReducedMotion()) {
+  document.documentElement.classList.add('js-motion');
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -20px 0px' },
+  );
+  document.querySelectorAll('.scroll-reveal').forEach((el) => revealObserver.observe(el));
+}
+
+/* ---------- Scroll Progress Rail Fallback ---------- */
 if (!window.CSS?.supports?.('animation-timeline', 'scroll()') && !prefersReducedMotion()) {
   const rail = document.querySelector('.scroll-progress-rail');
   if (rail) {
@@ -598,25 +612,6 @@ if (!window.CSS?.supports?.('animation-timeline', 'scroll()') && !prefersReduced
   }
 }
 
-const supportsViewTimeline = Boolean(
-  window.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)'),
-);
-
-if (!supportsViewTimeline && !prefersReducedMotion()) {
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
-  );
-  document.querySelectorAll('.scroll-reveal').forEach((el) => revealObserver.observe(el));
-}
-
 /* ---------- One-Time Metric Count-Up ---------- */
 if (!prefersReducedMotion()) {
   const countObserver = new IntersectionObserver(
@@ -625,7 +620,7 @@ if (!prefersReducedMotion()) {
         if (!entry.isIntersecting) return;
         const el = entry.target;
         countObserver.unobserve(el);
-        if (el.dataset.display) return; // keep formatted strings like 16h→40m crisp
+        if (el.dataset.display) return;
         const target = Number(el.dataset.target || 0);
         const suffix = el.dataset.suffix || '';
         const duration = 850;
@@ -640,12 +635,12 @@ if (!prefersReducedMotion()) {
         requestAnimationFrame(step);
       });
     },
-    { threshold: 0.35 },
+    { threshold: 0.3 },
   );
   document.querySelectorAll('.metric-value').forEach((el) => countObserver.observe(el));
 }
 
-/* ---------- Scroll Spy & Sliding Active Nav Pill ---------- */
+/* ---------- Deterministic Scroll Spy & Sliding Nav Pill ---------- */
 const navList = document.querySelector('.nav-list');
 const navPill = document.querySelector('.nav-active-pill');
 const desktopNavLinks = Array.from(document.querySelectorAll('.nav-link'));
@@ -663,14 +658,14 @@ function movePillTo(activeLink) {
   const listRect = navList.getBoundingClientRect();
   const linkRect = activeLink.getBoundingClientRect();
   navPill.style.width = `${linkRect.width}px`;
-  navPill.style.transform = `translateX(${linkRect.left - listRect.left}px)`;
+  navPill.style.transform = `translate3d(${linkRect.left - listRect.left}px, 0, 0)`;
   navPill.style.opacity = '1';
 }
 
 function setActiveSection(id) {
   let matchedDesktop = null;
   desktopNavLinks.forEach((a) => {
-    const active = a.getAttribute('href') === `#${id}`;
+    const active = id && a.getAttribute('href') === `#${id}`;
     if (active) {
       a.setAttribute('aria-current', 'true');
       matchedDesktop = a;
@@ -679,7 +674,7 @@ function setActiveSection(id) {
     }
   });
   mobileNavLinks.forEach((a) => {
-    if (a.getAttribute('href') === `#${id}`) a.setAttribute('aria-current', 'true');
+    if (id && a.getAttribute('href') === `#${id}`) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
   });
   movePillTo(matchedDesktop);
@@ -695,12 +690,10 @@ function updateScrollSpy() {
   }
   let current = '';
   for (const sec of sections) {
-    const rect = sec.getBoundingClientRect();
-    if (rect.top <= pivot) {
+    if (sec.getBoundingClientRect().top <= pivot) {
       current = sec.id;
     }
   }
-  // If scrolled to the very bottom, activate Contact
   const atBottom =
     Math.ceil(window.scrollY + window.innerHeight) >=
     document.documentElement.scrollHeight - 24;
@@ -720,13 +713,7 @@ window.addEventListener(
   },
   { passive: true },
 );
-window.addEventListener(
-  'resize',
-  () => {
-    updateScrollSpy();
-  },
-  { passive: true },
-);
+window.addEventListener('resize', updateScrollSpy, { passive: true });
 updateScrollSpy();
 
 /* ---------- ⌘K / Ctrl+K Command Palette ---------- */
@@ -747,11 +734,12 @@ const COMMANDS = [
     group: 'Systems',
     run: () => openCaseDrawer(cs.id),
   })),
+  { label: 'Replay Space Warp Intro', group: 'Experience', run: () => { if (motionPaused) setMotionPaused(false, false); space.playIntro({ force: true }); } },
   { label: 'Copy Email Address', group: 'Action', run: () => copyText(PROFILE.email, `Copied ${PROFILE.email}`) },
   { label: 'Open Resume PDF', group: 'Links', run: () => window.open(PROFILE.resume, '_blank', 'noopener') },
   { label: 'Open GitHub Profile', group: 'Links', run: () => window.open(PROFILE.github, '_blank', 'noopener') },
   { label: 'Open LinkedIn Profile', group: 'Links', run: () => window.open(PROFILE.linkedin, '_blank', 'noopener') },
-  { label: 'Theme: Obsidian Dark', group: 'Appearance', run: () => applyTheme('dark', true) },
+  { label: 'Theme: Deep Space Dark', group: 'Appearance', run: () => applyTheme('dark', true) },
   { label: 'Theme: Daylight Light', group: 'Appearance', run: () => applyTheme('light', true) },
   { label: 'Theme: Follow System', group: 'Appearance', run: () => applyTheme('system', true) },
   { label: 'Toggle Ambient Motion', group: 'Accessibility', run: () => setMotionPaused(!motionPaused, true) },
@@ -853,3 +841,6 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('back-to-top')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
+
+// Launch cinematic warp intro (once per session, replayable anytime!)
+space.playIntro({ force: false });

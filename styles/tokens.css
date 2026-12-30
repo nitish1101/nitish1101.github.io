@@ -1,46 +1,47 @@
 /* ==========================================================================
-   Design Tokens — Fluid Systems × Instrument Craft
-   Uses light-dark() with explicit fallback for older browsers.
+   Design Tokens — Orbital Systems × Cinematic Precision
+   Zero-build light-dark() tokens with explicit fallbacks for older browsers.
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
   interpolate-size: allow-keywords;
 
-  /* Raw Palette — Obsidian Dark */
-  --raw-bg-dark: #080a0f;
-  --raw-bg-subtle-dark: #0c1018;
-  --raw-surface-dark: #0f131b;
-  --raw-surface-2-dark: #151b26;
-  --raw-surface-glass-dark: rgb(15 19 27 / 0.72);
+  /* Raw Palette — Deep Space Obsidian Dark */
+  --raw-bg-dark: #04060b;
+  --raw-bg-subtle-dark: #080c15;
+  --raw-surface-dark: #0c1220;
+  --raw-surface-2-dark: #11192b;
+  --raw-surface-glass-dark: rgb(8 12 21 / 0.72);
   --raw-ink-dark: #f1f5f9;
-  --raw-ink-soft-dark: #b6c2d4;
-  --raw-ink-muted-dark: #8898b0;
-  --raw-border-dark: rgb(148 163 184 / 0.16);
-  --raw-border-strong-dark: rgb(148 163 184 / 0.36);
+  --raw-ink-soft-dark: #bac7da;
+  --raw-ink-muted-dark: #8c9db5;
+  --raw-border-dark: rgb(148 163 184 / 0.17);
+  --raw-border-strong-dark: rgb(125 211 252 / 0.34);
   --raw-accent-dark: #38bdf8;
   --raw-accent-2-dark: #818cf8;
-  --raw-accent-ink-dark: #04131c;
+  --raw-accent-ink-dark: #03131d;
   --raw-accent-soft-dark: rgb(56 189 248 / 0.14);
   --raw-emerald-dark: #34d399;
   --raw-emerald-soft-dark: rgb(52 211 153 / 0.14);
   --raw-amber-dark: #fbbf24;
   --raw-amber-soft-dark: rgb(251 191 36 / 0.14);
-  --raw-grid-dark: rgb(148 163 184 / 0.09);
+  --raw-horizon-dark: rgb(56 189 248 / 0.24);
+  --raw-horizon-2-dark: rgb(99 102 241 / 0.22);
   --raw-glow-dark: rgb(56 189 248 / 0.12);
-  --raw-shadow-dark: 0 24px 64px rgb(0 0 0 / 0.55);
+  --raw-shadow-dark: 0 28px 80px rgb(0 0 0 / 0.68);
 
-  /* Raw Palette — Daylight Blueprint Light */
-  --raw-bg-light: #f6f8fb;
-  --raw-bg-subtle-light: #edf1f7;
+  /* Raw Palette — High-Altitude Daylight Light */
+  --raw-bg-light: #f4f7fb;
+  --raw-bg-subtle-light: #eaf0f7;
   --raw-surface-light: #ffffff;
-  --raw-surface-2-light: #eef2f7;
-  --raw-surface-glass-light: rgb(255 255 255 / 0.78);
+  --raw-surface-2-light: #eef3f9;
+  --raw-surface-glass-light: rgb(255 255 255 / 0.8);
   --raw-ink-light: #0f172a;
   --raw-ink-soft-light: #334155;
   --raw-ink-muted-light: #526277;
-  --raw-border-light: rgb(15 23 42 / 0.12);
-  --raw-border-strong-light: rgb(15 23 42 / 0.34);
+  --raw-border-light: rgb(15 23 42 / 0.13);
+  --raw-border-strong-light: rgb(3 105 161 / 0.34);
   --raw-accent-light: #0369a1;
   --raw-accent-2-light: #4338ca;
   --raw-accent-ink-light: #ffffff;
@@ -49,11 +50,12 @@
   --raw-emerald-soft-light: rgb(4 120 87 / 0.1);
   --raw-amber-light: #b45309;
   --raw-amber-soft-light: rgb(180 83 9 / 0.1);
-  --raw-grid-light: rgb(15 23 42 / 0.075);
-  --raw-glow-light: rgb(3 105 161 / 0.09);
-  --raw-shadow-light: 0 20px 50px rgb(15 23 42 / 0.09);
+  --raw-horizon-light: rgb(3 105 161 / 0.14);
+  --raw-horizon-2-light: rgb(67 56 202 / 0.1);
+  --raw-glow-light: rgb(3 105 161 / 0.08);
+  --raw-shadow-light: 0 20px 56px rgb(15 23 42 / 0.1);
 
-  /* Semantic tokens — default fallback (dark hero default) */
+  /* Semantic tokens — dark fallback */
   --bg: var(--raw-bg-dark);
   --bg-subtle: var(--raw-bg-subtle-dark);
   --surface: var(--raw-surface-dark);
@@ -72,7 +74,8 @@
   --emerald-soft: var(--raw-emerald-soft-dark);
   --amber: var(--raw-amber-dark);
   --amber-soft: var(--raw-amber-soft-dark);
-  --grid-dot: var(--raw-grid-dark);
+  --horizon-1: var(--raw-horizon-dark);
+  --horizon-2: var(--raw-horizon-2-dark);
   --spotlight: var(--raw-glow-dark);
   --shadow-lg: var(--raw-shadow-dark);
 
@@ -95,12 +98,12 @@
     --emerald-soft: var(--raw-emerald-soft-light);
     --amber: var(--raw-amber-light);
     --amber-soft: var(--raw-amber-soft-light);
-    --grid-dot: var(--raw-grid-light);
+    --horizon-1: var(--raw-horizon-light);
+    --horizon-2: var(--raw-horizon-2-light);
     --spotlight: var(--raw-glow-light);
     --shadow-lg: var(--raw-shadow-light);
   }
 
-  /* Modern automatic light-dark() tokens */
   @supports (color: light-dark(white, black)) {
     --bg: light-dark(var(--raw-bg-light), var(--raw-bg-dark));
     --bg-subtle: light-dark(var(--raw-bg-subtle-light), var(--raw-bg-subtle-dark));
@@ -120,7 +123,8 @@
     --emerald-soft: light-dark(var(--raw-emerald-soft-light), var(--raw-emerald-soft-dark));
     --amber: light-dark(var(--raw-amber-light), var(--raw-amber-dark));
     --amber-soft: light-dark(var(--raw-amber-soft-light), var(--raw-amber-soft-dark));
-    --grid-dot: light-dark(var(--raw-grid-light), var(--raw-grid-dark));
+    --horizon-1: light-dark(var(--raw-horizon-light), var(--raw-horizon-dark));
+    --horizon-2: light-dark(var(--raw-horizon-2-light), var(--raw-horizon-2-dark));
     --spotlight: light-dark(var(--raw-glow-light), var(--raw-glow-dark));
     --shadow-lg: light-dark(var(--raw-shadow-light), var(--raw-shadow-dark));
   }
@@ -151,26 +155,10 @@
   --radius-xl: 1.5rem;
   --radius-pill: 999px;
 
-  /* Physics-based Easing Curves (with standard fallbacks) */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-
-  @supports (transition-timing-function: linear(0, 1)) {
-    /* Snappy critically-damped UI spring with subtle ~4% settle overshoot */
-    --ease-spring: linear(
-      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
-      1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
-      1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
-      0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
-    );
-    /* Crisp tactile micro-spring for pills, cards, and toggles */
-    --ease-out-expo: linear(
-      0, 0.012 0.8%, 0.049 1.7%, 0.193 3.8%, 0.569 9.5%, 0.779 14%,
-      0.903 18.7%, 0.972 23.6%, 1.008 29%, 1.022 35%, 1.021 42%,
-      1.006 58%, 1 82%, 1
-    );
-  }
+  /* Silky Gravitational Easing Curves — Zero Jitter, Zero Overshoot Glitch */
+  --ease-orbital: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-cinematic: cubic-bezier(0.19, 1, 0.22, 1);
 
   /* Scrollbar theming (never animate scrollbar-color) */
   --scrollbar-track: transparent;
@@ -179,7 +167,6 @@
   accent-color: var(--accent);
 }
 
-/* Reflect <meta name="color-scheme"> override back onto CSS color-scheme */
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
 }
@@ -187,7 +174,6 @@
   color-scheme: light;
 }
 
-/* Fallback theme pin for browsers without light-dark() or :has() */
 @supports not (color: light-dark(white, black)) {
   :root[data-theme="dark"] {
     color-scheme: dark;
@@ -209,7 +195,8 @@
     --emerald-soft: var(--raw-emerald-soft-dark);
     --amber: var(--raw-amber-dark);
     --amber-soft: var(--raw-amber-soft-dark);
-    --grid-dot: var(--raw-grid-dark);
+    --horizon-1: var(--raw-horizon-dark);
+    --horizon-2: var(--raw-horizon-2-dark);
     --spotlight: var(--raw-glow-dark);
     --shadow-lg: var(--raw-shadow-dark);
   }
@@ -233,13 +220,13 @@
     --emerald-soft: var(--raw-emerald-soft-light);
     --amber: var(--raw-amber-light);
     --amber-soft: var(--raw-amber-soft-light);
-    --grid-dot: var(--raw-grid-light);
+    --horizon-1: var(--raw-horizon-light);
+    --horizon-2: var(--raw-horizon-2-light);
     --spotlight: var(--raw-glow-light);
     --shadow-lg: var(--raw-shadow-light);
   }
 }
 
-/* Legacy scrollbar fallback for older Blink/WebKit without scrollbar-color */
 @supports not (scrollbar-color: auto) {
   html::-webkit-scrollbar { width: 10px; height: 10px; }
   html::-webkit-scrollbar-track { background: transparent; }
@@ -249,7 +236,6 @@
   }
 }
 
-/* High Contrast / Forced Colors Mode support */
 @media (forced-colors: active) {
   :root {
     --bg: Canvas;

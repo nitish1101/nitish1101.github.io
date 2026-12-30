@@ -1,5 +1,6 @@
 /* ==========================================================================
    Structured Portfolio Data — Nitish Gupta
+   Pure Distributed Systems, Cloud Infrastructure, Performance & AI Engineering
    ========================================================================== */
 
 export const PROFILE = {
@@ -19,7 +20,7 @@ export const METRICS = [
   { target: 80, suffix: '%', label: 'Memory Footprint Cut', detail: '15 GB → 3 GB heap usage' },
   { target: 75, suffix: '%', label: 'Faster CCP Onboarding', detail: '8 wks → 2 wks via AI SDLC' },
   { target: 95, suffix: '%', label: 'Alert Triage Effort Cut', detail: 'Multi-agent LangChain flow' },
-  { target: 96, suffix: '%', display: '16h→40m', label: 'Ops Cycle Accelerated', detail: 'Collateral swap + maker-checker UI' },
+  { target: 96, suffix: '%', display: '16h→40m', label: 'Ops Cycle Accelerated', detail: 'Automated collateral workflows' },
 ];
 
 export const PIPELINE_NODES = [
@@ -84,19 +85,19 @@ export const PIPELINE_NODES = [
     tags: ['Aurora / PostgreSQL', 'Databricks', 'Snowflake', 'Redis', 'Terraform'],
   },
   {
-    id: 'craft',
+    id: 'triage',
     code: '05',
-    name: 'Ops UI & AI Triage',
-    sub: 'UX + Agents',
-    kicker: 'Stage 05 · Human-in-the-Loop & Observability',
-    title: 'Maker-Checker UI, Observability & Multi-Agent Triage',
-    desc: 'Software only scales when operators trust it. Combines intuitive exception-handling UX with deep telemetry and a LangChain multi-agent alert investigator.',
+    name: 'AI Triage & Logs',
+    sub: 'Agents + Alerts',
+    kicker: 'Stage 05 · Observability & Autonomous Triage',
+    title: 'Telemetry & Multi-Agent Incident Triage',
+    desc: 'Pairs production observability across Prometheus, Grafana, and ELK with a context-engineered LangChain multi-agent system that investigates alerts automatically.',
     points: [
-      'Collateral ops UI enables manual overrides, maker-checker approvals, and live tracking (16h → 40m).',
-      'Specialist LangChain agents triage file, data, and log alerts — cutting manual effort by 95%.',
-      'Every agent step logs confidence, latency, and token usage alongside Prometheus/Grafana metrics.',
+      'Specialist LangChain agents query file drops, DB tables, and distributed logs — cutting manual effort by 95%.',
+      'Every agent step records inputs/outputs, confidence score, latency, and token usage.',
+      'Structured root-cause summaries accelerate on-call recovery across clearing pipelines.',
     ],
-    tags: ['React / Angular', 'LangChain', 'Prometheus', 'Grafana', 'ELK Stack'],
+    tags: ['LangChain', 'Multi-Agent AI', 'Prometheus', 'Grafana', 'ELK Stack'],
   },
 ];
 
@@ -117,7 +118,7 @@ export const CASE_STUDIES = [
       'Built automated reconciliation, completeness, accuracy, and lineage controls spanning 10M+ daily records.',
       'Embedded AI-agent workflows (Claude Code & GitHub Copilot) across Jira parsing, schema discovery, parser generation, and unit-test scaffolding.',
     ],
-    craft: 'Treated internal developer experience as a first-class product — standardized onboarding templates and agentic scaffolding slashed new CCP integration lead time by 75% (8 weeks → 2 weeks).',
+    engineering: 'Standardized CCP onboarding blueprints and agentic scaffolding slashed new clearing-venue integration lead time by 75% (8 weeks → 2 weeks).',
     impact: [
       '42% reduction in storage and compute TCO (~$1.2M annual savings).',
       '99.99% production uptime across mission-critical post-trade reporting.',
@@ -128,18 +129,18 @@ export const CASE_STUDIES = [
     id: 'collateral-ops',
     span: 'narrow',
     org: 'Goldman Sachs',
-    category: 'Backend + UI/UX',
+    category: 'Event-Driven Automation',
     metric: '16 hrs → 40 min daily cycle',
-    title: 'Collateral Lifecycle Engine & Ops UI',
-    summary: 'Event-driven pledge, recall & substitution engine paired with a real-time maker-checker operations interface.',
-    tags: ['Event-Driven', 'Vendor APIs', 'Ops UI'],
+    title: 'Collateral Lifecycle Automation Engine',
+    summary: 'Direct vendor APIs, email digitization, real-time eligibility checks, and automated settlement closing loops for pledge, recall & substitution.',
+    tags: ['Event-Driven', 'Vendor APIs', 'Java'],
     problem: 'Collateral swap workflows relied heavily on manual email interpretation, scattered vendor eligibility checks, and spreadsheet tracking — consuming 16 hours of daily operations bandwidth.',
     architecture: [
       'Established direct API integrations with vendor/CCP systems to submit and track pledges, recalls, and substitutions programmatically.',
       'Digitized inbound client emails into structured instruction objects, removing manual re-entry.',
-      'Built an event-driven lifecycle engine orchestrating real-time vendor/CCP eligibility checks, submission, acknowledgment, and automated payment confirmations (auto-debit/auto-credit).',
+      'Built an event-driven lifecycle engine orchestrating real-time vendor/CCP eligibility checks, submission, acknowledgment, and maker-checker exception approvals.',
     ],
-    craft: 'Designed the integrated Operations UI for clear exception triage: inline data corrections, guarded maker-checker approval flows, and real-time lifecycle state visibility.',
+    engineering: 'Closed the settlement loop automatically by integrating internal payment systems for live auto-debit and auto-credit bank receipt confirmations.',
     impact: [
       'Slashed daily operational processing time from 16 hours to 40 minutes.',
       'Closed the settlement loop automatically against internal payment confirmations.',
@@ -161,7 +162,7 @@ export const CASE_STUDIES = [
       'Engineered deterministic context via curated Markdown runbooks, system topology specs, tool contracts, and pre-validation schemas.',
       'Instrumented full agent observability capturing step inputs/outputs, confidence scores, latency, and token consumption.',
     ],
-    craft: 'Built human-readable root-cause summaries with traceable evidence so engineers can verify decisions in seconds instead of digging through raw stack traces.',
+    engineering: 'Recorded every intermediate tool invocation and confidence metric to create a measurable feedback loop for continuous accuracy improvements.',
     impact: [
       '95% reduction in manual on-call investigation effort.',
       'Measurable feedback loop via per-step confidence, latency, and token telemetry.',
@@ -182,7 +183,7 @@ export const CASE_STUDIES = [
       'Migrated trade distribution from legacy MQs to Apache Kafka with dynamic workload allocation and horizontal auto-scaling across VMs.',
       'Established firm-wide observability & CI benchmarks with Prometheus, Grafana, Micrometer, Sonar, Jenkins Blue-Green deploys, JUnit5, Mockito, and Cucumber.',
     ],
-    craft: 'Validated every claim with chaos and load testing, pairing clean Grafana dashboards with self-service diagnostics adopted across GBM Post-Trade Settlement & Deposits.',
+    engineering: 'Validated every throughput and memory gain through structured performance and chaos testing across distributed JVM clusters before rollout.',
     impact: [
       '5× throughput boost — 100M records processed in 30 minutes.',
       '80% heap RAM reduction (15 GB → 3 GB).',
@@ -210,39 +211,45 @@ export const REPOS = [
     highlights: ['224 dirs', 'Graphs & DP', 'Consistent'],
   },
   {
-    name: 'grpcapi_spring_boot + reactgrpcclient',
+    name: 'grpcapi_spring_boot',
     url: 'https://github.com/nitish1101/grpcapi_spring_boot',
-    lang: 'Java gRPC · React',
-    badge: 'Full-Stack Pair',
-    desc: 'End-to-end typed RPC experiment pairing a Spring Boot gRPC service with a React client frontend — bridging strict backend contracts with responsive UI delivery.',
-    highlights: ['Protobuf', 'Spring Boot', 'React UI'],
-    secondaryUrl: 'https://github.com/nitish1101/reactgrpcclient',
+    lang: 'Java · gRPC · Protobuf',
+    badge: 'RPC Service',
+    desc: 'Strongly-typed gRPC API service built with Spring Boot and Protocol Buffers, paired with a companion client repo for end-to-end contract verification.',
+    highlights: ['Protobuf', 'Spring Boot', 'gRPC'],
   },
 ];
 
-export const MOTION_CURVES = [
-  {
-    id: 'spring',
-    label: 'Physics Spring',
-    css: 'linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1)',
-    short: 'CSS linear() · ~4% settle overshoot · 720ms',
-    note: 'Used for tactile toggles, card hover lifts, and toast feedback.',
+export const SIM_MODES = {
+  legacy: {
+    id: 'legacy',
+    label: 'Legacy Single Queue',
+    note: 'Single broker queue bottlenecks under bursts — high heap footprint & vertical scaling ceiling.',
+    throughput: '6.6M / hr',
+    capacity: '1× baseline',
+    memory: '15 GB heap',
+    lanes: [
+      { name: 'Node A', load: 0.96, label: '96% sat', hot: true },
+      { name: 'Node B', load: 0.14, label: '14% idle', idle: true },
+      { name: 'Node C', load: 0.08, label: '8% idle', idle: true },
+      { name: 'Node D', load: 0.05, label: '5% idle', idle: true },
+    ],
   },
-  {
-    id: 'expo',
-    label: 'Crisp Settle',
-    css: 'cubic-bezier(0.16, 1, 0.3, 1)',
-    short: 'cubic-bezier(0.16, 1, 0.3, 1) · 720ms',
-    note: 'Used for active nav pill glide, drawers, and View Transitions.',
+  kafka: {
+    id: 'kafka',
+    label: 'Kafka Auto-Scaled',
+    note: 'Dynamic partition rebalancing spreads trade volume evenly across workers with 80% less RAM.',
+    throughput: '20M+ / hr',
+    capacity: '3× capacity',
+    memory: '3 GB heap',
+    lanes: [
+      { name: 'Shard P0', load: 0.68, label: '68% balanced' },
+      { name: 'Shard P1', load: 0.64, label: '64% balanced' },
+      { name: 'Shard P2', load: 0.66, label: '66% balanced' },
+      { name: 'Shard P3', load: 0.62, label: '62% balanced' },
+    ],
   },
-  {
-    id: 'linear',
-    label: 'Raw Linear',
-    css: 'linear',
-    short: 'linear · constant velocity · 720ms',
-    note: 'Ideal only for scroll-linked timelines & continuous progress.',
-  },
-];
+};
 
 export const EXPERIENCE = [
   {
@@ -252,11 +259,11 @@ export const EXPERIENCE = [
     role: 'Associate · Senior Software Engineer (SDE-2)',
     org: 'Goldman Sachs',
     location: 'Bengaluru · Post-Trade Clearing & Settlement',
-    summary: 'Leading architecture and backend/AI engineering for the firm’s global margin, clearing, and collateral platform across 100+ CCP venues.',
+    summary: 'Leading backend architecture, data modeling, and AI-agent engineering for the firm’s global margin, clearing, and collateral platform across 100+ CCP venues.',
     highlights: [
       'Architected a greenfield AWS ingestion platform (S3, Lambda, Step Functions, EventBridge, Managed Kafka, Aurora, Databricks, Terraform) modeling 10M+ daily trades, positions, and valuations.',
       'Replaced legacy private cloud/NAS infrastructure, achieving 42% storage/compute TCO reduction (~$1.2M/yr savings) and 99.99% uptime.',
-      'Automated collateral swap workflows (pledge, recall, substitution) with direct vendor APIs, email digitization, and an integrated maker-checker Ops UI — slashing daily processing from 16 hours to 40 minutes.',
+      'Automated collateral swap workflows (pledge, recall, substitution) via direct vendor APIs, email digitization, maker-checker controls, and real-time bank confirmations — slashing daily ops time from 16 hours to 40 minutes.',
       'Built a LangChain multi-agent issue triage system with Markdown context engineering and step-level observability (confidence, latency, token usage), cutting manual on-call investigation effort by 95%.',
       'Accelerated CCP venue onboarding by 75% (8 weeks → 2 weeks) using Claude Code and GitHub Copilot workflows across Jira parsing, schema discovery, codegen, and testing.',
     ],
@@ -272,7 +279,7 @@ export const EXPERIENCE = [
     summary: 'End-to-end technical ownership of the enterprise B2B Visitor Management System (VMS) serving global EMEA clients including Richemont.',
     highlights: [
       'Led requirements gathering, technical architecture, feature delivery, and production support while mentoring a 3-member engineering squad.',
-      'Shipped affiliate invitation workflows, QR-code generation integrated with POS devices for frictionless visitor check-in, and automated RSVP email templates.',
+      'Shipped affiliate invitation workflows, QR-code generation integrated with POS devices for visitor check-in, and automated RSVP email templates.',
     ],
     tags: ['Java', 'Spring Boot', 'Enterprise SaaS', 'QR / POS', 'Mentorship'],
   },
@@ -326,7 +333,6 @@ export const SKILL_CATEGORIES = [
   { id: 'backend', label: 'Backend & Systems' },
   { id: 'cloud', label: 'Cloud & Data' },
   { id: 'ai', label: 'AI & Agents' },
-  { id: 'ui', label: 'Frontend & UX' },
   { id: 'obs', label: 'Observability & QA' },
 ];
 
@@ -335,7 +341,7 @@ export const SKILLS = [
     id: 'languages',
     category: 'backend',
     label: 'Languages',
-    items: ['Java', 'Go (Golang)', 'Python', 'C++', 'SQL', 'JavaScript'],
+    items: ['Java', 'Go (Golang)', 'Python', 'C++', 'SQL'],
   },
   {
     id: 'distributed',
@@ -360,12 +366,6 @@ export const SKILLS = [
     category: 'ai',
     label: 'AI, LLMs & Agentic SDLC',
     items: ['LangChain', 'Multi-Agent Systems', 'Context Engineering', 'Claude Code', 'GitHub Copilot', 'Amazon Textract / DocAI'],
-  },
-  {
-    id: 'frontend-ux',
-    category: 'ui',
-    label: 'Frontend & UI/UX Craft',
-    items: ['React', 'Angular', 'Motion Design', 'Design Systems', 'Modern CSS', 'Accessibility (WCAG)', 'Ops UI / Maker-Checker'],
   },
   {
     id: 'observability',

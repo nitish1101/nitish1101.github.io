@@ -1,8 +1,279 @@
 /* ==========================================================================
-   Motion System — Compositor-Only, Scroll-Driven, Physics Springs & Top Layer
+   Cinematic Space-Movie Intro & Glitch-Free Compositor Motion System
+   Strictly animates transform, opacity, and clip-path — zero layout thrash.
    ========================================================================== */
 
-/* 1. Scroll-Driven Progress Rail */
+/* 1. Cinematic Space-Movie Arrival Overlay (skippable, runs once per session) */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.75s var(--ease-cinematic), visibility 0.75s ease;
+}
+
+.intro-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Soft orbital vignette & subtle targeting rings */
+.intro-rings {
+  position: relative;
+  width: min(72vmin, 34rem);
+  height: min(72vmin, 34rem);
+  display: grid;
+  place-items: center;
+}
+
+.intro-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.intro-ring-outer {
+  stroke: color-mix(in oklab, var(--accent) 42%, transparent);
+  stroke-dasharray: 8 10;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.intro-ring-inner {
+  stroke: color-mix(in oklab, var(--accent-2) 55%, transparent);
+  stroke-dasharray: 180 600;
+  stroke-dashoffset: 780;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.intro-ring-core {
+  stroke: color-mix(in oklab, var(--emerald) 75%, transparent);
+  transform-origin: center;
+  opacity: 0;
+}
+
+.intro-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.intro-callsign {
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 0.68rem + 0.2vw, 0.85rem);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0;
+  transform: translate3d(0, 0.65rem, 0);
+}
+
+.intro-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.35rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  opacity: 0;
+  transform: translate3d(0, 0.85rem, 0) scale(0.96);
+}
+
+.intro-bar {
+  width: min(14rem, 56vw);
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink) 14%, transparent);
+  overflow: hidden;
+  opacity: 0;
+}
+
+.intro-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--emerald));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.intro-skip {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  pointer-events: auto;
+  min-block-size: 2.3rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.intro-skip:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+/* Synchronized Space Intro Keyframes (smooth, zero flicker) */
+@keyframes ring-lock-outer {
+  0%   { opacity: 0; transform: scale(1.38) rotate(-32deg); }
+  25%  { opacity: 0.85; }
+  75%  { opacity: 0.7; transform: scale(1) rotate(10deg); }
+  100% { opacity: 0; transform: scale(1.12) rotate(22deg); }
+}
+
+@keyframes ring-sweep-inner {
+  0%   { opacity: 0; stroke-dashoffset: 780; transform: rotate(-60deg) scale(1.2); }
+  30%  { opacity: 0.95; }
+  78%  { opacity: 0.8; stroke-dashoffset: 0; transform: rotate(25deg) scale(1); }
+  100% { opacity: 0; stroke-dashoffset: -120; transform: rotate(45deg) scale(1.08); }
+}
+
+@keyframes ring-pulse-core {
+  0%   { opacity: 0; transform: scale(0.6); }
+  35%  { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+@keyframes intro-text-in {
+  0%   { opacity: 0; transform: translate3d(0, 0.9rem, 0) scale(0.97); }
+  28%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  78%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, -0.6rem, 0) scale(1.02); }
+}
+
+@keyframes intro-bar-fill {
+  0%   { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes intro-fade-hold {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-overlay.is-active .intro-ring-outer {
+    animation: ring-lock-outer 2.1s var(--ease-cinematic) forwards;
+  }
+  .intro-overlay.is-active .intro-ring-inner {
+    animation: ring-sweep-inner 2.05s var(--ease-cinematic) forwards;
+  }
+  .intro-overlay.is-active .intro-ring-core {
+    animation: ring-pulse-core 1.85s var(--ease-orbital) 0.15s forwards;
+  }
+  .intro-overlay.is-active .intro-callsign {
+    animation: intro-text-in 1.95s var(--ease-cinematic) 0.08s forwards;
+  }
+  .intro-overlay.is-active .intro-wordmark {
+    animation: intro-text-in 1.95s var(--ease-cinematic) 0.18s forwards;
+  }
+  .intro-overlay.is-active .intro-bar {
+    animation: intro-fade-hold 1.9s ease 0.15s forwards;
+  }
+  .intro-overlay.is-active .intro-bar-fill {
+    animation: intro-bar-fill 1.65s var(--ease-cinematic) 0.2s forwards;
+  }
+}
+
+/* During active intro, keep main UI gently tucked back (zero layout shift!) */
+.site-header,
+main,
+.mobile-dock {
+  transition:
+    opacity 0.85s var(--ease-cinematic),
+    transform 0.95s var(--ease-cinematic);
+}
+
+html.intro-playing .site-header {
+  opacity: 0;
+  transform: translate3d(0, -1.25rem, 0);
+}
+
+html.intro-playing main {
+  opacity: 0;
+  transform: translate3d(0, 1.5rem, 0) scale(0.988);
+}
+
+html.intro-playing .mobile-dock {
+  opacity: 0;
+  transform: translate3d(-50%, 1.25rem, 0);
+}
+
+html.intro-playing .planet-horizon {
+  transform: translate3d(-50%, 14%, 0);
+  opacity: 0.35;
+}
+
+/* 2. Hero Masked Curtain Reveal (triggers cleanly right after intro settles) */
+@keyframes hero-curtain-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.35rem, 0);
+    clip-path: inset(0 0 18% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.hero-ready .hero-stagger > * {
+    --stagger-step: 0.08s;
+    animation: hero-curtain-up 0.82s var(--ease-cinematic) both;
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    html.hero-ready .hero-stagger > * {
+      animation-delay: calc((sibling-index() - 1) * var(--stagger-step));
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+    html.hero-ready .hero-stagger > *:nth-child(1) { animation-delay: 0s; }
+    html.hero-ready .hero-stagger > *:nth-child(2) { animation-delay: 0.08s; }
+    html.hero-ready .hero-stagger > *:nth-child(3) { animation-delay: 0.16s; }
+    html.hero-ready .hero-stagger > *:nth-child(4) { animation-delay: 0.24s; }
+    html.hero-ready .hero-stagger > *:nth-child(5) { animation-delay: 0.32s; }
+  }
+
+  html.hero-ready .stage-frame {
+    animation: hero-curtain-up 0.95s var(--ease-cinematic) 0.14s both;
+  }
+}
+
+html.hero-instant .hero-stagger > *,
+html.hero-instant .stage-frame {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  clip-path: none;
+  animation: none;
+}
+
+/* 3. Scroll-Driven Progress Rail */
 @keyframes grow-scroll-rail {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
@@ -17,94 +288,29 @@
   }
 }
 
-/* 2. Hero Entrance Choreography (always ends visible; static under reduced motion) */
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.25rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* 4. Glitch-Free Scroll Reveals (Smooth IntersectionObserver GPU glide) */
+.scroll-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-stagger > * {
-    --stagger-step: 0.065s;
-    animation: hero-rise 0.68s var(--ease-out-expo) both;
-  }
-
-  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
-    .hero-stagger > * {
-      animation-delay: calc((sibling-index() - 1) * var(--stagger-step));
-    }
-  }
-
-  @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
-    .hero-stagger > *:nth-child(1) { animation-delay: 0s; }
-    .hero-stagger > *:nth-child(2) { animation-delay: 0.065s; }
-    .hero-stagger > *:nth-child(3) { animation-delay: 0.13s; }
-    .hero-stagger > *:nth-child(4) { animation-delay: 0.195s; }
-    .hero-stagger > *:nth-child(5) { animation-delay: 0.26s; }
-  }
-
-  .stage-frame {
-    animation: hero-rise 0.8s var(--ease-out-expo) 0.12s both;
-  }
-}
-
-/* 3. Scroll-Linked Entry Reveals (View Timeline + IO fallback) */
-@keyframes reveal-up {
-  from {
+  html.js-motion .scroll-reveal {
     opacity: 0;
-    transform: translateY(1.75rem) scale(0.985);
+    transform: translate3d(0, 1.4rem, 0);
+    transition:
+      opacity 0.68s var(--ease-cinematic),
+      transform 0.78s var(--ease-cinematic);
+    backface-visibility: hidden;
   }
-  to {
+
+  html.js-motion .scroll-reveal.is-revealed {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .scroll-reveal {
-      animation: reveal-up auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-
-  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
-    .scroll-reveal {
-      opacity: 0;
-      transform: translateY(1.25rem);
-      transition: opacity 0.55s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
-    }
-    .scroll-reveal.is-revealed {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
-/* Hero subtle scroll parallax on desktop */
-@keyframes hero-depth-drift {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-2.25rem); }
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
-  @supports ((animation-timeline: view()) and (animation-range: exit)) {
-    .hero-stage-parallax {
-      animation: hero-depth-drift auto linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-  }
-}
-
-/* 4. Timeline Scroll-Drawn Progress Spine */
+/* 5. Timeline Scroll-Drawn Progress Spine */
 @keyframes draw-spine {
   from { transform: scaleY(0); }
   to   { transform: scaleY(1); }
@@ -115,21 +321,15 @@
     .timeline-progress-line {
       animation: draw-spine auto linear both;
       animation-timeline: --timeline-scope;
-      animation-range: entry 15% exit 85%;
+      animation-range: entry 10% exit 90%;
     }
   }
 }
 
-/* 5. Ambient Living Telemetry (Pausable via [data-motion="paused"] or reduced motion) */
+/* 6. Ambient Orbital Telemetry (Pausable via [data-motion="paused"]) */
 @keyframes status-pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  50% {
-    transform: scale(2.15);
-    opacity: 0;
-  }
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50%      { transform: scale(2.15); opacity: 0; }
 }
 
 @keyframes packet-dash {
@@ -137,9 +337,9 @@
   to   { stroke-dashoffset: 0; }
 }
 
-@keyframes chip-float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
+@keyframes slow-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -150,33 +350,26 @@
     inset: 0;
     border-radius: 50%;
     background: var(--emerald);
-    animation: status-pulse 2.4s ease-out infinite;
+    animation: status-pulse 2.6s ease-out infinite;
   }
 
   .pipeline-packet-path {
     animation: packet-dash 1.35s linear infinite;
   }
 
-  .stage-telemetry-chip {
-    animation: chip-float 5.2s ease-in-out infinite;
-  }
-  .stage-telemetry-chip:nth-of-type(2) {
-    animation-delay: -1.7s;
-  }
-  .stage-telemetry-chip:nth-of-type(3) {
-    animation-delay: -3.4s;
+  .stage-orbit-ring {
+    animation: slow-orbit 42s linear infinite;
   }
 
-  /* Respect explicit Pause/Play user control (WCAG 2.2.2) */
   :root[data-motion="paused"] .pipeline-packet-path,
-  :root[data-motion="paused"] .stage-telemetry-chip,
+  :root[data-motion="paused"] .stage-orbit-ring,
   :root[data-motion="paused"] .brand-dot::after,
   :root[data-motion="paused"] .status-dot-live::after {
     animation-play-state: paused !important;
   }
 }
 
-/* 6. View Transitions — Skill Matrix & Lab Filters */
+/* 7. Smooth View Transitions — Skills Matrix & Stage Switcher */
 :root {
   view-transition-name: none;
 }
@@ -186,30 +379,24 @@
 }
 
 ::view-transition-group(.skill-card-vt) {
-  animation-duration: 0.38s;
-  animation-timing-function: var(--ease-out-expo);
+  animation-duration: 0.42s;
+  animation-timing-function: var(--ease-orbital);
 }
 
 ::view-transition-new(.skill-card-vt):only-child {
-  animation: vt-enter 0.32s var(--ease-out-expo) both;
+  animation: vt-enter 0.36s var(--ease-orbital) both;
 }
 
 ::view-transition-old(.skill-card-vt):only-child {
-  animation: vt-exit 0.2s ease-in both;
+  animation: vt-exit 0.22s ease-in both;
 }
 
 @keyframes vt-enter {
-  from {
-    opacity: 0;
-    transform: translateY(0.6rem) scale(0.96);
-  }
+  from { opacity: 0; transform: translate3d(0, 0.5rem, 0) scale(0.97); }
 }
 
 @keyframes vt-exit {
-  to {
-    opacity: 0;
-    transform: scale(0.95);
-  }
+  to { opacity: 0; transform: scale(0.96); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -220,40 +407,34 @@
   }
 }
 
-/* 7. Top-Layer Native <dialog> Animations (@starting-style + allow-discrete + fallback) */
+/* 8. Native <dialog> Top-Layer Transitions */
 dialog.drawer-dialog {
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.34s;
-  transition-timing-function: var(--ease-smooth);
+  transition-duration: 0.38s;
+  transition-timing-function: var(--ease-orbital);
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: translateX(3.5rem);
+    transform: translate3d(3rem, 0, 0);
   }
 }
 
 dialog.drawer-dialog[open]:where(:not([data-closing])) {
   opacity: 1;
 
-  @starting-style {
-    opacity: 0;
-  }
+  @starting-style { opacity: 0; }
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: translateX(0);
-
-    @starting-style {
-      transform: translateX(3.5rem);
-    }
+    transform: translate3d(0, 0, 0);
+    @starting-style { transform: translate3d(3rem, 0, 0); }
   }
 
   &::backdrop {
-    background-color: rgb(3 6 12 / 0.64);
-    backdrop-filter: blur(6px);
-
+    background-color: rgb(2 5 12 / 0.68);
+    backdrop-filter: blur(8px);
     @starting-style {
-      background-color: rgb(3 6 12 / 0);
+      background-color: rgb(2 5 12 / 0);
       backdrop-filter: blur(0px);
     }
   }
@@ -262,45 +443,39 @@ dialog.drawer-dialog[open]:where(:not([data-closing])) {
 dialog.cmd-dialog {
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: var(--ease-out-expo);
+  transition-duration: 0.28s;
+  transition-timing-function: var(--ease-orbital);
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(-0.75rem) scale(0.97);
+    transform: translate3d(0, -0.75rem, 0) scale(0.97);
   }
 }
 
 dialog.cmd-dialog[open]:where(:not([data-closing])) {
   opacity: 1;
 
-  @starting-style {
-    opacity: 0;
-  }
+  @starting-style { opacity: 0; }
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(0) scale(1);
-
-    @starting-style {
-      transform: translateY(-0.75rem) scale(0.97);
-    }
+    transform: translate3d(0, 0, 0) scale(1);
+    @starting-style { transform: translate3d(0, -0.75rem, 0) scale(0.97); }
   }
 
   &::backdrop {
-    background-color: rgb(3 6 12 / 0.6);
-    backdrop-filter: blur(6px);
-
+    background-color: rgb(2 5 12 / 0.64);
+    backdrop-filter: blur(8px);
     @starting-style {
-      background-color: rgb(3 6 12 / 0);
+      background-color: rgb(2 5 12 / 0);
       backdrop-filter: blur(0px);
     }
   }
 }
 
 dialog::backdrop {
-  background-color: rgb(3 6 12 / 0);
+  background-color: rgb(2 5 12 / 0);
   transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.28s;
+  transition-duration: 0.3s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
@@ -312,12 +487,12 @@ dialog::backdrop {
   }
 }
 
-/* 8. Intrinsic Height Disclosure (Experience Accordion) */
+/* 9. Intrinsic Height Disclosure (Experience Accordion) */
 .exp-details-panel {
   overflow: hidden;
   block-size: 0;
   opacity: 0;
-  transition: block-size 0.36s var(--ease-smooth), opacity 0.26s ease;
+  transition: block-size 0.38s var(--ease-glide), opacity 0.28s ease;
 }
 
 .exp-details-panel.is-open {

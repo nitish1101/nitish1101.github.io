@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base Layout, Blueprint Canvas, Navigation Dock & Accessibility Utilities
+   Base Layout, Deep-Space Canvas, Planetary Horizon & Floating Navigation Dock
    ========================================================================== */
 
 *, *::before, *::after {
@@ -30,7 +30,7 @@ body {
   font-size: var(--text-base);
   line-height: 1.6;
   color: var(--ink);
-  background: var(--bg);
+  background: transparent;
   min-block-size: 100dvh;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -54,7 +54,7 @@ body {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 200;
+  z-index: 300;
   padding: 0.625rem 1rem;
   border-radius: var(--radius-sm);
   background: var(--accent);
@@ -71,31 +71,66 @@ body {
   outline-offset: 3px;
 }
 
-/* Ambient Blueprint Grid + Cursor Spotlight */
-.canvas-backdrop {
+/* ==========================================================================
+   Deep-Space Starfield Canvas & Planetary Horizon Arc
+   ========================================================================== */
+.space-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(64rem circle at 18% 14%, var(--horizon-1), transparent 62%),
+    radial-gradient(56rem circle at 84% 22%, var(--horizon-2), transparent 64%),
+    var(--bg);
+}
+
+#space-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Planetary atmosphere sunrise curve anchoring the hero */
+.planet-horizon {
+  position: absolute;
+  left: 50%;
+  bottom: -48vmax;
+  width: 140vmax;
+  height: 62vmax;
+  transform: translate3d(-50%, 0, 0);
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(
+    ellipse 60% 35% at 50% 0%,
+    color-mix(in oklab, var(--accent) 26%, transparent),
+    color-mix(in oklab, var(--accent-2) 10%, transparent) 42%,
+    transparent 74%
+  );
+  border-top: 1px solid color-mix(in oklab, var(--accent) 42%, transparent);
+  box-shadow: 0 -24px 90px color-mix(in oklab, var(--accent) 18%, transparent);
+  opacity: 0.72;
+  transition: transform 1.6s var(--ease-cinematic), opacity 1.4s ease;
+}
+
+:root[data-theme="light"] .planet-horizon {
+  opacity: 0.4;
+}
+
+.canvas-spotlight {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  overflow: hidden;
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0),
-    radial-gradient(48rem circle at 18% 12%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 60%),
-    radial-gradient(42rem circle at 86% 24%, color-mix(in oklab, var(--accent-2) 11%, transparent), transparent 62%);
-  background-size: 28px 28px, 100% 100%, 100% 100%;
-  background-position: center top, 0 0, 0 0;
-}
-
-.canvas-spotlight {
-  position: absolute;
-  inset: 0;
   opacity: 0;
   background: radial-gradient(
-    36rem circle at var(--mx, 50vw) var(--my, 25vh),
+    38rem circle at var(--mx, 50vw) var(--my, 28vh),
     var(--spotlight),
     transparent 65%
   );
-  transition: opacity 0.45s var(--ease-smooth);
+  transition: opacity 0.45s var(--ease-glide);
 }
 
 body.has-pointer .canvas-spotlight {
@@ -109,7 +144,8 @@ body.has-pointer .canvas-spotlight {
 }
 
 @media (forced-colors: active) {
-  .canvas-backdrop {
+  .space-layer,
+  .canvas-spotlight {
     display: none;
   }
 }
@@ -214,12 +250,11 @@ main {
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface-glass);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 0.16);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.24);
 }
 
-/* Scroll progress rail embedded along the bottom edge of the dock */
 .scroll-progress-rail {
   position: absolute;
   left: 1.25rem;
@@ -254,7 +289,11 @@ main {
   min-inline-size: 2rem;
   min-block-size: 2rem;
   border-radius: 0.6rem;
-  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 22%, var(--surface)), color-mix(in oklab, var(--accent-2) 22%, var(--surface)));
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--accent) 24%, var(--surface)),
+    color-mix(in oklab, var(--accent-2) 24%, var(--surface))
+  );
   border: 1px solid var(--border-strong);
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -298,7 +337,7 @@ main {
   text-decoration: none;
   font-size: var(--text-sm);
   font-weight: 500;
-  transition: color 0.2s var(--ease-smooth);
+  transition: color 0.22s var(--ease-glide);
   white-space: nowrap;
 }
 
@@ -315,14 +354,14 @@ main {
   inline-size: 0;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
-  border: 1px solid color-mix(in oklab, var(--accent) 32%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 34%, transparent);
   pointer-events: none;
   opacity: 0;
-  transform: translateX(0);
+  transform: translate3d(0, 0, 0);
   transition:
-    transform 0.42s var(--ease-out-expo),
-    width 0.42s var(--ease-out-expo),
-    opacity 0.2s ease;
+    transform 0.45s var(--ease-orbital),
+    width 0.45s var(--ease-orbital),
+    opacity 0.25s ease;
 }
 
 .nav-actions {
@@ -341,12 +380,16 @@ main {
   padding: 0.4rem 0.6rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
-  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  background: color-mix(in oklab, var(--surface) 74%, transparent);
   color: var(--ink-soft);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.25s var(--ease-spring);
+  transition:
+    color 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    transform 0.26s var(--ease-orbital);
 }
 
 .icon-btn:hover {
@@ -356,7 +399,7 @@ main {
 }
 
 .icon-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .cmd-trigger kbd {
@@ -368,7 +411,6 @@ main {
   background: var(--bg-subtle);
 }
 
-/* Theme toggle icon visibility driven purely by <meta> + prefers-color-scheme */
 .theme-icon-sun { display: none; }
 .theme-icon-moon { display: block; }
 
@@ -382,7 +424,7 @@ main {
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-sun { display: none; }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-moon { display: block; }
 
-/* Mobile Floating Bottom Dock (fixes missing mobile nav) */
+/* Mobile Floating Bottom Dock */
 .mobile-dock {
   display: none;
 }
@@ -400,7 +442,7 @@ main {
     position: fixed;
     left: 50%;
     bottom: max(0.75rem, env(safe-area-inset-bottom));
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
     z-index: 95;
     align-items: center;
     gap: 0.15rem;
@@ -450,7 +492,7 @@ main {
 .site-footer {
   border-top: 1px solid var(--border);
   padding-block: 2.25rem 3rem;
-  background: color-mix(in oklab, var(--bg-subtle) 65%, transparent);
+  background: color-mix(in oklab, var(--bg-subtle) 70%, transparent);
 }
 
 .footer-inner {
@@ -472,6 +514,7 @@ main {
 
 .footer-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -497,7 +540,6 @@ main {
   flex-shrink: 0;
 }
 
-/* Subtle horizontal divider accent */
 .section-divider {
   border: 0;
   block-size: 1px;
@@ -527,13 +569,13 @@ main {
   font-size: var(--text-xs);
   box-shadow: var(--shadow-lg);
   opacity: 0;
-  transform: translateY(0.75rem) scale(0.96);
-  transition: opacity 0.25s var(--ease-smooth), transform 0.35s var(--ease-spring);
+  transform: translate3d(0, 0.75rem, 0) scale(0.97);
+  transition: opacity 0.25s var(--ease-glide), transform 0.36s var(--ease-orbital);
 }
 
 .toast.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 @media (max-width: 760px) {

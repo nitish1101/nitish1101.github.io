@@ -14,22 +14,29 @@
           ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : t;
         document.documentElement.setAttribute('data-theme', eff);
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce && sessionStorage.getItem('ng_intro_seen') !== '1') {
+          document.documentElement.classList.add('intro-playing');
+        } else {
+          document.documentElement.classList.add('hero-ready');
+        }
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.classList.add('hero-ready');
       }
     })();
   </script>
 
-  <title>Nitish Gupta — Software Engineer, Systems &amp; UI Craft</title>
-  <meta name="description" content="Portfolio of Nitish Gupta — Associate / SDE-2 at Goldman Sachs building high-throughput distributed backend systems, AWS lakehouses, multi-agent AI workflows, and crisp UI/UX." />
+  <title>Nitish Gupta — Software Engineer · Distributed Systems &amp; AI</title>
+  <meta name="description" content="Portfolio of Nitish Gupta — Associate / SDE-2 at Goldman Sachs building high-throughput distributed backend systems, AWS lakehouses, and multi-agent AI engineering workflows." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nitish1101.github.io/" />
-  <meta property="og:title" content="Nitish Gupta — Software Engineer, Systems &amp; UI Craft" />
-  <meta property="og:description" content="Distributed backend systems, cloud-native AWS architectures, multi-agent AI triage, and fluid UI/UX craft." />
+  <meta property="og:title" content="Nitish Gupta — Software Engineer · Distributed Systems &amp; AI" />
+  <meta property="og:description" content="High-throughput distributed backend systems, cloud-native AWS architectures, and multi-agent AI engineering." />
   <meta property="og:image" content="https://nitish1101.github.io/assets/img/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Nitish Gupta — Software Engineer, Systems &amp; UI Craft" />
-  <meta name="twitter:description" content="Distributed backend systems, cloud-native AWS architectures, multi-agent AI triage, and fluid UI/UX craft." />
+  <meta name="twitter:title" content="Nitish Gupta — Software Engineer · Distributed Systems &amp; AI" />
+  <meta name="twitter:description" content="High-throughput distributed backend systems, cloud-native AWS architectures, and multi-agent AI engineering." />
   <meta name="twitter:image" content="https://nitish1101.github.io/assets/img/og-preview.png" />
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -47,8 +54,28 @@
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
-  <div class="canvas-backdrop" aria-hidden="true">
-    <div class="canvas-spotlight"></div>
+  <!-- Deep-Space Warp Starfield & Planetary Horizon -->
+  <div class="space-layer" aria-hidden="true">
+    <canvas id="space-canvas"></canvas>
+    <div class="planet-horizon"></div>
+  </div>
+  <div class="canvas-spotlight" aria-hidden="true"></div>
+
+  <!-- Cinematic Space-Movie Arrival Overlay (skippable, runs once per session) -->
+  <div id="intro-overlay" class="intro-overlay">
+    <div class="intro-rings" aria-hidden="true">
+      <svg class="intro-ring-svg" viewBox="0 0 400 400" fill="none">
+        <circle class="intro-ring-outer" cx="200" cy="200" r="176" stroke-width="1.2"/>
+        <circle class="intro-ring-inner" cx="200" cy="200" r="138" stroke-width="2"/>
+        <circle class="intro-ring-core" cx="200" cy="200" r="88" stroke-width="1"/>
+      </svg>
+      <div class="intro-center">
+        <p class="intro-callsign">Systems Online · Orbital Lock</p>
+        <p class="intro-wordmark">Nitish Gupta</p>
+        <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+      </div>
+    </div>
+    <button type="button" id="intro-skip-btn" class="intro-skip">Skip intro · Esc</button>
   </div>
 
   <!-- Floating Glass Header Dock -->
@@ -133,11 +160,11 @@
 
           <h1 id="main-content" class="hero-title" tabindex="-1">
             Distributed systems,<br />
-            engineered with <span class="gradient-text">fluid craft</span>.
+            engineered for <span class="gradient-text">orbital scale</span>.
           </h1>
 
           <p class="hero-bio">
-            I architect high-throughput backend platforms, cloud-native AWS data pipelines, and multi-agent AI workflows for mission-critical finance — and sweat the motion, typography, and UX craft that makes complex systems effortless to operate.
+            I architect high-throughput backend systems, cloud-native AWS data lakehouses, event-driven pipelines, and multi-agent AI workflows for mission-critical finance — built for reliability, speed, and zero-downtime scale.
           </p>
 
           <div class="hero-ctas">
@@ -181,7 +208,8 @@
         </div>
 
         <!-- Right Interactive Visual Stage -->
-        <div class="hero-stage hero-stage-parallax">
+        <div class="hero-stage">
+          <div class="stage-orbit-ring" aria-hidden="true"></div>
           <div class="stage-frame">
             <div class="stage-topbar">
               <div class="stage-tabs" role="group" aria-label="Hero preview view">
@@ -190,7 +218,7 @@
               </div>
               <span class="status-pill">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>live.v2</span>
+                <span>orbit.online</span>
               </span>
             </div>
 
@@ -210,7 +238,7 @@
                 <div class="portrait-scrim">
                   <div>
                     <p class="portrait-caption-name">Nitish Gupta</p>
-                    <p class="portrait-caption-role">Systems · AI Agents · UI Craft</p>
+                    <p class="portrait-caption-role">Distributed Systems · Cloud · AI</p>
                   </div>
                   <span class="chip chip-emerald" style="white-space: nowrap; flex-shrink: 0;">Open to talk</span>
                 </div>
@@ -219,7 +247,7 @@
 
             <div id="stage-topology" class="stage-panel" hidden>
               <div class="mini-topology">
-                <svg class="mini-topo-svg" viewBox="0 0 320 220" role="img" aria-label="Event-driven architecture flow from Ingestion to Lakehouse and Ops UI">
+                <svg class="mini-topo-svg" viewBox="0 0 320 220" role="img" aria-label="Event-driven architecture flow from Ingestion to Lakehouse and AI Triage">
                   <path class="pipeline-track" d="M40 50 C110 50, 110 110, 160 110 C210 110, 210 55, 280 55"/>
                   <path class="pipeline-packet-path" d="M40 50 C110 50, 110 110, 160 110 C210 110, 210 55, 280 55"/>
                   <path class="pipeline-track" d="M40 170 C110 170, 110 110, 160 110 C210 110, 210 165, 280 165"/>
@@ -242,8 +270,8 @@
                   <text x="277" y="66" text-anchor="middle" fill="var(--ink)" font-family="Inter, sans-serif" font-size="9">Databricks</text>
 
                   <rect x="242" y="143" width="70" height="44" rx="10" fill="var(--surface)" stroke="var(--border-strong)"/>
-                  <text x="277" y="162" text-anchor="middle" fill="var(--emerald)" font-family="JetBrains Mono, monospace" font-size="9">OPS UI</text>
-                  <text x="277" y="176" text-anchor="middle" fill="var(--ink)" font-family="Inter, sans-serif" font-size="9">+ AI Triage</text>
+                  <text x="277" y="162" text-anchor="middle" fill="var(--emerald)" font-family="JetBrains Mono, monospace" font-size="9">AGENTS</text>
+                  <text x="277" y="176" text-anchor="middle" fill="var(--ink)" font-family="Inter, sans-serif" font-size="9">AI Triage</text>
                 </svg>
 
                 <div class="mini-topo-stats">
@@ -255,7 +283,7 @@
             </div>
           </div>
 
-          <div class="stage-telemetry-row" aria-label="Scale highlights">
+          <div class="stage-telemetry-row">
             <span class="stage-telemetry-chip"><strong>100+</strong> global CCPs</span>
             <span class="stage-telemetry-chip"><strong>10M+</strong> records/day</span>
             <span class="stage-telemetry-chip"><strong>99.99%</strong> uptime</span>
@@ -329,42 +357,32 @@
 
     <hr class="section-divider" />
 
-    <!-- 4. ENGINEERING LAB & MOTION PLAYGROUND -->
+    <!-- 4. ENGINEERING LAB & DISTRIBUTED PARTITION SIMULATOR -->
     <section id="lab" class="section">
       <div class="container">
         <div class="section-header scroll-reveal">
-          <p class="section-eyebrow">Open Source &amp; Craft Lab</p>
-          <h2 class="section-title">Code, fundamentals &amp; feel</h2>
+          <p class="section-eyebrow">Open Source &amp; Systems Lab</p>
+          <h2 class="section-title">Code, algorithms &amp; throughput</h2>
           <p class="section-lead">
-            Public GitHub repositories spanning low-level design, algorithms, and typed full-stack RPC — alongside a live physics-easing playground powering this site’s motion system.
+            Public GitHub repositories covering low-level design, data structures, and gRPC services — paired with an interactive partition-balancing model inspired by real trade-processing scale-ups.
           </p>
         </div>
 
         <div id="lab-grid" class="lab-grid"></div>
 
-        <div class="glass-card motion-lab scroll-reveal">
-          <div class="motion-lab-info">
-            <span class="chip chip-accent" style="width: fit-content;">UI/UX Motion Lab</span>
-            <h3 class="motion-lab-title">Feel the easing curves</h3>
-            <p class="motion-lab-desc">
-              Compare how raw linear motion feels against this site’s GPU-composited CSS <code>linear()</code> physics spring and exponential settle.
+        <div class="glass-card load-sim scroll-reveal">
+          <div class="load-sim-info">
+            <span class="chip chip-accent" style="width: fit-content;">Scaling Simulation</span>
+            <h3 class="load-sim-title">Queue bottleneck vs. Kafka partitioning</h3>
+            <p id="sim-note" class="load-sim-desc">
+              Dynamic partition rebalancing spreads trade volume evenly across workers with 80% less RAM.
             </p>
-            <div id="curve-controls" class="motion-lab-controls" role="group" aria-label="Select easing curve"></div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.25rem;">
-              <button type="button" id="fire-curve-btn" class="btn btn-primary" style="min-block-size: 2.3rem; padding: 0.4rem 0.9rem;">
-                Animate Puck
-              </button>
-              <button type="button" id="copy-curve-btn" class="btn btn-ghost" style="min-block-size: 2.3rem; padding: 0.4rem 0.9rem;">
-                Copy CSS
-              </button>
+            <div id="sim-controls" class="sim-controls" role="group" aria-label="Select queue architecture">
+              <button type="button" class="sim-btn" data-sim-mode="legacy" aria-pressed="false">Legacy Single Queue</button>
+              <button type="button" class="sim-btn" data-sim-mode="kafka" aria-pressed="true">Kafka Auto-Scaled</button>
             </div>
           </div>
-          <div class="motion-stage">
-            <div id="motion-track" class="motion-track">
-              <div class="motion-puck">60fps →</div>
-            </div>
-            <div id="motion-readout" class="motion-readout"></div>
-          </div>
+          <div id="sim-display" class="sim-display" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -399,7 +417,7 @@
           <p class="section-eyebrow">Technical Matrix</p>
           <h2 class="section-title">Tools across the stack</h2>
           <p class="section-lead">
-            Filter by discipline — transitions animate smoothly via the native View Transitions API.
+            Filter by engineering domain — backend systems, cloud infrastructure, multi-agent AI, and observability.
           </p>
         </div>
 
@@ -416,9 +434,9 @@
         <div class="glass-card contact-shell scroll-reveal">
           <div class="contact-copy">
             <p class="section-eyebrow">Contact</p>
-            <h2 class="section-title">Let’s build something resilient &amp; memorable</h2>
+            <h2 class="section-title">Let’s build something resilient at scale</h2>
             <p class="section-lead">
-              Open to conversations about distributed backend systems, data-critical platforms, agentic AI workflows, and high-craft frontend/UI engineering.
+              Open to conversations about distributed backend systems, data-critical platforms, cloud architecture, and multi-agent AI engineering.
             </p>
             <div class="contact-actions">
               <button type="button" class="btn btn-primary" data-copy-email>
@@ -439,14 +457,14 @@
               <span class="terminal-dot" aria-hidden="true"></span>
               <span class="terminal-dot" aria-hidden="true"></span>
               <span class="terminal-dot" aria-hidden="true"></span>
-              <span style="margin-left: 0.4rem;">nitish@portfolio ~</span>
+              <span style="margin-left: 0.4rem;">nitish@orbit ~</span>
             </div>
-            <div class="terminal-line"><span class="terminal-prompt">$</span><span>whoami --json</span></div>
+            <div class="terminal-line terminal-line--prompt"><span class="terminal-prompt">$</span><span>whoami --json</span></div>
             <div class="terminal-line"><span>{</span></div>
-            <div class="terminal-line" style="padding-left: 1rem;"><span class="terminal-key">"email"</span>: "nitishgupta1101@gmail.com",</div>
-            <div class="terminal-line" style="padding-left: 1rem;"><span class="terminal-key">"base"</span>: "Bengaluru, India",</div>
-            <div class="terminal-line" style="padding-left: 1rem;"><span class="terminal-key">"focus"</span>: ["Distributed", "AI", "UI/UX"],</div>
-            <div class="terminal-line" style="padding-left: 1rem;"><span class="terminal-key">"shortcut"</span>: "Press Cmd+K / Ctrl+K"</div>
+            <div class="terminal-line terminal-line--indent"><span class="terminal-key">"email"</span>: "nitishgupta1101@gmail.com",</div>
+            <div class="terminal-line terminal-line--indent"><span class="terminal-key">"base"</span>: "Bengaluru, India",</div>
+            <div class="terminal-line terminal-line--indent"><span class="terminal-key">"focus"</span>: ["Distributed", "Cloud", "AI Agents"],</div>
+            <div class="terminal-line terminal-line--indent"><span class="terminal-key">"shortcut"</span>: "Press Cmd+K / Ctrl+K"</div>
             <div class="terminal-line"><span>}</span></div>
           </div>
         </div>
@@ -459,9 +477,15 @@
       <div class="footer-meta">
         <span>Nitish Gupta · Bengaluru, India</span>
         <span aria-hidden="true">·</span>
-        <span class="mono">Zero-build HTML/CSS/JS</span>
+        <span class="mono">Distributed Systems &amp; AI</span>
       </div>
       <div class="footer-actions">
+        <button type="button" class="pipeline-toggle-btn" data-replay-intro>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          <span>Replay intro</span>
+        </button>
         <button type="button" class="pipeline-toggle-btn" data-motion-toggle aria-label="Pause ambient animations">
           <svg class="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
@@ -490,7 +514,7 @@
         <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
       </svg>
       <label for="cmd-input" class="visually-hidden">Search sections, case studies, or actions</label>
-      <input id="cmd-input" class="cmd-input" type="text" placeholder="Jump to section, open case study, switch theme…" autocomplete="off" />
+      <input id="cmd-input" class="cmd-input" type="text" placeholder="Jump to section, open case study, replay intro…" autocomplete="off" />
       <button type="button" id="cmd-close-btn" class="icon-btn" aria-label="Close command palette" style="min-inline-size: 2rem; min-block-size: 2rem;">
         Esc
       </button>
