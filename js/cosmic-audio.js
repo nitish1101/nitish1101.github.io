@@ -1,11 +1,11 @@
 /* ==========================================================================
    Intro Audio Engine (assets/audio/intro.mp3)
    - Plays the trimmed 8.35s orchestral intro track (first 4s & last 3s cut)
-   - Exposes currentTime() so visual cuts stay locked to the soundtrack
    - Smooth 0.22s head fade-in & 0.6s tail fade-out so both cuts sound seamless
-   - Races autoplay play() against a 180ms timeout so blocked cold loads report
-     'blocked' accurately instead of hanging or falsely showing 'Sound: On'
-   - Smooth volume fade-out on Skip / Esc / Pause
+   - Honest state updates via onStateChange() so slow Chrome decodes flip to
+     'playing' as soon as playback starts (never prematurely showing muted)
+   - Never sets currentTime=0 before metadata is ready (avoids aborting Chrome's
+     initial range fetch), and always tries unmuted playback first
    ========================================================================== */
 
 const SOUND_PREF_KEY = 'ng_intro_sound_v2';
@@ -30,13 +30,20 @@ export function setIntroSoundEnabled(enabled) {
   }
 }
 
-export function createCosmicAudio() {
+export function createCosmicAudio({ onStateChange } = {}) {
   const audio = new Audio(INTRO_AUDIO_SRC);
   audio.preload = 'auto';
+  audio.muted = false;
   audio.volume = BASE_VOLUME;
 
   let state = isIntroSoundEnabled() ? 'idle' : 'off';
   let fadeRaf = null;
+
+  function emit(nextState) {
+    if (state === nextState) return;
+    state = nextState;
+    onStateChange?.(nextState);
+  }
 
   function cancelFade() {
     if (fadeRaf) {
@@ -49,11 +56,9 @@ export function createCosmicAudio() {
     if (fadeRaf || audio.paused || audio.ended) return;
     const remaining = totalSec - elapsedSec;
     if (elapsedSec < HEAD_FADE_SEC) {
-      // Soft head fade-in so trimming the first 4s starts cleanly without a click
-      const k = Math.max(0.12, elapsedSec / HEAD_FADE_SEC);
+      const k = Math.max(0.18, elapsedSec / HEAD_FADE_SEC);
       audio.volume = BASE_VOLUME * Math.min(1, k);
     } else if (remaining <= TAIL_FADE_SEC) {
-      // Smooth ease-out fade-out so trimming the last 3s resolves like a studio master
       const k = Math.max(0, remaining / TAIL_FADE_SEC);
       audio.volume = BASE_VOLUME * (k * k);
     } else if (audio.volume !== BASE_VOLUME) {
@@ -64,9 +69,11 @@ export function createCosmicAudio() {
   function stop({ fadeMs = 200 } = {}) {
     cancelFade();
     if (audio.paused) {
-      audio.currentTime = 0;
+      if (audio.readyState >= 1 && audio.currentTime > 0.05) {
+        try { audio.currentTime = 0; } catch { /* ignore */ }
+      }
       audio.volume = BASE_VOLUME;
-      state = isIntroSoundEnabled() ? 'idle' : 'off';
+      emit(isIntroSoundEnabled() ? 'idle' : 'off');
       return;
     }
     const startVol = audio.volume;
@@ -79,27 +86,31 @@ export function createCosmicAudio() {
       } else {
         fadeRaf = null;
         audio.pause();
-        audio.currentTime = 0;
+        if (audio.readyState >= 1) {
+          try { audio.currentTime = 0; } catch { /* ignore */ }
+        }
         audio.volume = BASE_VOLUME;
       }
     };
     fadeRaf = requestAnimationFrame(step);
-    state = isIntroSoundEnabled() ? 'idle' : 'off';
+    emit(isIntroSoundEnabled() ? 'idle' : 'off');
   }
 
   async function play({ force = false, restart = true } = {}) {
     if (!force && !isIntroSoundEnabled()) {
-      state = 'off';
+      emit('off');
       return state;
     }
 
     cancelFade();
+    audio.muted = false;
     audio.volume = BASE_VOLUME;
-    if (restart) {
+    // Avoid resetting currentTime before metadata is ready so Chrome doesn't abort its initial fetch
+    if (restart && audio.readyState >= 1 && audio.currentTime > 0.08) {
       try {
         audio.currentTime = 0;
       } catch {
-        /* ignore before metadata ready */
+        /* ignore */
       }
     }
 
@@ -107,37 +118,54 @@ export function createCosmicAudio() {
     try {
       playPromise = audio.play();
     } catch {
-      state = 'blocked';
+      emit('blocked');
       return state;
     }
 
     if (playPromise && typeof playPromise.then === 'function') {
-      try {
-        const result = await Promise.race([
-          playPromise.then(() => 'ok').catch(() => 'err'),
-          new Promise((resolve) => setTimeout(() => resolve('timeout'), 180)),
-        ]);
-        if (result !== 'ok' || audio.paused) {
-          state = 'blocked';
-          return state;
-        }
-      } catch {
-        state = 'blocked';
+      let settled = false;
+      playPromise
+        .then(() => {
+          settled = true;
+          if (!audio.paused) emit('playing');
+        })
+        .catch(() => {
+          settled = true;
+          emit(isIntroSoundEnabled() ? 'blocked' : 'off');
+        });
+
+      const result = await Promise.race([
+        playPromise.then(() => 'ok').catch(() => 'err'),
+        new Promise((resolve) => setTimeout(() => resolve('timeout'), 1100)),
+      ]);
+
+      if (result === 'ok' && !audio.paused) {
+        emit('playing');
         return state;
       }
+      if (!settled && audio.paused) {
+        emit(isIntroSoundEnabled() ? 'blocked' : 'off');
+      } else if (result === 'err') {
+        emit(isIntroSoundEnabled() ? 'blocked' : 'off');
+      }
+      return state;
     }
 
-    state = audio.paused ? 'blocked' : 'playing';
+    emit(audio.paused ? 'blocked' : 'playing');
     return state;
   }
 
-  audio.addEventListener('ended', () => {
-    audio.volume = BASE_VOLUME;
-    state = isIntroSoundEnabled() ? 'idle' : 'off';
+  audio.addEventListener('playing', () => {
+    emit('playing');
   });
 
-  audio.addEventListener('playing', () => {
-    state = 'playing';
+  audio.addEventListener('ended', () => {
+    audio.volume = BASE_VOLUME;
+    emit(isIntroSoundEnabled() ? 'idle' : 'off');
+  });
+
+  audio.addEventListener('error', () => {
+    emit('blocked');
   });
 
   return {
