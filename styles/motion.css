@@ -3,7 +3,7 @@
    Strictly animates transform, opacity, and clip-path — zero layout thrash.
    ========================================================================== */
 
-/* 1. Cinematic 8.35s Orbit Arrival Overlay (pure GPU compositor layers) */
+/* 1. Cinematic 10.75s Orbit Arrival Overlay (pure GPU compositor layers) */
 .intro-overlay {
   position: fixed;
   inset: 0;
@@ -17,8 +17,11 @@
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.52s var(--ease-cinematic), visibility 0.52s ease;
+  --intro-font: 'Raleway', var(--font-display);
   --intro-accent: #38bdf8;
   --intro-accent-2: #818cf8;
+  font-family: var(--intro-font);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .intro-overlay.is-active {
@@ -283,11 +286,12 @@
 }
 
 .intro-callsign {
-  font-family: var(--font-mono);
+  font-family: var(--intro-font);
   font-size: clamp(0.68rem, 0.62rem + 0.25vw, 0.84rem);
   font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--intro-accent);
   text-shadow: 0 0 18px color-mix(in oklab, var(--intro-accent) 55%, transparent);
   transition: color 0.35s ease;
@@ -299,12 +303,13 @@
 }
 
 .intro-wordmark {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 1.5rem + 7.2vw, 6.2rem);
+  font-family: var(--intro-font);
+  font-size: clamp(2.15rem, 1.35rem + 6.4vw, 5.8rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   line-height: 1;
   text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
   color: #f8fafc;
   transform-origin: center center;
   will-change: transform, opacity;
@@ -314,10 +319,37 @@
     0 0 28px color-mix(in oklab, var(--intro-accent) 44%, transparent);
 }
 
+.intro-wordmark.is-orbit-letters {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14em;
+  letter-spacing: 0;
+}
+
+.orbit-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(1.4);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-letter {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .intro-sub {
+  font-family: var(--intro-font);
   font-size: clamp(0.68rem, 0.64rem + 0.18vw, 0.8rem);
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
   color: rgb(226 232 240 / 0.82);
 }
 
@@ -345,9 +377,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.9rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  color: rgb(203 213 225 / 0.76);
+  font-family: var(--intro-font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: rgb(203 213 225 / 0.78);
   pointer-events: none;
 }
 
@@ -370,9 +405,11 @@
   border: 1px solid var(--border-strong);
   background: rgb(10 14 24 / 0.9);
   color: #e2e8f0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  font-family: var(--intro-font);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: lining-nums tabular-nums;
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }

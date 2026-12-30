@@ -4,13 +4,14 @@
      for the current intro run — never traps returning reloads muted)
    - If Chrome blocks cold unmuted autoplay, keeps the track running muted in
      the background so the first click unmutes mid-beat with zero restart
-   - Smooth 0.22s head fade-in & 0.6s tail fade-out on the 8.35s cut
+   - Plays at 1.2× speed (pitch preserved) with smooth head/tail fades on the 10.75s run
    ========================================================================== */
 
 const INTRO_AUDIO_SRC = 'assets/audio/intro.mp3';
+const PLAYBACK_RATE = 1.2;
 const BASE_VOLUME = 0.95;
-const HEAD_FADE_SEC = 0.22;
-const TAIL_FADE_SEC = 0.6;
+const HEAD_FADE_SEC = 0.06;
+const TAIL_FADE_SEC = 0.62;
 
 export function isIntroSoundEnabled() {
   return true;
@@ -25,6 +26,9 @@ export function createCosmicAudio({ onStateChange } = {}) {
   audio.preload = 'auto';
   audio.muted = false;
   audio.volume = BASE_VOLUME;
+  audio.defaultPlaybackRate = PLAYBACK_RATE;
+  audio.playbackRate = PLAYBACK_RATE;
+  audio.preservesPitch = true;
 
   let state = 'idle';
   let fadeRaf = null;
@@ -91,8 +95,8 @@ export function createCosmicAudio({ onStateChange } = {}) {
     if (sec === null || sec < 0) return;
     const apply = () => {
       try {
-        const cap = Number.isFinite(audio.duration) ? Math.max(0, audio.duration - 0.1) : 8.2;
-        const target = Math.min(sec, cap);
+        const cap = Number.isFinite(audio.duration) ? Math.max(0, audio.duration - 0.1) : 12.7;
+        const target = Math.min(sec * PLAYBACK_RATE, cap);
         if (Math.abs(audio.currentTime - target) > 0.35) {
           audio.currentTime = target;
         }
@@ -113,7 +117,8 @@ export function createCosmicAudio({ onStateChange } = {}) {
       return state;
     }
     audio.removeAttribute('muted');
-    if (syncSec !== null && (audio.paused || Math.abs(audio.currentTime - syncSec) > 0.45)) {
+    audio.playbackRate = PLAYBACK_RATE;
+    if (syncSec !== null && (audio.paused || Math.abs(audio.currentTime - syncSec * PLAYBACK_RATE) > 0.45)) {
       seekTo(syncSec);
     }
     if (audio.paused && !audio.ended) {
@@ -137,6 +142,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
     cancelFade();
     audio.volume = BASE_VOLUME;
     audio.muted = false;
+    audio.playbackRate = PLAYBACK_RATE;
 
     if (seekSec !== null && seekSec >= 0) {
       seekTo(seekSec);
@@ -221,7 +227,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
     setTailFade,
     isMuted: () => audio.muted,
     isRunning: () => !audio.paused && !audio.ended,
-    getTimeSec: () => (audio.paused ? null : audio.currentTime),
+    getTimeSec: () => (audio.paused ? null : audio.currentTime / PLAYBACK_RATE),
     getState: () => state,
     isEnabled: isIntroSoundEnabled,
     setEnabled: setIntroSoundEnabled,
