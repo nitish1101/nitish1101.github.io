@@ -346,6 +346,52 @@ main {
   color: var(--ink);
 }
 
+/* Highlighted "After Hours" CTA link in top header */
+.nav-link--after-hours {
+  gap: 0.45rem;
+  margin-left: 0.25rem;
+  padding-inline: 0.9rem;
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid color-mix(in oklab, var(--emerald) 50%, transparent);
+  background: linear-gradient(
+    120deg,
+    color-mix(in oklab, var(--emerald) 16%, var(--surface)),
+    color-mix(in oklab, var(--accent) 16%, var(--surface))
+  );
+  box-shadow: 0 0 22px color-mix(in oklab, var(--emerald) 18%, transparent);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.28s ease,
+    transform 0.28s var(--ease-orbital),
+    color 0.22s ease;
+}
+
+.nav-link--after-hours:hover,
+.nav-link--after-hours[aria-current="true"] {
+  border-color: var(--emerald);
+  box-shadow: 0 0 28px color-mix(in oklab, var(--emerald) 32%, transparent);
+  transform: translate3d(0, -1px, 0);
+}
+
+.after-hours-dot {
+  position: relative;
+  display: inline-block;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: var(--emerald);
+  flex-shrink: 0;
+}
+
+.mobile-dock-after {
+  color: var(--emerald) !important;
+}
+
+.mobile-dock-after[aria-current="true"] {
+  background: var(--emerald-soft) !important;
+}
+
 .nav-active-pill {
   position: absolute;
   top: 0;
@@ -461,14 +507,15 @@ main {
     align-items: center;
     justify-content: center;
     gap: 0.15rem;
-    min-inline-size: 3.6rem;
+    min-inline-size: 3.1rem;
     min-block-size: 2.85rem;
-    padding: 0.3rem 0.55rem;
+    padding: 0.25rem 0.42rem;
     border-radius: var(--radius-pill);
     color: var(--ink-soft);
     text-decoration: none;
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     font-weight: 500;
+    white-space: nowrap;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   .mobile-dock a[aria-current="true"] {

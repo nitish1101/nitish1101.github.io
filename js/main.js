@@ -5,7 +5,6 @@
 
 import {
   PROFILE,
-  METRICS,
   PIPELINE_NODES,
   CASE_STUDIES,
   REPOS,
@@ -246,21 +245,6 @@ function escapeHtml(str) {
     .replaceAll("'", '&#39;');
 }
 
-// Metrics Bento Strip
-const metricsGrid = document.getElementById('metrics-grid');
-if (metricsGrid) {
-  metricsGrid.innerHTML = METRICS.map(
-    (m) => `
-    <article class="glass-card metric-card scroll-reveal">
-      <p class="metric-value" data-target="${m.target}" data-suffix="${escapeHtml(m.suffix)}" ${
-        m.display ? `data-display="${escapeHtml(m.display)}"` : ''
-      }>${escapeHtml(m.display || `${m.target}${m.suffix}`)}</p>
-      <p class="metric-label">${escapeHtml(m.label)}</p>
-      <p class="metric-detail">${escapeHtml(m.detail)}</p>
-    </article>`,
-  ).join('');
-}
-
 // Pipeline Nodes & Inspector
 const pipelineNodesWrap = document.getElementById('pipeline-nodes');
 const inspectorEl = document.getElementById('pipeline-inspector');
@@ -463,10 +447,12 @@ if (simControls) {
   renderSim('kafka');
 }
 
-// Experience Timeline (all 5 entries default expanded & consistent)
+// Experience Timeline (top 2 major roles open; older entries collapsible to cut clutter)
 const timelineList = document.getElementById('timeline-list');
 if (timelineList) {
-  timelineList.innerHTML = EXPERIENCE.map((exp) => `
+  timelineList.innerHTML = EXPERIENCE.map((exp, idx) => {
+    const openByDefault = idx === 0 || exp.id === 'ms-fte';
+    return `
       <article class="glass-card timeline-item scroll-reveal">
         <span class="timeline-node ${exp.current ? 'timeline-node--current' : ''}" aria-hidden="true"></span>
         <div class="timeline-head">
@@ -488,20 +474,21 @@ if (timelineList) {
             : ''
         }
         <p class="timeline-summary">${escapeHtml(exp.summary)}</p>
-        <div id="exp-panel-${exp.id}" class="exp-details-panel is-open">
+        <div id="exp-panel-${exp.id}" class="exp-details-panel ${openByDefault ? 'is-open' : ''}">
           <ul class="timeline-highlights">
             ${exp.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
           </ul>
         </div>
         <div class="timeline-foot">
           <div class="timeline-tags">
-            ${exp.tags.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join('')}
+            ${exp.tags.slice(0, 4).map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join('')}
           </div>
-          <button type="button" class="expand-btn" data-exp-toggle="exp-panel-${exp.id}" aria-expanded="true" aria-controls="exp-panel-${exp.id}">
-            Hide details
+          <button type="button" class="expand-btn" data-exp-toggle="exp-panel-${exp.id}" aria-expanded="${openByDefault}" aria-controls="exp-panel-${exp.id}">
+            ${openByDefault ? 'Hide details' : 'Show details'}
           </button>
         </div>
-      </article>`).join('');
+      </article>`;
+  }).join('');
 
   timelineList.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-exp-toggle]');
@@ -615,42 +602,19 @@ if (!window.CSS?.supports?.('animation-timeline', 'scroll()') && !prefersReduced
   }
 }
 
-/* ---------- One-Time Metric Count-Up ---------- */
-if (!prefersReducedMotion()) {
-  const countObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target;
-        countObserver.unobserve(el);
-        if (el.dataset.display) return;
-        const target = Number(el.dataset.target || 0);
-        const suffix = el.dataset.suffix || '';
-        const duration = 850;
-        const start = performance.now();
-        const step = (now) => {
-          const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          el.textContent = `${Math.round(target * eased)}${suffix}`;
-          if (t < 1) requestAnimationFrame(step);
-          else el.textContent = `${target}${suffix}`;
-        };
-        requestAnimationFrame(step);
-      });
-    },
-    { threshold: 0.3 },
-  );
-  document.querySelectorAll('.metric-value').forEach((el) => countObserver.observe(el));
-}
-
 /* ---------- Deterministic Scroll Spy & Sliding Nav Pill ---------- */
 const navList = document.querySelector('.nav-list');
 const navPill = document.querySelector('.nav-active-pill');
 const desktopNavLinks = Array.from(document.querySelectorAll('.nav-link'));
 const mobileNavLinks = Array.from(document.querySelectorAll('.mobile-dock a'));
-const sections = ['systems', 'lab', 'experience', 'skills', 'contact']
+const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'sound', 'arcade']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
+
+function mapSectionToNav(id) {
+  if (id === 'arcade') return 'sound';
+  return id;
+}
 
 function movePillTo(activeLink) {
   if (!navPill || !navList) return;
@@ -666,9 +630,10 @@ function movePillTo(activeLink) {
 }
 
 function setActiveSection(id) {
+  const navId = mapSectionToNav(id);
   let matchedDesktop = null;
   desktopNavLinks.forEach((a) => {
-    const active = id && a.getAttribute('href') === `#${id}`;
+    const active = navId && a.getAttribute('href') === `#${navId}`;
     if (active) {
       a.setAttribute('aria-current', 'true');
       matchedDesktop = a;
@@ -677,10 +642,10 @@ function setActiveSection(id) {
     }
   });
   mobileNavLinks.forEach((a) => {
-    if (id && a.getAttribute('href') === `#${id}`) a.setAttribute('aria-current', 'true');
+    if (navId && a.getAttribute('href') === `#${navId}`) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
   });
-  movePillTo(matchedDesktop);
+  movePillTo(matchedDesktop && !matchedDesktop.classList.contains('nav-link--after-hours') ? matchedDesktop : null);
 }
 
 function updateScrollSpy() {
@@ -732,7 +697,7 @@ const COMMANDS = [
   { label: 'Go to Experience Timeline', group: 'Navigate', run: () => jumpTo('#experience') },
   { label: 'Go to Skills Matrix', group: 'Navigate', run: () => jumpTo('#skills') },
   { label: 'Go to Contact', group: 'Navigate', run: () => jumpTo('#contact') },
-  { label: 'Go to Sound Deck (††† Crosses & Coldplay)', group: 'After Hours', run: () => jumpTo('#sound') },
+  { label: 'Go to After Hours (Positive Vibes Sound Deck)', group: 'After Hours', run: () => jumpTo('#sound') },
   { label: 'Play Orbital Pac-Man', group: 'Arcade', run: () => jumpTo('#arcade') },
   ...CASE_STUDIES.map((cs) => ({
     label: `Open Case Study: ${cs.title}`,
@@ -741,7 +706,7 @@ const COMMANDS = [
   })),
   { label: 'Replay Space Warp Intro', group: 'Experience', run: () => { if (motionPaused) setMotionPaused(false, false); space.playIntro({ force: true }); } },
   { label: 'Copy Email Address', group: 'Action', run: () => copyText(PROFILE.email, `Copied ${PROFILE.email}`) },
-  { label: 'Open Resume PDF', group: 'Links', run: () => window.open(PROFILE.resume, '_blank', 'noopener') },
+  { label: 'Open Resume', group: 'Links', run: () => window.open(PROFILE.resume, '_blank', 'noopener') },
   { label: 'Open GitHub Profile', group: 'Links', run: () => window.open(PROFILE.github, '_blank', 'noopener') },
   { label: 'Open LinkedIn Profile', group: 'Links', run: () => window.open(PROFILE.linkedin, '_blank', 'noopener') },
   { label: 'Theme: Deep Space Dark', group: 'Appearance', run: () => applyTheme('dark', true) },
