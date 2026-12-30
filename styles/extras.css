@@ -493,3 +493,258 @@ html.intro-playing .mini-sound-widget {
     display: inline;
   }
 }
+
+/* ---------- LeetCode Activity Heatmap (#lab) ---------- */
+.lc-card {
+  padding: clamp(1.25rem, 1rem + 1.2vw, 1.6rem);
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.lc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+}
+
+.lc-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+
+.lc-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+}
+
+.lc-solved-total {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+}
+
+.lc-solved-total strong {
+  font-size: 1.45rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 24rem;
+}
+
+.lc-bar {
+  display: flex;
+  height: 0.42rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+  gap: 2px;
+}
+
+.lc-bar-easy { background: var(--emerald); }
+.lc-bar-med  { background: var(--amber); }
+.lc-bar-hard { background: #fb7185; }
+
+.lc-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+}
+
+.lc-c-easy { color: var(--emerald); }
+.lc-c-med  { color: var(--amber); }
+.lc-c-hard { color: #fb7185; }
+
+:root[data-theme="light"] .lc-c-hard,
+:root[data-theme="light"] .lc-bar-hard {
+  color: #be123c;
+}
+:root[data-theme="light"] .lc-bar-hard {
+  background: #e11d48;
+}
+
+.lc-profile-btn {
+  min-block-size: 2.4rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.lc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.lc-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lc-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.lc-metrics strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.35rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lc-calendar {
+  --lc-size: 0.86rem;
+  --lc-gap: 0.24rem;
+  display: grid;
+  grid-template-columns: 2rem auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.45rem;
+  row-gap: 0.3rem;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.lc-months {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--lc-weeks), var(--lc-size));
+  gap: var(--lc-gap);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+.lc-month {
+  grid-row: 1;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.lc-weekdays {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, var(--lc-size));
+  gap: var(--lc-gap);
+  align-items: center;
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+.lc-grid {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--lc-size));
+  grid-template-columns: repeat(var(--lc-weeks), var(--lc-size));
+  gap: var(--lc-gap);
+}
+
+.lc-cell {
+  display: inline-block;
+  width: var(--lc-size, 0.72rem);
+  height: var(--lc-size, 0.72rem);
+  border-radius: 3px;
+  border: 1px solid color-mix(in oklab, var(--ink) 6%, transparent);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.lc-cell--spacer {
+  background: transparent;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.lc-cell[data-level="1"] {
+  background: color-mix(in oklab, var(--emerald) 32%, var(--bg-subtle));
+  border-color: color-mix(in oklab, var(--emerald) 24%, transparent);
+}
+
+.lc-cell[data-level="2"] {
+  background: color-mix(in oklab, var(--emerald) 55%, var(--bg-subtle));
+  border-color: color-mix(in oklab, var(--emerald) 40%, transparent);
+}
+
+.lc-cell[data-level="3"] {
+  background: color-mix(in oklab, var(--emerald) 78%, var(--bg-subtle));
+  border-color: color-mix(in oklab, var(--emerald) 55%, transparent);
+}
+
+.lc-cell[data-level="4"] {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--emerald) 42%, transparent);
+}
+
+.lc-grid .lc-cell:not(.lc-cell--spacer):hover,
+.lc-grid .lc-cell:focus-visible {
+  transform: scale(1.22);
+  border-color: var(--ink);
+  z-index: 2;
+  outline: none;
+}
+
+.lc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.lc-readout {
+  min-height: 1.15em;
+}
+
+.lc-legend {
+  --lc-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+@media (max-width: 760px) {
+  .lc-calendar {
+    --lc-size: 0.72rem;
+    --lc-gap: 0.2rem;
+    margin-inline: 0;
+  }
+  .lc-profile-btn {
+    width: 100%;
+  }
+}
