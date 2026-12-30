@@ -339,7 +339,7 @@
                   <span class="gradient-text">95% less toil.</span>
                 </h2>
                 <p class="story-sub">
-                  Context-engineered LangChain specialist agents correlate files, databases, and logs — recording confidence, latency, and token telemetry on every step.
+                  A LangGraph multi-agent system triggers on prod issues — Planner and Orchestrator LLMs run filesystem, DB, and pod-log tools to emit a ready-to-fix RCA, backed by a daily eval loop.
                 </p>
                 <div class="story-stat-pills">
                   <span class="chip chip-emerald">95% Triage Effort Cut</span>
@@ -399,7 +399,7 @@
                   <span>AUTONOMY</span>
                 </div>
                 <p class="stack-layer-name">AI Triage &amp; Telemetry</p>
-                <p class="stack-layer-meta">LangChain · Prometheus · Grafana</p>
+                <p class="stack-layer-meta">LangGraph · Prometheus · Grafana</p>
               </div>
             </div>
           </div>
@@ -456,6 +456,115 @@
             <div id="pipeline-inspector" class="pipeline-inspector" aria-live="polite"></div>
           </div>
         </div>
+
+        <!-- Flagship Featured Project Spotlight: LangGraph Multi-Agent Issue Triage -->
+        <article class="glass-card triage-spotlight scroll-reveal" aria-labelledby="triage-spotlight-title">
+          <div class="triage-spotlight-bar" aria-hidden="true"></div>
+          <div class="triage-head">
+            <div class="triage-badges">
+              <span class="chip chip-emerald">Flagship · Goldman Sachs</span>
+              <span class="chip chip-accent">LangGraph Multi-Agent</span>
+              <span class="case-metric">95% triage effort reduced</span>
+            </div>
+            <button type="button" class="btn btn-secondary triage-inspect-btn" data-case-id="ai-triage">
+              <span>Inspect Architecture</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M7 17L17 7M7 7h10v10"/>
+              </svg>
+            </button>
+          </div>
+
+          <h3 id="triage-spotlight-title" class="triage-title">LangGraph Multi-Agent Issue Triage &amp; RCA</h3>
+          <p class="triage-summary">
+            Triggered automatically when a production issue hits: a <strong>Planner LLM</strong> drafts the investigation plan, an <strong>Orchestrator LLM</strong> picks and runs the right diagnostic tools, and the system produces an actionable RCA so support engineers can jump straight to the fix. Unknown issues enter a daily eval loop reviewed and approved by developers.
+          </p>
+
+          <div class="triage-tracks">
+            <div class="triage-track">
+              <div class="triage-track-label">
+                <span class="status-dot-live" aria-hidden="true"></span>
+                <span>LIVE INCIDENT GRAPH · LANGGRAPH</span>
+              </div>
+              <ol class="triage-flow">
+                <li class="triage-step">
+                  <span class="triage-step-num">01</span>
+                  <strong>Prod Issue</strong>
+                  <span>Alert context &amp; metadata</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--accent">
+                  <span class="triage-step-num">02</span>
+                  <strong>Planner LLM</strong>
+                  <span>Drafts investigation plan</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--accent">
+                  <span class="triage-step-num">03</span>
+                  <strong>Orchestrator LLM</strong>
+                  <span>Selects next tool step</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step">
+                  <span class="triage-step-num">04</span>
+                  <strong>Scoped Tools</strong>
+                  <span>Filesystem · DB · Pod logs</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--emerald">
+                  <span class="triage-step-num">05</span>
+                  <strong>Final RCA</strong>
+                  <span>Support applies the fix</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="triage-track triage-track--eval">
+              <div class="triage-track-label">
+                <span class="triage-eval-dot" aria-hidden="true"></span>
+                <span>CONTINUOUS EVAL LOOP · UNKNOWN ISSUES</span>
+              </div>
+              <ol class="triage-flow">
+                <li class="triage-step">
+                  <span class="triage-step-num">01</span>
+                  <strong>Unknown Issue</strong>
+                  <span>Unseen prod failure</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--indigo">
+                  <span class="triage-step-num">02</span>
+                  <strong>Daily Eval Job</strong>
+                  <span>Runs separately offline</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step">
+                  <span class="triage-step-num">03</span>
+                  <strong>Expected Steps</strong>
+                  <span>Target RCA path drafted</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--indigo">
+                  <span class="triage-step-num">04</span>
+                  <strong>Dev Approval</strong>
+                  <span>Human-in-the-loop review</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--emerald">
+                  <span class="triage-step-num">05</span>
+                  <strong>Eval Test Suite</strong>
+                  <span>Added as regression test</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="triage-tags">
+            <span class="chip">LangGraph</span>
+            <span class="chip">Planner + Orchestrator LLMs</span>
+            <span class="chip">Filesystem · DB · Pod Logs</span>
+            <span class="chip">Daily Eval Suite</span>
+            <span class="chip">Step Telemetry</span>
+          </div>
+        </article>
 
         <div id="case-grid" class="case-grid"></div>
       </div>

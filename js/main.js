@@ -291,13 +291,16 @@ if (pipelineNodesWrap) {
   selectPipelineNode(PIPELINE_NODES[0].id);
 }
 
-// Case Studies Bento Grid
+// Case Studies Bento Grid (featured project promoted to flagship spotlight card)
+const systemsSec = document.getElementById('systems');
 const caseGrid = document.getElementById('case-grid');
 if (caseGrid) {
-  caseGrid.innerHTML = CASE_STUDIES.map(
-    (cs) => `
+  const remaining = CASE_STUDIES.filter((cs) => !cs.featured);
+  caseGrid.innerHTML = remaining
+    .map(
+      (cs) => `
     <button type="button" class="glass-card case-card ${
-      cs.span === 'wide' ? 'case-card--wide' : 'case-card--narrow'
+      remaining.length === 3 ? 'case-card--third' : cs.span === 'wide' ? 'case-card--wide' : 'case-card--narrow'
     } scroll-reveal" data-case-id="${cs.id}">
       <div class="case-top">
         <span class="chip chip-accent">${escapeHtml(cs.org)}</span>
@@ -317,12 +320,13 @@ if (caseGrid) {
         </span>
       </div>
     </button>`,
-  ).join('');
-  caseGrid.addEventListener('click', (e) => {
-    const card = e.target.closest('[data-case-id]');
-    if (card) openCaseDrawer(card.dataset.caseId);
-  });
+    )
+    .join('');
 }
+systemsSec?.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-case-id]');
+  if (card) openCaseDrawer(card.dataset.caseId);
+});
 
 // Case Study Native <dialog> Drawer
 const caseDialog = document.getElementById('case-drawer');
