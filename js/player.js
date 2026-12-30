@@ -160,6 +160,18 @@ export function initMusicPlayer() {
     selectTrack(next.id, true);
   }
 
+  const soundSec = document.getElementById('sound');
+  const arcadeSec = document.getElementById('arcade');
+  const miniWrap = document.getElementById('mini-sound-widget');
+  const miniVisibility = { sound: false, arcade: false };
+
+  function syncMiniVisibility() {
+    if (!miniWrap) return;
+    const panelOpen = Boolean(miniPanel && !miniPanel.hidden);
+    miniWrap.classList.toggle('is-dimmed', miniVisibility.sound && !panelOpen);
+    miniWrap.classList.toggle('is-arcade-hidden', miniVisibility.arcade && !panelOpen);
+  }
+
   function setMiniOpen(open) {
     if (!miniPanel || !miniToggle) return;
     miniPanel.hidden = !open;
@@ -172,6 +184,7 @@ export function initMusicPlayer() {
         miniIframe.title = `${track.title} by ${track.artist} on Spotify`;
       }
     }
+    syncMiniVisibility();
   }
 
   miniToggle?.addEventListener('click', () => {
@@ -183,18 +196,20 @@ export function initMusicPlayer() {
     if (miniIframe) miniIframe.removeAttribute('src');
   });
 
-  // Auto-hide the floating mini-toggle while intro is playing or inside #sound section
-  const soundSec = document.getElementById('sound');
-  const miniWrap = document.getElementById('mini-sound-widget');
-  if (soundSec && miniWrap) {
+  // Auto-dim the floating mini-toggle inside #sound and hide it while playing #arcade
+  if (miniWrap && (soundSec || arcadeSec)) {
     const io = new IntersectionObserver(
       (entries) => {
-        const inSound = entries[0].isIntersecting;
-        miniWrap.classList.toggle('is-dimmed', inSound);
+        for (const entry of entries) {
+          if (entry.target === soundSec) miniVisibility.sound = entry.isIntersecting;
+          if (entry.target === arcadeSec) miniVisibility.arcade = entry.isIntersecting;
+        }
+        syncMiniVisibility();
       },
       { threshold: 0.15 },
     );
-    io.observe(soundSec);
+    if (soundSec) io.observe(soundSec);
+    if (arcadeSec) io.observe(arcadeSec);
   }
 
   filterWrap?.addEventListener('click', (e) => {
