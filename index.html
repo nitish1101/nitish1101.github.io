@@ -339,7 +339,7 @@
                   <span class="gradient-text">95% less toil.</span>
                 </h2>
                 <p class="story-sub">
-                  A LangGraph multi-agent system triggers on prod issues — Planner and Orchestrator LLMs run filesystem, DB, and pod-log tools to emit a ready-to-fix RCA, backed by a daily eval loop.
+                  A LangGraph multi-agent system triggers on prod issues — Planner drafts the plan and an Orchestrator leads 5 specialist agents (log search, DB, filesystem, Kafka, K8s pod) to emit a ready-to-fix RCA.
                 </p>
                 <div class="story-stat-pills">
                   <span class="chip chip-emerald">95% Triage Effort Cut</span>
@@ -476,7 +476,7 @@
 
           <h3 id="triage-spotlight-title" class="triage-title">LangGraph Multi-Agent Issue Triage &amp; RCA</h3>
           <p class="triage-summary">
-            Triggered automatically when a production issue hits: a <strong>Planner LLM</strong> drafts the investigation plan, an <strong>Orchestrator LLM</strong> picks and runs the right diagnostic tools, and the system produces an actionable RCA so support engineers can jump straight to the fix. Unknown issues enter a daily eval loop reviewed and approved by developers.
+            Triggered automatically when a production issue hits: a <strong>Planner LLM</strong> drafts the investigation plan, an <strong>Orchestrator LLM</strong> leads <strong>5 specialist agents</strong> to gather evidence, and the system produces an actionable RCA so support engineers can jump straight to the fix. Unknown issues enter a daily eval loop reviewed and approved by developers.
           </p>
 
           <div class="triage-tracks">
@@ -501,13 +501,13 @@
                 <li class="triage-step triage-step--accent">
                   <span class="triage-step-num">03</span>
                   <strong>Orchestrator LLM</strong>
-                  <span>Selects next tool step</span>
+                  <span>Leads specialist agents</span>
                 </li>
                 <li class="triage-arrow" aria-hidden="true">→</li>
                 <li class="triage-step">
                   <span class="triage-step-num">04</span>
-                  <strong>Scoped Tools</strong>
-                  <span>Filesystem · DB · Pod logs</span>
+                  <strong>5 Specialist Agents</strong>
+                  <span>Execute scoped checks</span>
                 </li>
                 <li class="triage-arrow" aria-hidden="true">→</li>
                 <li class="triage-step triage-step--emerald">
@@ -516,6 +516,14 @@
                   <span>Support applies the fix</span>
                 </li>
               </ol>
+              <div class="triage-agents" role="list" aria-label="Specialist agents led by the Orchestrator">
+                <span class="triage-agents-label">Led by Orchestrator:</span>
+                <span class="chip chip-accent" role="listitem">Log Search Agent</span>
+                <span class="chip chip-accent" role="listitem">DB Agent</span>
+                <span class="chip chip-accent" role="listitem">Filesystem Agent</span>
+                <span class="chip chip-accent" role="listitem">Kafka Agent</span>
+                <span class="chip chip-accent" role="listitem">K8s Pod Agent</span>
+              </div>
             </div>
 
             <div class="triage-track triage-track--eval">
@@ -560,7 +568,7 @@
           <div class="triage-tags">
             <span class="chip">LangGraph</span>
             <span class="chip">Planner + Orchestrator LLMs</span>
-            <span class="chip">Filesystem · DB · Pod Logs</span>
+            <span class="chip">5 Specialist Agents</span>
             <span class="chip">Daily Eval Suite</span>
             <span class="chip">Step Telemetry</span>
           </div>

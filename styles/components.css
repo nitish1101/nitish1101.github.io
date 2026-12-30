@@ -764,6 +764,22 @@
   user-select: none;
 }
 
+.triage-agents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border);
+}
+
+.triage-agents-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  margin-right: 0.2rem;
+}
+
 .triage-tags {
   display: flex;
   flex-wrap: wrap;
