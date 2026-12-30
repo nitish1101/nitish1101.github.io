@@ -1,0 +1,349 @@
+/* ==========================================================================
+   Apple-Style Pinned Scrollytelling Stage & 3D Exploded Architecture Stack
+   Seamless full-bleed transitions — zero harsh <hr> dividers.
+   ========================================================================== */
+
+.story-track {
+  position: relative;
+  min-block-size: 270vh;
+}
+
+.story-sticky {
+  position: sticky;
+  top: 0;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: calc(var(--nav-height) + 1.5rem);
+  padding-bottom: 2.5rem;
+  overflow: clip;
+}
+
+/* Soft ambient atmospheric pool behind the 3D exploded stack */
+.story-sticky::before {
+  content: '';
+  position: absolute;
+  left: 65%;
+  top: 50%;
+  width: min(70vmin, 42rem);
+  height: min(70vmin, 42rem);
+  transform: translate3d(-50%, -50%, 0);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--accent) 18%, transparent),
+    color-mix(in oklab, var(--accent-2) 10%, transparent) 46%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 1.5rem + 4vw, 5rem);
+}
+
+/* Left Keynote Beat Stack */
+.story-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.story-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.story-readout {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.story-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.story-dot {
+  inline-size: 0.48rem;
+  block-size: 0.48rem;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: inline-size 0.4s var(--ease-orbital), background-color 0.3s ease;
+}
+
+.story-dot.is-active {
+  inline-size: 1.55rem;
+  background: var(--accent);
+}
+
+.story-beats {
+  position: relative;
+  min-block-size: 15rem;
+}
+
+.story-beat {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.story-beat.is-beat-active {
+  pointer-events: auto;
+}
+
+.story-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.35rem + 2.5vw, 3.35rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.story-sub {
+  font-size: var(--text-lg);
+  color: var(--ink-soft);
+  max-width: 44ch;
+  line-height: 1.6;
+}
+
+.story-stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.story-progress-track {
+  inline-size: min(18rem, 100%);
+  block-size: 2px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink) 14%, transparent);
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.story-progress-fill {
+  block-size: 100%;
+  inline-size: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--emerald));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.story-hint {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+/* Right 3D Exploded-View Architecture Glass Stack */
+.stack-viewport {
+  display: grid;
+  place-items: center;
+  min-block-size: 32rem;
+  perspective: 1400px;
+  perspective-origin: 50% 48%;
+}
+
+.stack-3d {
+  position: relative;
+  width: min(100%, 24rem);
+  height: 4.5rem;
+  transform-style: preserve-3d;
+  transform: rotateX(14deg) rotateY(-20deg) scale(0.95);
+  will-change: transform;
+}
+
+.stack-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  padding: 0.7rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.12rem;
+  border: 1.5px solid color-mix(in oklab, var(--layer-color, var(--accent)) 52%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--layer-color, var(--accent)) 20%, #0b1322),
+    #060a14 88%
+  );
+  box-shadow:
+    0 18px 40px rgb(0 0 0 / 0.56),
+    inset 0 1px 0 color-mix(in oklab, #ffffff 28%, transparent);
+  transition: opacity 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.stack-layer.is-layer-lit {
+  border-color: var(--layer-color, var(--accent));
+  box-shadow:
+    0 26px 64px rgb(0 0 0 / 0.65),
+    0 0 40px color-mix(in oklab, var(--layer-color, var(--accent)) 32%, transparent),
+    inset 0 1px 0 color-mix(in oklab, #ffffff 48%, transparent);
+}
+
+.stack-layer--ingest   { --layer-color: #60a5fa; }
+.stack-layer--kafka    { --layer-color: #38bdf8; }
+.stack-layer--model    { --layer-color: #22d3ee; }
+.stack-layer--lake     { --layer-color: #818cf8; }
+.stack-layer--ai       { --layer-color: #34d399; }
+
+:root[data-theme="light"] .stack-layer--ingest   { --layer-color: #1d4ed8; }
+:root[data-theme="light"] .stack-layer--kafka    { --layer-color: #0369a1; }
+:root[data-theme="light"] .stack-layer--model    { --layer-color: #0e7490; }
+:root[data-theme="light"] .stack-layer--lake     { --layer-color: #4338ca; }
+:root[data-theme="light"] .stack-layer--ai       { --layer-color: #047857; }
+
+:root[data-theme="light"] .stack-layer {
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--layer-color, var(--accent)) 11%, #ffffff),
+    #f8fafc 85%
+  );
+  box-shadow:
+    0 16px 34px rgb(15 23 42 / 0.14),
+    inset 0 1px 0 #ffffff;
+}
+
+.stack-layer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.stack-layer-badge {
+  color: var(--layer-color, var(--accent));
+  font-weight: 600;
+}
+
+.stack-layer-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.stack-layer-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+/* Soft radial glow separators instead of harsh <hr> lines */
+.scene-fade {
+  position: relative;
+}
+
+.scene-fade::before {
+  content: '';
+  display: block;
+  width: min(80%, 56rem);
+  height: 1px;
+  margin-inline: auto;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--border-strong) 70%, transparent),
+    transparent
+  );
+  opacity: 0.6;
+}
+
+/* Apple-style continuous scroll zoom targets */
+html.scrolly-active [data-apple-zoom] {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* ==========================================================================
+   Graceful Fallback for Mobile (<= 820px) & Reduced Motion
+   All 3 beats + exploded stack render cleanly in normal flow (zero trapping!)
+   ========================================================================== */
+@media (max-width: 820px), (prefers-reduced-motion: reduce) {
+  .story-track {
+    min-block-size: auto;
+    padding-block: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  .story-sticky {
+    position: relative;
+    min-block-size: auto;
+    padding-block: 0;
+  }
+
+  .story-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .story-beats {
+    min-block-size: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .story-beat {
+    position: relative;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto;
+  }
+
+  .story-progress-track,
+  .story-hint,
+  .story-dots,
+  .story-kicker-row {
+    display: none;
+  }
+
+  .stack-viewport {
+    min-block-size: auto;
+    perspective: none;
+  }
+
+  .stack-3d {
+    transform: none !important;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.65rem;
+  }
+
+  .stack-layer {
+    position: relative;
+    transform: none !important;
+    opacity: 1 !important;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+    padding: 1rem 1.15rem;
+  }
+}
