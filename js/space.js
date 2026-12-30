@@ -34,7 +34,7 @@ const DARK_COLORS = HUES.map((h) =>
 );
 const LIGHT_COLORS = HUES.map((h) =>
   Array.from({ length: ALPHA_STEPS }, (_, i) =>
-    `hsla(${h}, 55%, 36%, ${(0.18 + i * 0.08).toFixed(2)})`,
+    `hsla(${h}, 68%, 38%, ${(0.24 + i * 0.11).toFixed(2)})`,
   ),
 );
 
