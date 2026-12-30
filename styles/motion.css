@@ -344,7 +344,8 @@ html.hero-instant .stage-frame {
 
 @media (prefers-reduced-motion: no-preference) {
   .brand-dot::after,
-  .status-dot-live::after {
+  .status-dot-live::after,
+  .after-hours-dot::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -364,7 +365,8 @@ html.hero-instant .stage-frame {
   :root[data-motion="paused"] .pipeline-packet-path,
   :root[data-motion="paused"] .stage-orbit-ring,
   :root[data-motion="paused"] .brand-dot::after,
-  :root[data-motion="paused"] .status-dot-live::after {
+  :root[data-motion="paused"] .status-dot-live::after,
+  :root[data-motion="paused"] .after-hours-dot::after {
     animation-play-state: paused !important;
   }
 }

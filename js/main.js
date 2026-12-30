@@ -648,9 +648,14 @@ const navList = document.querySelector('.nav-list');
 const navPill = document.querySelector('.nav-active-pill');
 const desktopNavLinks = Array.from(document.querySelectorAll('.nav-link'));
 const mobileNavLinks = Array.from(document.querySelectorAll('.mobile-dock a'));
-const sections = ['systems', 'lab', 'experience', 'skills', 'contact']
+const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'sound', 'arcade']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
+
+function mapSectionToNav(id) {
+  if (id === 'arcade') return 'sound';
+  return id;
+}
 
 function movePillTo(activeLink) {
   if (!navPill || !navList) return;
@@ -666,9 +671,10 @@ function movePillTo(activeLink) {
 }
 
 function setActiveSection(id) {
+  const navId = mapSectionToNav(id);
   let matchedDesktop = null;
   desktopNavLinks.forEach((a) => {
-    const active = id && a.getAttribute('href') === `#${id}`;
+    const active = navId && a.getAttribute('href') === `#${navId}`;
     if (active) {
       a.setAttribute('aria-current', 'true');
       matchedDesktop = a;
@@ -677,10 +683,10 @@ function setActiveSection(id) {
     }
   });
   mobileNavLinks.forEach((a) => {
-    if (id && a.getAttribute('href') === `#${id}`) a.setAttribute('aria-current', 'true');
+    if (navId && a.getAttribute('href') === `#${navId}`) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
   });
-  movePillTo(matchedDesktop);
+  movePillTo(matchedDesktop && !matchedDesktop.classList.contains('nav-link--after-hours') ? matchedDesktop : null);
 }
 
 function updateScrollSpy() {
@@ -732,7 +738,7 @@ const COMMANDS = [
   { label: 'Go to Experience Timeline', group: 'Navigate', run: () => jumpTo('#experience') },
   { label: 'Go to Skills Matrix', group: 'Navigate', run: () => jumpTo('#skills') },
   { label: 'Go to Contact', group: 'Navigate', run: () => jumpTo('#contact') },
-  { label: 'Go to Sound Deck (††† Crosses & Coldplay)', group: 'After Hours', run: () => jumpTo('#sound') },
+  { label: 'Go to After Hours (Positive Vibes Sound Deck)', group: 'After Hours', run: () => jumpTo('#sound') },
   { label: 'Play Orbital Pac-Man', group: 'Arcade', run: () => jumpTo('#arcade') },
   ...CASE_STUDIES.map((cs) => ({
     label: `Open Case Study: ${cs.title}`,

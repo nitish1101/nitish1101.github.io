@@ -1,24 +1,24 @@
 /* ==========================================================================
    Minimalistic Orbital Sound Deck — Official Spotify Embeds
-   Artists: ✝✝✝ (Crosses) & Coldplay (100% verified Spotify track IDs)
+   Positive vibes soft rotation (100% Spotify oEmbed & page-verified IDs)
    ========================================================================== */
 
 export const TRACKS = [
   {
-    id: 'sensation',
-    title: 'Sensation',
-    artist: '✝✝✝ (Crosses)',
-    group: 'crosses',
-    album: 'PERMANENT.RADIANT',
-    spotifyId: '6G0VtsWmC9sVtonNOc5Moc',
+    id: 'i-aint-worried',
+    title: "I Ain't Worried",
+    artist: 'OneRepublic',
+    group: 'onerepublic',
+    album: 'Top Gun: Maverick',
+    spotifyId: '4h9wh7iOZ0GGn8QVp4RAOB',
   },
   {
-    id: 'bitches-brew',
-    title: 'Bitches Brew',
-    artist: '✝✝✝ (Crosses)',
-    group: 'crosses',
-    album: '†††',
-    spotifyId: '4E23uX1BDdUTk9x56nEbla',
+    id: 'counting-stars',
+    title: 'Counting Stars',
+    artist: 'OneRepublic',
+    group: 'onerepublic',
+    album: 'Native',
+    spotifyId: '2tpWsVSb9UEmDRxAl1zhX1',
   },
   {
     id: 'sky-full-of-stars',
@@ -29,14 +29,6 @@ export const TRACKS = [
     spotifyId: '0FDzzruyVECATHXKHFs9eJ',
   },
   {
-    id: 'clocks',
-    title: 'Clocks',
-    artist: 'Coldplay',
-    group: 'coldplay',
-    album: 'A Rush of Blood to the Head',
-    spotifyId: '0BCPKOYdS2jbQ8iyB56Zns',
-  },
-  {
     id: 'sparks',
     title: 'Sparks',
     artist: 'Coldplay',
@@ -45,12 +37,36 @@ export const TRACKS = [
     spotifyId: '7D0RhFcb3CrfPuTJ0obrod',
   },
   {
-    id: 'fix-you',
-    title: 'Fix You',
-    artist: 'Coldplay',
-    group: 'coldplay',
-    album: 'X&Y',
-    spotifyId: '7LVHVU3tWfcxj5aiPFEW4Q',
+    id: 'out-of-time',
+    title: 'Out of Time',
+    artist: 'The Weeknd',
+    group: 'weeknd',
+    album: 'Dawn FM',
+    spotifyId: '2SLwbpExuoBDZBpjfefCtV',
+  },
+  {
+    id: 'blinding-lights',
+    title: 'Blinding Lights',
+    artist: 'The Weeknd',
+    group: 'weeknd',
+    album: 'After Hours',
+    spotifyId: '0VjIjW4GlUZAMYd2vXMi3b',
+  },
+  {
+    id: 'sunflower',
+    title: 'Sunflower',
+    artist: 'Post Malone, Swae Lee',
+    group: 'chill',
+    album: 'Spider-Man: Into the Spider-Verse',
+    spotifyId: '0RiRZpuVRbi7oqRdSMwhQY',
+  },
+  {
+    id: 'fireflies',
+    title: 'Fireflies',
+    artist: 'Owl City',
+    group: 'chill',
+    album: 'Ocean Eyes',
+    spotifyId: '3DamFFqW32WihKkTVlwTYQ',
   },
 ];
 
