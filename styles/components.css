@@ -780,6 +780,35 @@
   margin-right: 0.2rem;
 }
 
+.triage-primitives {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.triage-prim {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--surface) 78%, transparent);
+}
+
+.triage-prim strong {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--emerald);
+  letter-spacing: 0.01em;
+}
+
+.triage-prim span {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
 .triage-tags {
   display: flex;
   flex-wrap: wrap;
@@ -891,6 +920,9 @@
     line-height: 1;
     height: 1.05rem;
   }
+  .triage-primitives {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .triage-inspect-btn {
     width: 100%;
   }
@@ -899,6 +931,12 @@
   .case-card--narrow,
   .case-card--third {
     grid-column: span 12;
+  }
+}
+
+@media (max-width: 540px) {
+  .triage-primitives {
+    grid-template-columns: 1fr;
   }
 }
 

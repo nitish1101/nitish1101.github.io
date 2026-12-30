@@ -339,7 +339,7 @@
                   <span class="gradient-text">95% less toil.</span>
                 </h2>
                 <p class="story-sub">
-                  A LangGraph multi-agent system triggers on prod issues — Planner drafts the plan and an Orchestrator leads 5 specialist agents (log search, DB, filesystem, Kafka, K8s pod) to emit a ready-to-fix RCA.
+                  An alert opens a stateful LangGraph session: Planner &amp; Orchestrator lead 5 isolated specialist agents with memory, MCP tools, and human approval before sending the RCA to Teams or email.
                 </p>
                 <div class="story-stat-pills">
                   <span class="chip chip-emerald">95% Triage Effort Cut</span>
@@ -476,20 +476,20 @@
 
           <h3 id="triage-spotlight-title" class="triage-title">LangGraph Multi-Agent Issue Triage &amp; RCA</h3>
           <p class="triage-summary">
-            Triggered automatically when a production issue hits: a <strong>Planner LLM</strong> drafts the investigation plan, an <strong>Orchestrator LLM</strong> leads <strong>5 specialist agents</strong> to gather evidence, and the system produces an actionable RCA so support engineers can jump straight to the fix. Unknown issues enter a daily eval loop reviewed and approved by developers.
+            Triggered automatically when a monitoring alert fires: the backend opens a new <strong>LangGraph session</strong>, checks past incidents in memory, and runs a <strong>Planner LLM</strong> + <strong>Orchestrator LLM</strong> leading <strong>5 isolated specialist agents</strong> on a shared filesystem. Before the final RCA goes to Teams or email, a permission policy pauses for human approval — while unknown issues feed a developer-approved daily eval suite.
           </p>
 
           <div class="triage-tracks">
             <div class="triage-track">
               <div class="triage-track-label">
                 <span class="status-dot-live" aria-hidden="true"></span>
-                <span>LIVE INCIDENT GRAPH · LANGGRAPH</span>
+                <span>LIVE INCIDENT GRAPH · LANGGRAPH SESSION</span>
               </div>
               <ol class="triage-flow">
                 <li class="triage-step">
                   <span class="triage-step-num">01</span>
-                  <strong>Prod Issue</strong>
-                  <span>Alert context &amp; metadata</span>
+                  <strong>Alert → Session</strong>
+                  <span>Payload &amp; memory lookup</span>
                 </li>
                 <li class="triage-arrow" aria-hidden="true">→</li>
                 <li class="triage-step triage-step--accent">
@@ -506,14 +506,14 @@
                 <li class="triage-arrow" aria-hidden="true">→</li>
                 <li class="triage-step">
                   <span class="triage-step-num">04</span>
-                  <strong>5 Specialist Agents</strong>
-                  <span>Execute scoped checks</span>
+                  <strong>5 Isolated Agents</strong>
+                  <span>Own context · shared FS</span>
                 </li>
                 <li class="triage-arrow" aria-hidden="true">→</li>
                 <li class="triage-step triage-step--emerald">
                   <span class="triage-step-num">05</span>
-                  <strong>Final RCA</strong>
-                  <span>Support applies the fix</span>
+                  <strong>Approve → RCA</strong>
+                  <span>Human gate → Teams / email</span>
                 </li>
               </ol>
               <div class="triage-agents" role="list" aria-label="Specialist agents led by the Orchestrator">
@@ -529,25 +529,25 @@
             <div class="triage-track triage-track--eval">
               <div class="triage-track-label">
                 <span class="triage-eval-dot" aria-hidden="true"></span>
-                <span>CONTINUOUS EVAL LOOP · UNKNOWN ISSUES</span>
+                <span>MEMORY &amp; CONTINUOUS EVAL LOOP · UNKNOWN ISSUES</span>
               </div>
               <ol class="triage-flow">
-                <li class="triage-step">
+                <li class="triage-step triage-step--indigo">
                   <span class="triage-step-num">01</span>
+                  <strong>Memory Store</strong>
+                  <span>Reads past RCAs · writes back</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step">
+                  <span class="triage-step-num">02</span>
                   <strong>Unknown Issue</strong>
                   <span>Unseen prod failure</span>
                 </li>
                 <li class="triage-arrow" aria-hidden="true">→</li>
                 <li class="triage-step triage-step--indigo">
-                  <span class="triage-step-num">02</span>
-                  <strong>Daily Eval Job</strong>
-                  <span>Runs separately offline</span>
-                </li>
-                <li class="triage-arrow" aria-hidden="true">→</li>
-                <li class="triage-step">
                   <span class="triage-step-num">03</span>
-                  <strong>Expected Steps</strong>
-                  <span>Target RCA path drafted</span>
+                  <strong>Daily Eval Job</strong>
+                  <span>Drafts expected steps</span>
                 </li>
                 <li class="triage-arrow" aria-hidden="true">→</li>
                 <li class="triage-step triage-step--indigo">
@@ -565,12 +565,32 @@
             </div>
           </div>
 
+          <div class="triage-primitives" aria-label="Managed agent platform capabilities">
+            <div class="triage-prim">
+              <strong>Sessions &amp; Sandboxes</strong>
+              <span>1 session per alert; isolated context window per specialist on a shared filesystem &amp; sandboxed env.</span>
+            </div>
+            <div class="triage-prim">
+              <strong>Custom Tools &amp; MCP</strong>
+              <span>Backend tool callbacks into the live session plus MCP connectors for Teams, Slack &amp; Jira.</span>
+            </div>
+            <div class="triage-prim">
+              <strong>Incident Memory</strong>
+              <span>Reads past incidents before starting to flag recurring patterns, then writes resolved RCAs back.</span>
+            </div>
+            <div class="triage-prim">
+              <strong>Permission Policy</strong>
+              <span>Sensitive outbound actions pause for human draft approval before posting to Teams or email.</span>
+            </div>
+          </div>
+
           <div class="triage-tags">
             <span class="chip">LangGraph</span>
             <span class="chip">Planner + Orchestrator LLMs</span>
             <span class="chip">5 Specialist Agents</span>
+            <span class="chip">MCP &amp; Sandboxes</span>
+            <span class="chip">Memory + Approval Gate</span>
             <span class="chip">Daily Eval Suite</span>
-            <span class="chip">Step Telemetry</span>
           </div>
         </article>
 
