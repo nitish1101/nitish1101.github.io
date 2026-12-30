@@ -66,10 +66,10 @@ export function createCosmicAudio({ onStateChange } = {}) {
     }
   }
 
-  function stop({ fadeMs = 200 } = {}) {
+  function stop({ fadeMs = 200, resetTime = true } = {}) {
     cancelFade();
     if (audio.paused) {
-      if (audio.readyState >= 1 && audio.currentTime > 0.05) {
+      if (resetTime && audio.readyState >= 1 && audio.currentTime > 0.05) {
         try { audio.currentTime = 0; } catch { /* ignore */ }
       }
       audio.volume = BASE_VOLUME;
@@ -86,7 +86,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
       } else {
         fadeRaf = null;
         audio.pause();
-        if (audio.readyState >= 1) {
+        if (resetTime && audio.readyState >= 1) {
           try { audio.currentTime = 0; } catch { /* ignore */ }
         }
         audio.volume = BASE_VOLUME;
@@ -96,7 +96,7 @@ export function createCosmicAudio({ onStateChange } = {}) {
     emit(isIntroSoundEnabled() ? 'idle' : 'off');
   }
 
-  async function play({ force = false, restart = true } = {}) {
+  async function play({ force = false, restart = true, seekSec = null } = {}) {
     if (!force && !isIntroSoundEnabled()) {
       emit('off');
       return state;
@@ -105,8 +105,21 @@ export function createCosmicAudio({ onStateChange } = {}) {
     cancelFade();
     audio.muted = false;
     audio.volume = BASE_VOLUME;
-    // Avoid resetting currentTime before metadata is ready so Chrome doesn't abort its initial fetch
-    if (restart && audio.readyState >= 1 && audio.currentTime > 0.08) {
+    if (seekSec !== null && seekSec >= 0) {
+      const applySeek = () => {
+        try {
+          const cap = Number.isFinite(audio.duration) ? Math.max(0, audio.duration - 0.1) : 8.2;
+          const target = Math.min(seekSec, cap);
+          if (Math.abs(audio.currentTime - target) > 0.2) {
+            audio.currentTime = target;
+          }
+        } catch { /* ignore */ }
+      };
+      if (audio.readyState >= 1) applySeek();
+      else audio.addEventListener('loadedmetadata', applySeek, { once: true });
+      audio.addEventListener('playing', applySeek, { once: true });
+    } else if (restart && audio.readyState >= 1 && audio.currentTime > 0.08) {
+      // Avoid resetting currentTime before metadata is ready so Chrome doesn't abort its initial fetch
       try {
         audio.currentTime = 0;
       } catch {

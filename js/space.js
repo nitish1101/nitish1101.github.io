@@ -91,7 +91,8 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       syncSoundBtn(nextState);
       if (nextState === 'playing' && isIntroRunning && !audioSyncedOnce) {
         const audioSec = cosmicAudio.getTimeSec();
-        if (audioSec !== null && audioSec >= 0) {
+        const visualElapsed = (performance.now() - introStartPerf) / 1000;
+        if (audioSec !== null && audioSec >= 0 && audioSec < 1.0 && visualElapsed < 1.0) {
           introStartPerf = performance.now() - audioSec * 1000;
           audioSyncedOnce = true;
         }
@@ -445,15 +446,10 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   function updateIntroTimeline(now) {
     if (!isIntroRunning) return;
 
-    // Monotonic 120Hz clock with gentle drift check against audio buffer time
-    let elapsed = (now - introStartPerf) / 1000;
-    const audioSec = cosmicAudio.getTimeSec();
-    if (audioSec !== null && audioSec >= 0) {
-      if (Math.abs(audioSec - elapsed) > 0.22) {
-        introStartPerf = now - audioSec * 1000;
-        elapsed = audioSec;
-      }
-      cosmicAudio.setTailFade(audioSec, INTRO_DURATION_SEC);
+    // Strictly monotonic 120Hz visual clock — toggling/seeking sound NEVER restarts the intro
+    const elapsed = Math.max(0, (now - introStartPerf) / 1000);
+    if (cosmicAudio.isRunning()) {
+      cosmicAudio.setTailFade(elapsed, INTRO_DURATION_SEC);
     }
 
     // Begin melting the overlay directly into the landing page right after the flash peak
@@ -622,14 +618,22 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   }
 
-  function unlockAndPlay({ restartVisual = false } = {}) {
-    cosmicAudio.setEnabled(true);
-    cosmicAudio.play({ force: true, restart: restartVisual }).then((nextState) => {
-      syncSoundBtn(nextState);
-      if (nextState === 'playing' && isIntroRunning && restartVisual) {
-        restartTimeline();
-      }
-    });
+  // Toggle intro sound without EVER restarting the intro animation
+  function toggleIntroSound() {
+    if (!isIntroRunning) return;
+    if (cosmicAudio.isEnabled() && cosmicAudio.isRunning()) {
+      cosmicAudio.setEnabled(false);
+      cosmicAudio.stop({ fadeMs: 120, resetTime: false });
+      syncSoundBtn('off');
+    } else {
+      const elapsed = Math.max(0, (performance.now() - introStartPerf) / 1000);
+      const seekSec = Math.min(elapsed, INTRO_DURATION_SEC - 0.15);
+      cosmicAudio.setEnabled(true);
+      audioSyncedOnce = true;
+      cosmicAudio.play({ force: true, restart: false, seekSec }).then((nextState) => {
+        syncSoundBtn(nextState);
+      });
+    }
   }
 
   // Event bindings
@@ -651,24 +655,12 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   }
 
   skipBtn?.addEventListener('click', () => finishIntro({ skipped: true }));
-  soundBtn?.addEventListener('click', () => {
-    const cur = cosmicAudio.getState();
-    if (!cosmicAudio.isRunning() || cur === 'blocked' || cur === 'off') {
-      unlockAndPlay({ restartVisual: true });
-    } else {
-      cosmicAudio.setEnabled(false);
-      cosmicAudio.stop({ fadeMs: 160 });
-      syncSoundBtn('off');
-    }
-  });
+  soundBtn?.addEventListener('click', () => toggleIntroSound());
 
-  // Auto-unlock sound cleanly on the very first tap/click anywhere during the intro
+  // Touch or click anywhere on the intro overlay toggles sound on/off seamlessly
   overlay?.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
-    if (isIntroRunning && cosmicAudio.isEnabled() && !cosmicAudio.isRunning()) {
-      const elapsed = (performance.now() - introStartPerf) / 1000;
-      unlockAndPlay({ restartVisual: elapsed < 1.8 });
-    }
+    if (isIntroRunning) toggleIntroSound();
   }, { passive: true });
 
   document.addEventListener('keydown', (e) => {
@@ -680,7 +672,10 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       e.preventDefault();
       finishIntro({ skipped: true });
     } else if (isIntroRunning && cosmicAudio.isEnabled() && !cosmicAudio.isRunning()) {
-      unlockAndPlay({ restartVisual: false });
+      const elapsed = Math.max(0, (performance.now() - introStartPerf) / 1000);
+      cosmicAudio.play({ force: true, restart: false, seekSec: Math.min(elapsed, INTRO_DURATION_SEC - 0.15) }).then((nextState) => {
+        syncSoundBtn(nextState);
+      });
     }
   });
 

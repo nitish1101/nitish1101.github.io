@@ -1,15 +1,13 @@
 /* ==========================================================================
-   Original Vibrant 2D Outlined Doodle Pointer Cursor
-   - Pure hand-drawn gel-pen OUTLINES (fill="none") so the blueprint drafting
-     grid shines cleanly right through the character
-   - Completely original playful notebook-doodle buddy (not any existing IP)
-   - Adapts automatically to Light Mode (ocean/amber/coral/indigo ink) and
-     Dark Mode (sky/gold/rose/periwinkle neon ink)
-   - Swaps instantly:
-       • idle: cheerful goofy doodle face + scribble blush
-       • hover on links/buttons: cheeky star-eye smirk + sparkle
-       • click / active press: squinted laugh arcs + coral grin + burst rays
-       • rapid click (3x): silly spiral dizzy eyes + squiggle mouth
+   Original 2D Outlined Upside-Down Hanging Monkey Cursor
+   - Pure gel-pen OUTLINES (fill="none") matching the page's light/dark theme
+   - Compact 32x38 pointer — curly tail tip at top-left (2,2) acts as exact
+     click pointer (CSS hotspot 1 1)
+   - Monkey hangs playfully upside down from its tail:
+       • idle: cheeky upside-down monkey smile + blush hatches
+       • hover on links/buttons: golden star eye + smirk + sparkle
+       • click / active press: rosy giggle grin + burst ticks
+       • rapid click (3x): silly spiral dizzy eyes
    - Zero rAF loop, desktop fine-pointer only, respects Pause motion,
      prefers-reduced-motion, warp intro, and footer Cursor: On / Off toggle
    ========================================================================== */
@@ -49,22 +47,30 @@ const PALETTES = {
   },
 };
 
-function makeDoodleCursor(pal, faceSvg, extraSvg = '') {
-  // Pure outlines only (fill="none") — sharp arrow-pointer tip at (2,2) => CSS hotspot (1,1)
+function makeMonkeyCursor(pal, faceSvg, extraSvg = '') {
+  // Compact 32x38 pure-outline upside-down monkey hanging from tail tip at (2,2) => hotspot (1,1)
   const svg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Sharp arrow-pointer head flowing smoothly into a playful outlined doodle face -->
-  <path d="M2 2 L41 19 Q55 25 53 40 Q51 54 34 56 Q18 57 12 43 Z"
-    stroke="${pal.main}" stroke-width="3.4" fill="none"/>
-  <!-- Crisp amber tip-band accent making click precision unmistakable -->
-  <path d="M8.5 16 Q14 13 18 8.5" stroke="${pal.pop}" stroke-width="2.6"/>
-  <!-- Tiny curly top hair squiggle on outer edge -->
-  <path d="M44 20 Q49 11 55 16 Q57 19 52 21" stroke="${pal.alt}" stroke-width="2.4"/>
-  <!-- Waving stubby doodle hand -->
-  <path d="M51 45 Q58 47 57 53" stroke="${pal.mint}" stroke-width="2.6"/>
-  <!-- Rosy scribble blush hatches -->
-  <path d="M18 39 L20.5 43 M22 39 L24.5 43" stroke="${pal.blush}" stroke-width="2"/>
-  <path d="M41 39 L43.5 43 M45 39 L47.5 43" stroke="${pal.blush}" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="38" viewBox="0 0 56 68" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Curly tail acting as precise arrow pointer tip at (2,2) -->
+  <path d="M2 2 Q16 3 17 14 Q18 22 26 23" stroke="${pal.main}" stroke-width="3.6"/>
+  <path d="M7 9 Q10 6 12 11" stroke="${pal.pop}" stroke-width="2.3"/>
+  <!-- Upside-down hanging body + tiny feet tucked up near tail -->
+  <ellipse cx="28" cy="30.5" rx="9" ry="7.2" stroke="${pal.main}" stroke-width="3"/>
+  <path d="M35 26 Q42 22 44 17" stroke="${pal.alt}" stroke-width="2.6"/>
+  <path d="M22 25 Q24 19 29 19" stroke="${pal.alt}" stroke-width="2.4"/>
+  <!-- Dangling playful monkey arms drooping down -->
+  <path d="M20 33 Q10 38 11 45" stroke="${pal.mint}" stroke-width="2.6"/>
+  <path d="M36 33 Q46 38 45 45" stroke="${pal.mint}" stroke-width="2.6"/>
+  <!-- Cute round monkey ears on sides of upside-down head -->
+  <circle cx="13" cy="48" r="5" stroke="${pal.alt}" stroke-width="2.6"/>
+  <circle cx="43" cy="48" r="5" stroke="${pal.alt}" stroke-width="2.6"/>
+  <!-- Upside-down round monkey head -->
+  <circle cx="28" cy="48" r="12.5" stroke="${pal.main}" stroke-width="3.2"/>
+  <!-- Tiny upside-down hair tuft pointing toward the floor -->
+  <path d="M26 60.5 Q28 66 31 62" stroke="${pal.pop}" stroke-width="2.4"/>
+  <!-- Rosy scribble blush hatches (upside-down cheeks sit slightly higher near muzzle) -->
+  <path d="M18 45 L20 48 M21 45 L23 48" stroke="${pal.blush}" stroke-width="2"/>
+  <path d="M33 45 L35 48 M36 45 L38 48" stroke="${pal.blush}" stroke-width="2"/>
   ${faceSvg}
   ${extraSvg}
 </svg>`.trim();
@@ -74,55 +80,50 @@ function makeDoodleCursor(pal, faceSvg, extraSvg = '') {
 function buildCursorSet(theme) {
   const p = theme === 'dark' ? PALETTES.dark : PALETTES.light;
 
-  const idle = makeDoodleCursor(
+  const idle = makeMonkeyCursor(
     p,
     `
-    <!-- Goofy cheerful eyes + crooked playful brow -->
-    <circle cx="26" cy="33" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
-    <circle cx="40" cy="33" r="2.6" stroke="${p.main}" stroke-width="2.6"/>
-    <path d="M22 26.5 L29 28" stroke="${p.alt}" stroke-width="2.4"/>
-    <path d="M37 27.5 L44 26" stroke="${p.alt}" stroke-width="2.4"/>
-    <!-- Cheeky doodle smirk -->
-    <path d="M27 42.5 Q33 48 40 41.5" stroke="${p.blush}" stroke-width="2.8"/>
+    <!-- Upside-down eyes sit lower; cheeky grin sits higher toward neck -->
+    <circle cx="23" cy="52" r="2" stroke="${p.main}" stroke-width="2.4"/>
+    <circle cx="33" cy="52" r="2" stroke="${p.main}" stroke-width="2.4"/>
+    <path d="M23 44 Q28 39 33 44" stroke="${p.blush}" stroke-width="2.6"/>
     `,
   );
 
-  const smirk = makeDoodleCursor(
+  const smirk = makeMonkeyCursor(
     p,
     `
-    <!-- Sparkling star eye + raised amber brow -->
-    <path d="M26 29 L27.3 32 L30.2 33 L27.3 34 L26 37 L24.7 34 L21.8 33 L24.7 32 Z" stroke="${p.pop}" stroke-width="2.2"/>
-    <path d="M36 33 Q40 30 44 33" stroke="${p.main}" stroke-width="2.6"/>
-    <path d="M21 25 Q26 22 30 25.5" stroke="${p.pop}" stroke-width="2.4"/>
-    <!-- Sly crooked grin -->
-    <path d="M26 43 Q34 49 42 40.5" stroke="${p.blush}" stroke-width="2.9"/>
+    <!-- Sparkling star eye + mischievous upside-down side smirk -->
+    <path d="M23 49 L24 51.3 L26.3 52 L24 52.7 L23 55 L22 52.7 L19.7 52 L22 51.3 Z" stroke="${p.pop}" stroke-width="1.9"/>
+    <path d="M30.5 52 Q33 54.5 35.5 52" stroke="${p.main}" stroke-width="2.4"/>
+    <path d="M22.5 43.5 Q28 38.5 34.5 44.5" stroke="${p.blush}" stroke-width="2.7"/>
     `,
-    `<path d="M58 6 L59.4 9 L62 10 L59.4 11 L58 14 L56.6 11 L54 10 L56.6 9 Z" stroke="${p.pop}" stroke-width="1.9"/>`,
+    `<path d="M47 12 L48.2 14.8 L51 16 L48.2 17.2 L47 20 L45.8 17.2 L43 16 L45.8 14.8 Z" stroke="${p.pop}" stroke-width="1.9"/>`,
   );
 
-  const laugh = makeDoodleCursor(
+  const laugh = makeMonkeyCursor(
     p,
     `
-    <!-- Squinted happy ^ ^ arcs + open outlined giggle grin -->
-    <path d="M21 35 Q26 28 31 35" stroke="${p.pop}" stroke-width="2.8"/>
-    <path d="M35 35 Q40 28 45 35" stroke="${p.pop}" stroke-width="2.8"/>
-    <path d="M25 41.5 Q33 52 41 41.5 Q33 44 25 41.5 Z" stroke="${p.blush}" stroke-width="2.8"/>
+    <!-- Happy upside-down squinted arcs + wide open coral giggle mouth -->
+    <path d="M20 51 Q23 56 26 51" stroke="${p.pop}" stroke-width="2.5"/>
+    <path d="M30 51 Q33 56 36 51" stroke="${p.pop}" stroke-width="2.5"/>
+    <path d="M22.5 45 Q28 35.5 33.5 45 Q28 43 22.5 45 Z" stroke="${p.blush}" stroke-width="2.6"/>
     `,
     `
-    <path d="M57 8 L61 4 M60 15 L63 15 M55 21 L59 24" stroke="${p.pop}" stroke-width="2.1"/>
-    <path d="M10 53 L6 57 M26 59 L26 62 M43 58 L46 61" stroke="${p.mint}" stroke-width="2.1"/>
+    <path d="M48 33 L52 31 M49 41 L53 41 M45 60 L49 63" stroke="${p.pop}" stroke-width="2"/>
+    <path d="M8 58 L4 61 M6 34 L3 32" stroke="${p.mint}" stroke-width="2"/>
     `,
   );
 
-  const dizzy = makeDoodleCursor(
+  const dizzy = makeMonkeyCursor(
     p,
     `
-    <!-- Silly spiral doodle eyes + wavy squiggle mouth -->
-    <path d="M26 33 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
-    <path d="M40 33 m-4 0 a4 4 0 1 0 8 0 a2.5 2.5 0 1 0 -5 0 a1.2 1.2 0 1 0 2.4 0" stroke="${p.alt}" stroke-width="2.2"/>
-    <path d="M26 44 Q29 40.5 33 44 Q37 47.5 40 44" stroke="${p.blush}" stroke-width="2.6"/>
+    <!-- Silly spiral eyes + wavy upside-down squiggle mouth -->
+    <path d="M23 52 m-3 0 a3 3 0 1 0 6 0 a1.8 1.8 0 1 0 -3.6 0" stroke="${p.alt}" stroke-width="2"/>
+    <path d="M33 52 m-3 0 a3 3 0 1 0 6 0 a1.8 1.8 0 1 0 -3.6 0" stroke="${p.alt}" stroke-width="2"/>
+    <path d="M22 43 Q25 40 28 43 Q31 46 34 43" stroke="${p.blush}" stroke-width="2.4"/>
     `,
-    `<path d="M27 7 L31 3 M36 6 L39 2" stroke="${p.pop}" stroke-width="2.2"/>`,
+    `<path d="M22 64 L20 67 M34 64 L36 67" stroke="${p.pop}" stroke-width="2"/>`,
   );
 
   return { idle, smirk, laugh, dizzy };
@@ -189,7 +190,7 @@ export function initCursorBuddy() {
       const label = btn.querySelector('[data-mascot-label]');
       if (label) label.textContent = enabled ? 'Cursor: On' : 'Cursor: Off';
       btn.setAttribute('aria-pressed', String(enabled));
-      btn.setAttribute('aria-label', enabled ? 'Use default cursor' : 'Use custom doodle cursor');
+      btn.setAttribute('aria-label', enabled ? 'Use default cursor' : 'Use custom monkey cursor');
     });
     const active = enabled && !motionPaused && finePointer.matches && !reduceMotion.matches;
     document.documentElement.classList.toggle('has-custom-cursor', active);
