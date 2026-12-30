@@ -531,8 +531,8 @@ html.intro-playing .mini-sound-widget {
 }
 
 .photo-slide {
-  flex: 0 0 min(78%, 42rem);
-  transform: scale(0.91);
+  flex: 0 0 min(78%, 24.5rem);
+  transform: scale(0.9);
   opacity: 0.44;
   transition: transform 0.72s var(--ease-orbital), opacity 0.62s ease;
   cursor: pointer;
@@ -547,7 +547,7 @@ html.intro-playing .mini-sound-widget {
 .photo-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 3 / 4;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--border-strong);
@@ -832,7 +832,9 @@ html[data-motion="paused"] .photo-slide.is-active .photo-frame img {
 
 .photo-lightbox img {
   max-width: 100%;
-  max-height: 76dvh;
+  max-height: 78dvh;
+  width: auto;
+  height: auto;
   border-radius: var(--radius-md);
   display: block;
   margin-inline: auto;
@@ -853,31 +855,23 @@ html[data-motion="paused"] .photo-slide.is-active .photo-frame img {
 
 @media (max-width: 760px) {
   .photo-slide {
-    flex: 0 0 88%;
+    flex: 0 0 min(78%, 19.5rem);
   }
   .photo-frame {
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 3 / 4;
   }
   .photo-ig-inner {
-    padding: 0.9rem 1rem;
-    gap: 0.32rem;
-  }
-  .photo-ig-ring {
-    margin-bottom: 0.1rem;
+    padding: 1.25rem 1.15rem;
+    gap: 0.5rem;
   }
   .photo-ig-icon {
-    width: 2.65rem;
-    height: 2.65rem;
+    width: 3rem;
+    height: 3rem;
   }
   .photo-ig-desc {
-    font-size: 0.76rem;
-    line-height: 1.35;
-    margin-bottom: 0.25rem;
-  }
-  .photo-ig-btn {
-    min-block-size: 2.35rem;
-    padding: 0.4rem 0.95rem;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    margin-bottom: 0.35rem;
   }
   .photo-reticle,
   .photo-frame-code {
