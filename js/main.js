@@ -16,6 +16,8 @@ import {
 } from './data.js';
 import { createSpaceEngine } from './space.js';
 import { createScrollyEngine } from './scrolly.js';
+import { initMusicPlayer } from './player.js';
+import { initPacman } from './pacman.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -730,6 +732,8 @@ const COMMANDS = [
   { label: 'Go to Experience Timeline', group: 'Navigate', run: () => jumpTo('#experience') },
   { label: 'Go to Skills Matrix', group: 'Navigate', run: () => jumpTo('#skills') },
   { label: 'Go to Contact', group: 'Navigate', run: () => jumpTo('#contact') },
+  { label: 'Go to Sound Deck (††† Crosses & Coldplay)', group: 'After Hours', run: () => jumpTo('#sound') },
+  { label: 'Play Orbital Pac-Man', group: 'Arcade', run: () => jumpTo('#arcade') },
   ...CASE_STUDIES.map((cs) => ({
     label: `Open Case Study: ${cs.title}`,
     group: 'Systems',
@@ -845,6 +849,10 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 
 // Launch Apple-style scroll-scrubbed storytelling engine
 const scrolly = createScrollyEngine();
+
+// Initialize minimalistic music player & Orbital Pac-Man arcade
+initMusicPlayer();
+initPacman();
 
 // Launch cinematic warp intro (once per session, replayable anytime!)
 space.playIntro({ force: false });
