@@ -1,14 +1,17 @@
 /* ==========================================================================
    Intro Audio Engine (assets/audio/intro.mp3)
-   - Plays the user-provided 15.36s orchestral intro track at crisp full volume
+   - Plays the trimmed 11.35s orchestral intro track at crisp full volume
    - Exposes currentTime() so visual cuts stay locked to the soundtrack
-   - Races autoplay play() against a 150ms timeout so blocked cold loads report
+   - Automatic smooth tail fade-out over the final ~0.65s so the cut ends cleanly
+   - Races autoplay play() against a 180ms timeout so blocked cold loads report
      'blocked' accurately instead of hanging or falsely showing 'Sound: On'
    - Smooth volume fade-out on Skip / Esc / Pause
    ========================================================================== */
 
 const SOUND_PREF_KEY = 'ng_intro_sound_v2';
 const INTRO_AUDIO_SRC = 'assets/audio/intro.mp3';
+const BASE_VOLUME = 0.95;
+const TAIL_FADE_SEC = 0.65;
 
 export function isIntroSoundEnabled() {
   try {
@@ -29,7 +32,7 @@ export function setIntroSoundEnabled(enabled) {
 export function createCosmicAudio() {
   const audio = new Audio(INTRO_AUDIO_SRC);
   audio.preload = 'auto';
-  audio.volume = 0.95;
+  audio.volume = BASE_VOLUME;
 
   let state = isIntroSoundEnabled() ? 'idle' : 'off';
   let fadeRaf = null;
@@ -41,11 +44,23 @@ export function createCosmicAudio() {
     }
   }
 
+  function setTailFade(elapsedSec, totalSec) {
+    if (fadeRaf || audio.paused || audio.ended) return;
+    const remaining = totalSec - elapsedSec;
+    if (remaining <= TAIL_FADE_SEC) {
+      const k = Math.max(0, remaining / TAIL_FADE_SEC);
+      // Smooth ease-out curve so the frame-trimmed cut resolves like a studio fade
+      audio.volume = BASE_VOLUME * (k * k);
+    } else if (audio.volume !== BASE_VOLUME) {
+      audio.volume = BASE_VOLUME;
+    }
+  }
+
   function stop({ fadeMs = 200 } = {}) {
     cancelFade();
     if (audio.paused) {
       audio.currentTime = 0;
-      audio.volume = 0.95;
+      audio.volume = BASE_VOLUME;
       state = isIntroSoundEnabled() ? 'idle' : 'off';
       return;
     }
@@ -60,7 +75,7 @@ export function createCosmicAudio() {
         fadeRaf = null;
         audio.pause();
         audio.currentTime = 0;
-        audio.volume = 0.95;
+        audio.volume = BASE_VOLUME;
       }
     };
     fadeRaf = requestAnimationFrame(step);
@@ -74,7 +89,7 @@ export function createCosmicAudio() {
     }
 
     cancelFade();
-    audio.volume = 0.95;
+    audio.volume = BASE_VOLUME;
     if (restart) {
       try {
         audio.currentTime = 0;
@@ -112,6 +127,7 @@ export function createCosmicAudio() {
   }
 
   audio.addEventListener('ended', () => {
+    audio.volume = BASE_VOLUME;
     state = isIntroSoundEnabled() ? 'idle' : 'off';
   });
 
@@ -122,6 +138,7 @@ export function createCosmicAudio() {
   return {
     play,
     stop,
+    setTailFade,
     isRunning: () => !audio.paused && !audio.ended,
     getTimeSec: () => (audio.paused ? null : audio.currentTime),
     getState: () => state,

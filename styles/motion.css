@@ -3,7 +3,7 @@
    Strictly animates transform, opacity, and clip-path — zero layout thrash.
    ========================================================================== */
 
-/* 1. Cinematic 15s Climax Warship Arrival Overlay (skippable, runs every reload) */
+/* 1. Cinematic 11.4s Climax Warship Arrival Overlay (skippable, runs every reload) */
 .intro-overlay {
   position: fixed;
   inset: 0;
@@ -14,7 +14,7 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.85s var(--ease-cinematic), visibility 0.85s ease;
+  transition: opacity 0.68s var(--ease-cinematic), visibility 0.68s ease;
   --intro-accent: #38bdf8;
   --intro-accent-2: #818cf8;
 }
@@ -37,7 +37,7 @@
 
 .intro-overlay[data-mode="breakthrough"],
 .intro-overlay[data-mode="landing"] {
-  --intro-accent: #38bdf8;
+  --intro-accent: #7dd3fc;
   --intro-accent-2: #34d399;
 }
 
@@ -46,38 +46,141 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 50%, transparent 22%, rgb(4 6 11 / 0.62) 78%, rgb(2 4 8 / 0.86) 100%);
+    radial-gradient(circle at 50% 50%, transparent 18%, rgb(4 6 11 / 0.56) 76%, rgb(2 4 8 / 0.88) 100%);
   pointer-events: none;
-  transition: background 0.6s ease;
+  transition: background 0.55s ease;
 }
 
 .intro-overlay[data-mode="alert"] .intro-backdrop {
   background:
-    radial-gradient(circle at 50% 50%, rgb(249 115 22 / 0.08) 0%, transparent 45%, rgb(12 6 2 / 0.72) 100%);
+    radial-gradient(circle at 50% 50%, rgb(249 115 22 / 0.14) 0%, transparent 48%, rgb(12 6 2 / 0.72) 100%);
 }
 
-/* Soft diagonal lens-flare slash on act transitions */
+.intro-overlay[data-mode="climax"] .intro-backdrop {
+  background:
+    radial-gradient(circle at 50% 50%, rgb(52 211 153 / 0.12) 0%, transparent 50%, rgb(2 8 12 / 0.72) 100%);
+}
+
+/* Peripheral cockpit engine glow lighting around viewport edges */
+.intro-edge-glow {
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+  opacity: 0.42;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% -6%, color-mix(in oklab, var(--intro-accent) 44%, transparent), transparent 72%),
+    radial-gradient(ellipse 68% 42% at 50% 106%, color-mix(in oklab, var(--intro-accent-2) 44%, transparent), transparent 72%),
+    radial-gradient(ellipse 30% 72% at -4% 50%, color-mix(in oklab, var(--intro-accent) 32%, transparent), transparent 75%),
+    radial-gradient(ellipse 30% 72% at 104% 50%, color-mix(in oklab, var(--intro-accent-2) 32%, transparent), transparent 75%);
+  transition: opacity 0.45s ease;
+}
+
+.intro-overlay[data-mode="alert"] .intro-edge-glow,
+.intro-overlay[data-mode="climax"] .intro-edge-glow {
+  opacity: 0.78;
+}
+
+.intro-overlay[data-mode="landing"] .intro-edge-glow {
+  opacity: 0.96;
+}
+
+/* Radial hyperspace light beams / speed rays spinning outward */
+.intro-beams {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170vmax;
+  height: 170vmax;
+  margin-left: -85vmax;
+  margin-top: -85vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.16;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 8deg,
+    color-mix(in oklab, var(--intro-accent) 42%, transparent) 9deg 10.2deg,
+    transparent 11.4deg 21deg,
+    color-mix(in oklab, var(--intro-accent-2) 34%, transparent) 22deg 23deg,
+    transparent 24deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 8%, #000 32%, #000 72%, transparent 94%);
+  mask-image: radial-gradient(circle, transparent 8%, #000 32%, #000 72%, transparent 94%);
+  transform: scale(0.88);
+  transition: opacity 0.45s ease;
+}
+
+.intro-overlay[data-mode="climax"] .intro-beams,
+.intro-overlay[data-mode="landing"] .intro-beams {
+  opacity: 0.34;
+}
+
+/* Rapid zoom-in portal ring filling the viewport on transitions & final exit */
+.intro-portal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(56vmin, 28rem);
+  height: min(56vmin, 28rem);
+  margin-left: calc(min(56vmin, 28rem) * -0.5);
+  margin-top: calc(min(56vmin, 28rem) * -0.5);
+  border-radius: 50%;
+  border: 14px solid color-mix(in oklab, var(--intro-accent) 78%, #fff 22%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 255 255 / 0.85) 0%,
+    color-mix(in oklab, var(--intro-accent) 46%, transparent) 32%,
+    color-mix(in oklab, var(--intro-accent-2) 18%, transparent) 62%,
+    transparent 76%
+  );
+  box-shadow:
+    0 0 80px color-mix(in oklab, var(--intro-accent) 68%, transparent),
+    inset 0 0 64px rgb(255 255 255 / 0.6);
+  opacity: 0;
+  transform: scale(0.2);
+  pointer-events: none;
+}
+
+/* Soft diagonal anamorphic lens-flare slash on act transitions */
 .intro-slash {
   position: absolute;
   inset: -40%;
   background: linear-gradient(
     115deg,
-    transparent 44%,
-    color-mix(in oklab, var(--intro-accent) 42%, transparent) 49.5%,
-    rgb(255 255 255 / 0.45) 50%,
-    color-mix(in oklab, var(--intro-accent-2) 32%, transparent) 50.5%,
-    transparent 56%
+    transparent 43%,
+    color-mix(in oklab, var(--intro-accent) 48%, transparent) 49%,
+    rgb(255 255 255 / 0.62) 50%,
+    color-mix(in oklab, var(--intro-accent-2) 38%, transparent) 51%,
+    transparent 57%
   );
-  transform: translate3d(-110%, 0, 0);
+  transform: translate3d(-115%, 0, 0);
   opacity: 0;
   pointer-events: none;
 }
 
-/* Gentle radial warp-exit breakthrough bloom (non-strobing) */
+.intro-slash--cross {
+  background: linear-gradient(
+    65deg,
+    transparent 43.5%,
+    color-mix(in oklab, var(--intro-accent-2) 46%, transparent) 49.2%,
+    rgb(224 242 254 / 0.56) 50%,
+    color-mix(in oklab, var(--emerald) 34%, transparent) 50.8%,
+    transparent 56.5%
+  );
+  transform: translate3d(115%, 0, 0);
+}
+
+/* Gentle radial warp-exit breakthrough bloom (non-strobing, spaced >= 2.5s) */
 .intro-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgb(224 242 254 / 0.68), rgb(56 189 248 / 0.22) 48%, transparent 78%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 255 255 / 0.92) 0%,
+    color-mix(in oklab, var(--intro-accent) 52%, transparent) 38%,
+    color-mix(in oklab, var(--intro-accent-2) 22%, transparent) 68%,
+    transparent 100%
+  );
   opacity: 0;
   pointer-events: none;
 }
@@ -284,7 +387,7 @@ html.intro-playing .mobile-dock {
   0%   { opacity: 0; transform: translate3d(0, 1.15rem, 0) scale(1.22); letter-spacing: 0.08em; }
   22%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); letter-spacing: -0.025em; }
   88%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03); }
-  100% { opacity: 0.9; transform: translate3d(0, -0.15rem, 0) scale(1.05); }
+  100% { opacity: 1; transform: translate3d(0, -0.15rem, 0) scale(1.05); }
 }
 
 @keyframes intro-call-cut {
@@ -294,56 +397,129 @@ html.intro-playing .mobile-dock {
 }
 
 @keyframes intro-slash-sweep {
-  0%   { opacity: 0; transform: translate3d(-110%, 0, 0); }
-  18%  { opacity: 0.92; }
-  100% { opacity: 0; transform: translate3d(110%, 0, 0); }
+  0%   { opacity: 0; transform: translate3d(-115%, 0, 0); }
+  20%  { opacity: 0.96; }
+  100% { opacity: 0; transform: translate3d(115%, 0, 0); }
+}
+
+@keyframes intro-slash-sweep-cross {
+  0%   { opacity: 0; transform: translate3d(115%, 0, 0); }
+  22%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(-115%, 0, 0); }
 }
 
 @keyframes intro-shock-burst {
-  0%   { opacity: 0.85; transform: scale(0.32); }
-  100% { opacity: 0; transform: scale(3.15); }
+  0%   { opacity: 0.9; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(3.85); }
 }
 
 @keyframes intro-flash-bloom {
+  0%   { opacity: 0; transform: scale(0.9); }
+  32%  { opacity: 0.96; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+@keyframes intro-flash-pulse {
   0%   { opacity: 0; }
-  28%  { opacity: 0.95; }
+  25%  { opacity: 0.42; }
   100% { opacity: 0; }
+}
+
+@keyframes intro-beams-surge {
+  0%   { transform: rotate(0deg) scale(0.86); opacity: 0.22; }
+  35%  { transform: rotate(18deg) scale(1.38); opacity: 0.56; }
+  100% { transform: rotate(42deg) scale(1.65); opacity: 0.18; }
+}
+
+@keyframes intro-portal-cut {
+  0%   { opacity: 0; transform: scale(0.24); }
+  28%  { opacity: 0.85; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(7.2); }
+}
+
+@keyframes intro-portal-final {
+  0%   { opacity: 0; transform: scale(0.18); }
+  34%  { opacity: 0.98; transform: scale(1.6); }
+  78%  { opacity: 0.92; transform: scale(8.5); }
+  100% { opacity: 0; transform: scale(12.5); }
+}
+
+@keyframes intro-rings-punch {
+  0%   { opacity: 0.35; transform: scale(0.72); }
+  40%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes intro-rings-exit {
+  0%   { opacity: 1; transform: scale(1); }
+  65%  { opacity: 0.85; transform: scale(3.4); }
+  100% { opacity: 0; transform: scale(5.6); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .intro-overlay.is-active .intro-ring-outer {
-    animation: hud-spin-cw 14s linear infinite;
+    animation: hud-spin-cw 11s linear infinite;
   }
   .intro-overlay.is-active .intro-ring-mid {
-    animation: hud-spin-ccw 6.5s linear infinite;
+    animation: hud-spin-ccw 5.2s linear infinite;
   }
   .intro-overlay.is-active .intro-ring-inner {
-    animation: hud-spin-cw 3.6s linear infinite;
+    animation: hud-spin-cw 2.9s linear infinite;
   }
   .intro-overlay.is-active .intro-ring-core {
-    animation: core-breathe 1.15s var(--ease-orbital) infinite;
+    animation: core-breathe 0.95s var(--ease-orbital) infinite;
+  }
+  .intro-overlay.is-active .intro-beams {
+    animation: hud-spin-cw 16s linear infinite;
   }
   .intro-overlay.is-active[data-mode="climax"] .intro-ring-mid {
-    animation-duration: 2.2s;
+    animation-duration: 1.85s;
   }
   .intro-overlay.is-active[data-mode="climax"] .intro-ring-inner {
-    animation-duration: 1.4s;
+    animation-duration: 1.15s;
+  }
+  .intro-overlay.is-active[data-mode="climax"] .intro-beams {
+    animation-duration: 6.5s;
   }
   .intro-overlay.is-active .intro-wordmark.is-cut {
-    animation: intro-word-cut 0.72s var(--ease-orbital) both;
+    animation: intro-word-cut 0.62s var(--ease-orbital) both;
   }
   .intro-overlay.is-active .intro-callsign.is-cut-fast,
   .intro-overlay.is-active .intro-sub.is-cut-fast {
-    animation: intro-call-cut 0.42s var(--ease-orbital) both;
+    animation: intro-call-cut 0.36s var(--ease-orbital) both;
   }
   .intro-overlay.is-active .intro-slash.is-sweeping {
-    animation: intro-slash-sweep 0.78s var(--ease-cinematic) both;
+    animation: intro-slash-sweep 0.68s var(--ease-cinematic) both;
+  }
+  .intro-overlay.is-active .intro-slash--cross.is-sweeping-cross {
+    animation: intro-slash-sweep-cross 0.68s var(--ease-cinematic) both;
   }
   .intro-overlay.is-active .intro-shockwave.is-bursting {
-    animation: intro-shock-burst 0.95s var(--ease-orbital) both;
+    animation: intro-shock-burst 0.85s var(--ease-orbital) both;
   }
-  .intro-overlay.is-active .intro-flash.is-blooming {
-    animation: intro-flash-bloom 1.1s var(--ease-cinematic) both;
+  .intro-overlay.is-active .intro-flash.is-blooming,
+  .intro-overlay .intro-flash.is-blooming {
+    animation: intro-flash-bloom 1.15s var(--ease-cinematic) both;
+  }
+  .intro-overlay.is-active .intro-flash.is-pulse {
+    animation: intro-flash-pulse 0.72s var(--ease-cinematic) both;
+  }
+  .intro-overlay.is-active .intro-beams.is-surging {
+    animation: intro-beams-surge 0.92s var(--ease-cinematic) both;
+  }
+  .intro-overlay.is-active .intro-portal.is-zoom-cut {
+    animation: intro-portal-cut 0.72s var(--ease-orbital) both;
+  }
+  .intro-overlay.is-active .intro-portal.is-zoom-final,
+  .intro-overlay .intro-portal.is-zoom-final {
+    animation: intro-portal-final 1.2s var(--ease-cinematic) both;
+  }
+  .intro-overlay.is-active .intro-rings.is-punch-zoom {
+    animation: intro-rings-punch 0.56s var(--ease-orbital) both;
+  }
+  .intro-overlay.is-active .intro-rings.is-exit-dive,
+  .intro-overlay .intro-rings.is-exit-dive {
+    animation: intro-rings-exit 1.15s var(--ease-cinematic) both;
   }
 }
 
@@ -362,23 +538,23 @@ html.intro-playing .mobile-dock {
   }
 }
 
-/* During active intro, keep main UI gently tucked back (zero layout shift!) */
+/* During active intro, keep main UI gently tucked back; bursting forward out of warp! */
 .site-header,
 main,
 .mobile-dock {
   transition:
-    opacity 0.85s var(--ease-cinematic),
-    transform 0.95s var(--ease-cinematic);
+    opacity 0.78s var(--ease-cinematic),
+    transform 0.92s var(--ease-cinematic);
 }
 
 html.intro-playing .site-header {
   opacity: 0;
-  transform: translate3d(0, -1.25rem, 0);
+  transform: translate3d(0, -1.5rem, 0);
 }
 
 html.intro-playing main {
   opacity: 0;
-  transform: translate3d(0, 1.5rem, 0) scale(0.988);
+  transform: scale(1.075);
 }
 
 html.intro-playing .mobile-dock {
@@ -387,8 +563,8 @@ html.intro-playing .mobile-dock {
 }
 
 html.intro-playing .planet-horizon {
-  transform: translate3d(-50%, 14%, 0);
-  opacity: 0.35;
+  transform: translate3d(-50%, 18%, 0) scale(1.12);
+  opacity: 0.28;
 }
 
 /* 2. Hero Masked Curtain Reveal (triggers cleanly right after intro settles) */

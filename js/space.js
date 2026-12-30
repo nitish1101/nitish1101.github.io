@@ -1,26 +1,27 @@
 /* ==========================================================================
-   Deep-Space Warp Starfield Canvas & 15s Climax Warship Intro Controller
+   Deep-Space Warp Starfield Canvas & 11.4s Climax Warship Intro Controller
    - Pre-allocated star pool (zero GC hitches, compositor-smooth transforms)
-   - 7-act rapid cinematic sequence synced to assets/audio/intro.mp3 (15.2s)
-   - Soft, non-strobing radial glows + micro camera shake during climax hits
+   - 8-act rapid cinematic sequence synced to assets/audio/intro.mp3 (11.35s)
+   - Rapid zoom-in portal fill-page transitions, radial hyperspace light beams,
+     cross lens-flares, and smooth non-strobing radial blooms
    - Instant skip (Esc / button) & pauses cleanly on hidden tab / Pause motion
    ========================================================================== */
 
 import { createCosmicAudio } from './cosmic-audio.js';
 
-const STAR_COUNT = 260;
-const INTRO_DURATION_SEC = 15.2;
+const STAR_COUNT = 320;
+const INTRO_DURATION_SEC = 11.35;
 
-// 7-act rapid climax warship choreography (times in seconds)
+// 8-act rapid climax warship choreography locked to the 11.35s audio cut
 const INTRO_ACTS = [
-  { start: 0.0,  end: 1.85, mode: 'ignition',     callsign: 'ORBITAL COMMAND · STANDBY', title: 'ENGAGE',              sub: 'WARP DRIVE INITIALIZING', warp: 26, shake: 0.8 },
-  { start: 1.85, end: 3.9,  mode: 'jump',         callsign: 'JUMP DRIVE · LOCKED',       title: 'HYPERSPACE',          sub: 'VELOCITY ESCALATING',     warp: 42, shake: 1.6 },
-  { start: 3.9,  end: 6.1,  mode: 'alert',        callsign: 'SECTOR BREACH · FULL BURN', title: '100+ GLOBAL CCPS',    sub: 'ONE CANONICAL CORE',      warp: 56, shake: 2.6 },
-  { start: 6.1,  end: 7.45, mode: 'alert',        callsign: 'THROUGHPUT OVERDRIVE',      title: '20M+ TRADES / DAY',   sub: 'KAFKA · AWS · DATABRICKS',warp: 62, shake: 2.8 },
-  { start: 7.45, end: 8.85, mode: 'climax',       callsign: 'AUTONOMOUS FLEET',          title: 'LANGGRAPH AGENTS',    sub: '5 SPECIALISTS · 95% FASTER', warp: 68, shake: 3.0 },
-  { start: 8.85, end: 11.4, mode: 'climax',       callsign: 'CLIMAX · MAXIMUM THRUST',   title: 'ORBITAL SCALE',       sub: 'ZERO-DOWNTIME SYSTEMS',   warp: 78, shake: 4.0 },
-  { start: 11.4, end: 13.7, mode: 'breakthrough', callsign: 'SYSTEMS ONLINE · ARRIVAL',  title: 'NITISH GUPTA',        sub: 'SDE-2 · DISTRIBUTED SYSTEMS & AI', warp: 18, shake: 2.2 },
-  { start: 13.7, end: 15.2, mode: 'landing',      callsign: 'DOCKING COMPLETE',          title: 'NITISH GUPTA',        sub: 'ENTERING ORBIT',          warp: 1.4, shake: 0.0 },
+  { start: 0.0,   end: 1.5,   mode: 'ignition',     callsign: 'ORBITAL COMMAND · STANDBY', title: 'ENGAGE',            sub: 'WARP DRIVE INITIALIZING',      warp: 30,  shake: 1.0 },
+  { start: 1.5,   end: 3.0,   mode: 'jump',         callsign: 'JUMP DRIVE · LOCKED',       title: 'HYPERSPACE',        sub: 'VELOCITY ESCALATING',          warp: 50,  shake: 1.9 },
+  { start: 3.0,   end: 4.45,  mode: 'alert',        callsign: 'SECTOR BREACH · FULL BURN', title: '100+ GLOBAL CCPS',  sub: 'ONE CANONICAL CORE',           warp: 64,  shake: 2.8 },
+  { start: 4.45,  end: 5.75,  mode: 'alert',        callsign: 'THROUGHPUT OVERDRIVE',      title: '20M+ TRADES / DAY', sub: 'KAFKA · AWS · DATABRICKS',     warp: 72,  shake: 3.1 },
+  { start: 5.75,  end: 7.05,  mode: 'climax',       callsign: 'AUTONOMOUS FLEET',          title: 'LANGGRAPH AGENTS',  sub: '5 SPECIALISTS · 95% FASTER',   warp: 80,  shake: 3.5 },
+  { start: 7.05,  end: 8.65,  mode: 'climax',       callsign: 'CLIMAX · MAXIMUM THRUST',   title: 'ORBITAL SCALE',     sub: 'ZERO-DOWNTIME SYSTEMS',        warp: 92,  shake: 4.4 },
+  { start: 8.65,  end: 10.15, mode: 'breakthrough', callsign: 'SYSTEMS ONLINE · ARRIVAL',  title: 'NITISH GUPTA',      sub: 'SDE-2 · DISTRIBUTED SYSTEMS & AI', warp: 38, shake: 2.6 },
+  { start: 10.15, end: 11.35, mode: 'landing',      callsign: 'BREACH COMPLETE',           title: 'ENTERING ORBIT',    sub: 'HYPERSPACE EXIT',              warp: 110, shake: 1.4 },
 ];
 
 export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
@@ -35,8 +36,12 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   const timeEl = document.getElementById('intro-time');
   const warpEl = document.getElementById('intro-warp-readout');
   const slashEl = document.getElementById('intro-slash');
+  const slash2El = document.getElementById('intro-slash-2');
   const flashEl = document.getElementById('intro-flash');
   const shockEl = document.getElementById('intro-shockwave');
+  const beamsEl = document.getElementById('intro-beams');
+  const portalEl = document.getElementById('intro-portal');
+  const ringsEl = document.getElementById('intro-rings');
 
   let width = 0;
   let height = 0;
@@ -96,6 +101,16 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     el.classList.add(className);
   }
 
+  function resetFxClasses() {
+    portalEl?.classList.remove('is-zoom-cut', 'is-zoom-final');
+    ringsEl?.classList.remove('is-punch-zoom', 'is-exit-dive');
+    flashEl?.classList.remove('is-blooming', 'is-pulse');
+    beamsEl?.classList.remove('is-surging');
+    slashEl?.classList.remove('is-sweeping');
+    slash2El?.classList.remove('is-sweeping-cross');
+    shockEl?.classList.remove('is-bursting');
+  }
+
   function applyAct(actIdx) {
     const act = INTRO_ACTS[actIdx];
     if (!act || !overlay) return;
@@ -108,20 +123,54 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     if (wordmarkEl) wordmarkEl.textContent = act.title;
     if (subEl) subEl.textContent = act.sub;
 
-    // Trigger crisp beat-cut animations on every act change
+    // Crisp beat-cut typography on every act change
     pulseElement(wordmarkEl, 'is-cut');
     pulseElement(callsignEl, 'is-cut-fast');
     pulseElement(subEl, 'is-cut-fast');
 
-    if (actIdx === 1 || actIdx === 3 || actIdx === 5) {
+    if (actIdx === 1) {
+      // Jump into hyperspace: rapid portal zoom + slash
       pulseElement(slashEl, 'is-sweeping');
-    }
-    if (actIdx === 2 || actIdx === 4 || actIdx === 5 || actIdx === 6) {
+      pulseElement(portalEl, 'is-zoom-cut');
+      pulseElement(ringsEl, 'is-punch-zoom');
+    } else if (actIdx === 2) {
+      // Sector breach: amber shockwave + soft pulse light flare + surging beams
       pulseElement(shockEl, 'is-bursting');
-    }
-    if (actIdx === 6) {
-      // Breakthrough warp-exit bloom
+      pulseElement(flashEl, 'is-pulse');
+      pulseElement(beamsEl, 'is-surging');
+    } else if (actIdx === 3) {
+      // Throughput overdrive: dual cross-flare + zoom cut
+      pulseElement(slashEl, 'is-sweeping');
+      pulseElement(slash2El, 'is-sweeping-cross');
+      pulseElement(portalEl, 'is-zoom-cut');
+      pulseElement(ringsEl, 'is-punch-zoom');
+    } else if (actIdx === 4) {
+      // Autonomous fleet: emerald surge + shockwave + soft pulse flare
+      pulseElement(shockEl, 'is-bursting');
+      pulseElement(flashEl, 'is-pulse');
+      pulseElement(beamsEl, 'is-surging');
+    } else if (actIdx === 5) {
+      // Climax maximum thrust: dual cross-flare + shockwave + rapid zoom
+      pulseElement(slashEl, 'is-sweeping');
+      pulseElement(slash2El, 'is-sweeping-cross');
+      pulseElement(shockEl, 'is-bursting');
+      pulseElement(portalEl, 'is-zoom-cut');
+      pulseElement(ringsEl, 'is-punch-zoom');
+    } else if (actIdx === 6) {
+      // Breakthrough arrival: NITISH GUPTA + shockwave + beams + cross flare
+      pulseElement(shockEl, 'is-bursting');
+      pulseElement(beamsEl, 'is-surging');
+      pulseElement(slash2El, 'is-sweeping-cross');
+      pulseElement(ringsEl, 'is-punch-zoom');
+    } else if (actIdx === 7) {
+      // Final page-filling zoom-in transition bursting straight into the hero
+      portalEl?.classList.remove('is-zoom-cut');
+      ringsEl?.classList.remove('is-punch-zoom');
+      flashEl?.classList.remove('is-pulse');
+      pulseElement(portalEl, 'is-zoom-final');
+      pulseElement(ringsEl, 'is-exit-dive');
       pulseElement(flashEl, 'is-blooming');
+      pulseElement(beamsEl, 'is-surging');
     }
   }
 
@@ -166,10 +215,11 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     const scale = Math.max(width, height) * 0.58;
     const light = isLightTheme();
     const speed = (0.048 + warp * 0.048) * dt;
-    const streak = Math.max(0, (warp - 1.3) * 0.011);
+    const streak = Math.max(0, (warp - 1.3) * 0.0118);
     const mode = overlay?.dataset?.mode || '';
     const isAlert = isIntroRunning && mode === 'alert';
     const isClimax = isIntroRunning && mode === 'climax';
+    const isLanding = isIntroRunning && mode === 'landing';
 
     ctx.lineCap = 'round';
 
@@ -193,19 +243,19 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
 
       const depth = 1 - s.z;
       const radius = Math.max(0.55, s.size * (0.55 + depth * 1.45));
-      const warpBoost = warp > 2 ? 1.4 : 1;
+      const warpBoost = warp > 2 ? (isLanding ? 1.75 : 1.45) : 1;
       const a = Math.min(1, s.alpha * (0.42 + depth * 0.9) * warpBoost * (light && !isIntroRunning ? 0.36 : 1));
-      const hue = isAlert && i % 3 === 0 ? 34 : isClimax && i % 4 === 0 ? 162 : s.hue;
+      const hue = isAlert && i % 3 === 0 ? 34 : (isClimax || isLanding) && i % 4 === 0 ? 162 : s.hue;
       const color = light && !isIntroRunning
         ? `hsla(${hue}, 58%, 36%, ${a.toFixed(3)})`
-        : `hsla(${hue}, 95%, ${Math.round(82 + depth * 18)}%, ${a.toFixed(3)})`;
+        : `hsla(${hue}, 95%, ${Math.round((isLanding ? 88 : 82) + depth * 18)}%, ${a.toFixed(3)})`;
 
       if (streak > 0.001 && !reduceQuery.matches) {
-        const tailZ = Math.min(1, prevZ + streak * 2.15);
+        const tailZ = Math.min(1, prevZ + streak * (isLanding ? 2.65 : 2.25));
         const tx = cx + (s.x / tailZ) * scale;
         const ty = cy + (s.y / tailZ) * scale;
         ctx.strokeStyle = color;
-        ctx.lineWidth = radius * (warp > 45 ? 1.45 : 1.15);
+        ctx.lineWidth = radius * (isLanding ? 1.75 : warp > 45 ? 1.45 : 1.15);
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(px, py);
@@ -232,6 +282,9 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       finishIntro({ skipped: false });
       return;
     }
+
+    // Smooth studio tail fade-out over the last ~0.65s of the trimmed MP3
+    cosmicAudio.setTailFade(elapsed, INTRO_DURATION_SEC);
 
     const pct = Math.min(1, elapsed / INTRO_DURATION_SEC);
     if (barFillEl) barFillEl.style.transform = `scaleX(${pct.toFixed(4)})`;
@@ -281,11 +334,15 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     document.documentElement.classList.remove('intro-playing');
 
     if (skipped) {
+      resetFxClasses();
       cosmicAudio.stop({ fadeMs: 180 });
       document.documentElement.classList.remove('hero-ready');
       document.documentElement.classList.add('hero-instant');
     } else {
-      // Let final orchestral tail ring smoothly out if still finishing
+      // Smoothly clean up FX after overlay fades so Replay intro starts spotless
+      setTimeout(() => {
+        if (!isIntroRunning) resetFxClasses();
+      }, 720);
       document.documentElement.classList.remove('hero-instant');
       document.documentElement.classList.add('hero-ready');
     }
@@ -294,7 +351,8 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   function restartTimeline() {
     introStartPerf = performance.now();
     currentActIdx = -1;
-    warp = 20;
+    warp = 24;
+    resetFxClasses();
     applyAct(0);
     currentActIdx = 0;
     startLoop();
@@ -357,7 +415,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     cosmicAudio.play({ force: true, restart: true }).then((nextState) => {
       syncSoundBtn(nextState);
       if (nextState === 'playing' && isIntroRunning) {
-        // Restart the 15s climax timeline from 0.0s in exact lockstep with the MP3
+        // Restart the 11.4s climax timeline from 0.0s in exact lockstep with the MP3
         restartTimeline();
       }
     });
