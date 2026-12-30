@@ -1,9 +1,17 @@
 /* ==========================================================================
-   Minimalistic Orbital Sound Deck — Official Spotify Embeds
-   Positive vibes soft rotation (100% Spotify oEmbed & page-verified IDs)
+   Minimalistic Orbital Sound Deck & Corner Mini-Player — Official Spotify Embeds
+   Default Track 01: Flower In A Hurricane (Justice, Tame Impala, SZA & King Gizzard)
    ========================================================================== */
 
 export const TRACKS = [
+  {
+    id: 'flower-in-a-hurricane',
+    title: 'Flower In A Hurricane',
+    artist: 'Justice, Tame Impala, SZA & King Gizzard',
+    group: 'chill',
+    album: 'GTAVI: Original Score',
+    spotifyId: '4HCOHRCSQelz2GPX8iTamO',
+  },
   {
     id: 'i-aint-worried',
     title: "I Ain't Worried",
@@ -53,14 +61,6 @@ export const TRACKS = [
     spotifyId: '0VjIjW4GlUZAMYd2vXMi3b',
   },
   {
-    id: 'flower-in-a-hurricane',
-    title: 'Flower In A Hurricane',
-    artist: 'Justice, Tame Impala, SZA & King Gizzard',
-    group: 'chill',
-    album: 'GTAVI: Original Score',
-    spotifyId: '4HCOHRCSQelz2GPX8iTamO',
-  },
-  {
     id: 'sunflower',
     title: 'Sunflower',
     artist: 'Post Malone, Swae Lee',
@@ -97,6 +97,14 @@ export function initMusicPlayer() {
   const prevBtn = document.getElementById('sound-prev');
   const nextBtn = document.getElementById('sound-next');
 
+  // Floating corner mini-player controls
+  const miniToggle = document.getElementById('mini-sound-toggle');
+  const miniPanel = document.getElementById('mini-sound-panel');
+  const miniClose = document.getElementById('mini-sound-close');
+  const miniIframe = document.getElementById('mini-spotify-embed');
+  const miniTitle = document.getElementById('mini-sound-title');
+  const miniFabDesktop = document.querySelector('.mini-fab-desktop');
+
   if (!listWrap || !iframe) return;
 
   let activeFilter = 'all';
@@ -129,11 +137,17 @@ export function initMusicPlayer() {
 
     if (nowTitle) nowTitle.textContent = track.title;
     if (nowMeta) nowMeta.textContent = `${track.artist} · ${track.album}`;
+    if (miniTitle) miniTitle.textContent = `● ${track.title}`;
+    if (miniFabDesktop) miniFabDesktop.textContent = `♫ ${track.title}`;
     if (openLink) openLink.href = `https://open.spotify.com/track/${track.spotifyId}`;
 
     if (updateIframe) {
       iframe.src = `https://open.spotify.com/embed/track/${track.spotifyId}?utm_source=generator&theme=0`;
       iframe.title = `${track.title} by ${track.artist} on Spotify`;
+    }
+    if (miniIframe && miniPanel && !miniPanel.hidden) {
+      miniIframe.src = `https://open.spotify.com/embed/track/${track.spotifyId}?utm_source=generator&theme=0`;
+      miniIframe.title = `${track.title} by ${track.artist} on Spotify`;
     }
     renderList();
   }
@@ -144,6 +158,43 @@ export function initMusicPlayer() {
     const idx = Math.max(0, items.findIndex((t) => t.id === activeTrackId));
     const next = items[(idx + delta + items.length) % items.length];
     selectTrack(next.id, true);
+  }
+
+  function setMiniOpen(open) {
+    if (!miniPanel || !miniToggle) return;
+    miniPanel.hidden = !open;
+    miniToggle.setAttribute('aria-expanded', String(open));
+    if (open && miniIframe) {
+      const track = TRACKS.find((t) => t.id === activeTrackId) || TRACKS[0];
+      const url = `https://open.spotify.com/embed/track/${track.spotifyId}?utm_source=generator&theme=0`;
+      if (miniIframe.getAttribute('src') !== url) {
+        miniIframe.src = url;
+        miniIframe.title = `${track.title} by ${track.artist} on Spotify`;
+      }
+    }
+  }
+
+  miniToggle?.addEventListener('click', () => {
+    setMiniOpen(Boolean(miniPanel?.hidden));
+  });
+  miniClose?.addEventListener('click', () => {
+    setMiniOpen(false);
+    // Clear src on close so audio stops cleanly if user closes mini-player
+    if (miniIframe) miniIframe.removeAttribute('src');
+  });
+
+  // Auto-hide the floating mini-toggle while intro is playing or inside #sound section
+  const soundSec = document.getElementById('sound');
+  const miniWrap = document.getElementById('mini-sound-widget');
+  if (soundSec && miniWrap) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        const inSound = entries[0].isIntersecting;
+        miniWrap.classList.toggle('is-dimmed', inSound);
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(soundSec);
   }
 
   filterWrap?.addEventListener('click', (e) => {

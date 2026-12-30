@@ -591,8 +591,8 @@
                   </button>
                 </div>
               </div>
-              <p id="sound-now-title" class="sound-now-title">I Ain't Worried</p>
-              <p id="sound-now-meta" class="sound-now-meta">OneRepublic · Top Gun: Maverick</p>
+              <p id="sound-now-title" class="sound-now-title">Flower In A Hurricane</p>
+              <p id="sound-now-meta" class="sound-now-meta">Justice, Tame Impala, SZA &amp; King Gizzard · GTAVI: Original Score</p>
             </div>
 
             <div class="sound-controls-row">
@@ -609,16 +609,16 @@
               <iframe
                 id="spotify-embed"
                 class="spotify-iframe"
-                src="https://open.spotify.com/embed/track/4h9wh7iOZ0GGn8QVp4RAOB?utm_source=generator&amp;theme=0"
-                title="I Ain't Worried by OneRepublic on Spotify"
+                src="https://open.spotify.com/embed/track/4HCOHRCSQelz2GPX8iTamO?utm_source=generator&amp;theme=0"
+                title="Flower In A Hurricane by Justice, Tame Impala, SZA and King Gizzard on Spotify"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
+                loading="eager"
               ></iframe>
             </div>
 
             <div class="sound-footnote">
               <span>Official Spotify preview · Log in for full tracks</span>
-              <a id="sound-open-link" href="https://open.spotify.com/track/4h9wh7iOZ0GGn8QVp4RAOB" target="_blank" rel="noopener">Open in Spotify ↗</a>
+              <a id="sound-open-link" href="https://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO" target="_blank" rel="noopener">Open in Spotify ↗</a>
             </div>
           </div>
 
@@ -728,6 +728,36 @@
       <span>Esc close</span>
     </div>
   </dialog>
+
+  <!-- Floating 1-Click Corner Mini-Player (opens Flower In A Hurricane on arrival) -->
+  <aside id="mini-sound-widget" class="mini-sound-widget" aria-label="Quick music player">
+    <div id="mini-sound-panel" class="mini-sound-panel" hidden>
+      <div class="mini-sound-head">
+        <span id="mini-sound-title" class="mono" style="font-size: 0.72rem; color: var(--emerald);">● Flower In A Hurricane</span>
+        <div style="display: flex; align-items: center; gap: 0.45rem;">
+          <a href="#sound" class="mini-sound-more">Playlist</a>
+          <button type="button" id="mini-sound-close" class="icon-btn" aria-label="Close mini player" style="min-inline-size: 1.85rem; min-block-size: 1.85rem; padding: 0;">×</button>
+        </div>
+      </div>
+      <iframe
+        id="mini-spotify-embed"
+        class="mini-spotify-iframe"
+        title="Flower In A Hurricane mini player on Spotify"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      ></iframe>
+    </div>
+    <button
+      type="button"
+      id="mini-sound-toggle"
+      class="mini-sound-fab"
+      aria-expanded="false"
+      aria-controls="mini-sound-panel"
+    >
+      <span class="after-hours-dot" aria-hidden="true"></span>
+      <span class="mini-fab-desktop">♫ Flower In A Hurricane</span>
+      <span class="mini-fab-mobile">♫ Listen</span>
+    </button>
+  </aside>
 
   <!-- Toast & Screen Reader Announcer -->
   <div id="aria-announcer" class="visually-hidden" aria-live="polite"></div>
