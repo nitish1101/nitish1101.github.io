@@ -15,7 +15,7 @@
           : t;
         document.documentElement.setAttribute('data-theme', eff);
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduce && sessionStorage.getItem('ng_intro_seen') !== '1') {
+        if (!reduce) {
           document.documentElement.classList.add('intro-playing');
         } else {
           document.documentElement.classList.add('hero-ready');

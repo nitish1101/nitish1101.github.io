@@ -194,11 +194,6 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       document.documentElement.classList.remove('hero-instant');
       document.documentElement.classList.add('hero-ready');
     }
-    try {
-      sessionStorage.setItem('ng_intro_seen', '1');
-    } catch {
-      /* ignore */
-    }
   }
 
   function playIntro({ force = false } = {}) {
@@ -207,19 +202,6 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       document.documentElement.classList.add('hero-ready');
       overlay?.classList.remove('is-active');
       drawFrame(0.016);
-      return;
-    }
-
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem('ng_intro_seen') === '1';
-    } catch {
-      seen = false;
-    }
-
-    if (seen && !force) {
-      document.documentElement.classList.remove('intro-playing');
-      document.documentElement.classList.add('hero-ready');
       return;
     }
 
