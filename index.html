@@ -606,7 +606,21 @@
         <div class="glass-card sound-deck">
           <div class="sound-left">
             <div class="sound-now">
-              <span class="chip chip-emerald" style="width: fit-content;">Now Loaded</span>
+              <div class="sound-now-top">
+                <span class="chip chip-emerald" style="width: fit-content;">Now Loaded</span>
+                <div class="sound-step-btns">
+                  <button type="button" id="sound-prev" class="icon-btn" aria-label="Previous track">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                  </button>
+                  <button type="button" id="sound-next" class="icon-btn" aria-label="Next track">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
               <p id="sound-now-title" class="sound-now-title">I Ain't Worried</p>
               <p id="sound-now-meta" class="sound-now-meta">OneRepublic · Top Gun: Maverick</p>
             </div>
@@ -618,18 +632,6 @@
                 <button type="button" class="sound-pill" data-sound-filter="coldplay" aria-pressed="false">Coldplay</button>
                 <button type="button" class="sound-pill" data-sound-filter="weeknd" aria-pressed="false">The Weeknd</button>
                 <button type="button" class="sound-pill" data-sound-filter="chill" aria-pressed="false">Chill Mix</button>
-              </div>
-              <div class="sound-step-btns">
-                <button type="button" id="sound-prev" class="icon-btn" aria-label="Previous track">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M15 18l-6-6 6-6"/>
-                  </svg>
-                </button>
-                <button type="button" id="sound-next" class="icon-btn" aria-label="Next track">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M9 18l6-6-6-6"/>
-                  </svg>
-                </button>
               </div>
             </div>
 
