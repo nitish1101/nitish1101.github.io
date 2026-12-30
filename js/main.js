@@ -18,6 +18,7 @@ import { createSpaceEngine } from './space.js';
 import { createScrollyEngine } from './scrolly.js';
 import { initMusicPlayer } from './player.js';
 import { initPacman } from './pacman.js';
+import { initPhotographyCarousel } from './photography.js';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -635,12 +636,12 @@ const navList = document.querySelector('.nav-list');
 const navPill = document.querySelector('.nav-active-pill');
 const desktopNavLinks = Array.from(document.querySelectorAll('.nav-link'));
 const mobileNavLinks = Array.from(document.querySelectorAll('.mobile-dock a'));
-const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'sound', 'arcade']
+const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'sound', 'photography', 'arcade']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
 
 function mapSectionToNav(id) {
-  if (id === 'arcade') return 'sound';
+  if (id === 'arcade' || id === 'photography') return 'sound';
   return id;
 }
 
@@ -843,8 +844,9 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 // Launch Apple-style scroll-scrubbed storytelling engine
 const scrolly = createScrollyEngine();
 
-// Initialize minimalistic music player & Orbital Pac-Man arcade
+// Initialize minimalistic music player, photography carousel & Orbital Pac-Man arcade
 initMusicPlayer();
+initPhotographyCarousel();
 initPacman();
 
 // Launch cinematic warp intro (once per session, replayable anytime!)

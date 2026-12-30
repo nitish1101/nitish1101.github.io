@@ -778,6 +778,42 @@
       </div>
     </section>
 
+    <!-- 8B. AFTER HOURS · PHOTOGRAPHY CAROUSEL -->
+    <section id="photography" class="section scene-fade">
+      <div class="container">
+        <div class="section-header" data-apple-zoom>
+          <p class="section-eyebrow">After Hours · Through the Lens</p>
+          <h2 class="section-title">Photography</h2>
+          <p class="section-lead">
+            A quiet roll of frames — swipe or step through to the end for my Instagram (@_nitishhgupta).
+          </p>
+        </div>
+
+        <div id="photo-carousel" class="glass-card photo-shell" tabindex="0" aria-roledescription="carousel" aria-label="Photography gallery">
+          <div class="photo-viewport">
+            <div class="photo-track"></div>
+          </div>
+
+          <div class="photo-controls">
+            <span id="photo-counter" class="photo-counter mono">01 / 04</span>
+            <div class="photo-dots" role="group" aria-label="Choose slide"></div>
+            <div class="photo-nav-btns">
+              <button type="button" id="photo-prev" class="icon-btn" aria-label="Previous photo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6"/>
+                </svg>
+              </button>
+              <button type="button" id="photo-next" class="icon-btn" aria-label="Next photo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 9. ORBITAL PAC-MAN MINI ARCADE -->
     <section id="arcade" class="section scene-fade">
       <div class="container">
@@ -859,6 +895,13 @@
   <!-- Native Slide-Over Case Study Drawer -->
   <dialog id="case-drawer" class="drawer-dialog" aria-labelledby="case-drawer-title">
     <div id="case-drawer-body" class="drawer-inner"></div>
+  </dialog>
+
+  <!-- Native Photography Lightbox (opens when clicking populated photo slides) -->
+  <dialog id="photo-lightbox" class="photo-lightbox" aria-label="Full-size photo viewer">
+    <button type="button" id="photo-lb-close" class="icon-btn photo-lb-close" aria-label="Close photo viewer">×</button>
+    <img id="photo-lb-img" src="" alt="" />
+    <p id="photo-lb-caption" class="mono photo-lb-caption"></p>
   </dialog>
 
   <!-- Native ⌘K Command Palette -->
