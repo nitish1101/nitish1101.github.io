@@ -13,7 +13,7 @@ import { createCosmicAudio } from './cosmic-audio.js';
 
 const STAR_COUNT = 210;
 const INTRO_DURATION_SEC = 8.35;
-const HERO_REVEAL_SEC = 7.45;
+const HERO_REVEAL_SEC = 7.85;
 
 const INTRO_ACTS = [
   { start: 0.0,  end: 1.25, mode: 'ignition',     title: 'YOU',      warp: 32,  shake: 0.9 },
@@ -298,53 +298,53 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
         { duration: 500, easing: EASE_ORBITAL },
       );
     } else if (actIdx === 5) {
-      // ORBIT finale: buttery GPU zoom bursting directly into the hero at ~7.45s
+      // ORBIT finale: buttery GPU zoom bursting directly into the hero at ~7.85s
       runAnim(
         wordmarkEl,
         [
           { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.7)', offset: 0.45 },
-          { opacity: 0.85, transform: 'translate3d(0, 0, 0) scale(2.85)', offset: 0.78 },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.7)', offset: 0.48 },
+          { opacity: 0.88, transform: 'translate3d(0, 0, 0) scale(2.85)', offset: 0.8 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(3.6)' },
         ],
-        { duration: 1120, easing: EASE_ZOOM_IN },
+        { duration: 1360, easing: EASE_ZOOM_IN },
       );
       runAnim(
         ringsEl,
         [
           { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-          { opacity: 0.85, transform: 'translate3d(0, 0, 0) scale(2.15)', offset: 0.68 },
+          { opacity: 0.86, transform: 'translate3d(0, 0, 0) scale(2.15)', offset: 0.72 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(2.85)' },
         ],
-        { duration: 1100, easing: EASE_ZOOM_IN },
+        { duration: 1340, easing: EASE_ZOOM_IN },
       );
       runAnim(
         portalEl,
         [
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.26)' },
-          { opacity: 0.94, transform: 'translate3d(0, 0, 0) scale(1.3)', offset: 0.36 },
-          { opacity: 0.72, transform: 'translate3d(0, 0, 0) scale(3.2)', offset: 0.72 },
+          { opacity: 0.94, transform: 'translate3d(0, 0, 0) scale(1.3)', offset: 0.42 },
+          { opacity: 0.74, transform: 'translate3d(0, 0, 0) scale(3.2)', offset: 0.76 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) scale(4.2)' },
         ],
-        { duration: 1180, easing: EASE_CINEMATIC },
+        { duration: 1400, easing: EASE_CINEMATIC },
       );
       runAnim(
         flashEl,
         [
           { opacity: 0 },
-          { opacity: 0.86, offset: 0.42 },
+          { opacity: 0.86, offset: 0.54 },
           { opacity: 0 },
         ],
-        { duration: 1160, easing: EASE_CINEMATIC },
+        { duration: 1400, easing: EASE_CINEMATIC },
       );
       runAnim(
         beamsEl,
         [
           { opacity: 0.28, transform: 'translate3d(0, 0, 0) rotate(0deg) scale(1)' },
-          { opacity: 0.56, transform: 'translate3d(0, 0, 0) rotate(22deg) scale(1.32)', offset: 0.42 },
+          { opacity: 0.56, transform: 'translate3d(0, 0, 0) rotate(22deg) scale(1.32)', offset: 0.48 },
           { opacity: 0, transform: 'translate3d(0, 0, 0) rotate(40deg) scale(1.45)' },
         ],
-        { duration: 1160, easing: EASE_CINEMATIC },
+        { duration: 1380, easing: EASE_CINEMATIC },
       );
     }
   }
