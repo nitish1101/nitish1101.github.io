@@ -13,9 +13,19 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/_nitishhgupta/';
 // Leaving `src: ''` renders a tasteful darkroom placeholder frame (never fake stock images).
 export const PHOTO_SLOTS = [
   {
-    src: 'assets/img/photography/shot-01.webp',
+    src: 'assets/img/photography/shot-03.webp',
+    tone: 'solstice',
+    title: 'By the Pine Lake',
+  },
+  {
+    src: 'assets/img/photography/shot-05.webp',
     tone: 'twilight',
-    title: 'Look at the Stars',
+    title: 'Stillness at Blue Hour',
+  },
+  {
+    src: 'assets/img/photography/shot-06.webp',
+    tone: 'cobalt',
+    title: 'Guardian Under the Clouds',
   },
   {
     src: 'assets/img/photography/shot-02.webp',
@@ -23,19 +33,19 @@ export const PHOTO_SLOTS = [
     title: 'Bangkok After Dark',
   },
   {
-    src: 'assets/img/photography/shot-03.webp',
-    tone: 'solstice',
-    title: 'By the Pine Lake',
-  },
-  {
     src: 'assets/img/photography/shot-04.webp',
     tone: 'cobalt',
     title: 'Mist Over the Tea Hills',
   },
   {
-    src: 'assets/img/photography/shot-05.webp',
+    src: 'assets/img/photography/shot-07.webp',
+    tone: 'solstice',
+    title: 'Quiet Company',
+  },
+  {
+    src: 'assets/img/photography/shot-01.webp',
     tone: 'twilight',
-    title: 'Stillness at Blue Hour',
+    title: 'Look at the Stars',
   },
 ];
 
