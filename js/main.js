@@ -12,6 +12,7 @@ import {
   EXPERIENCE,
   SKILL_CATEGORIES,
   SKILLS,
+  CERTIFICATIONS,
 } from './data.js';
 import { createSpaceEngine } from './space.js';
 import { createScrollyEngine } from './scrolly.js';
@@ -552,6 +553,28 @@ if (skillFilterBar && skillsGrid) {
     const btn = e.target.closest('[data-cat-id]');
     if (btn) filterSkills(btn.dataset.catId);
   });
+}
+
+// Anthropic Claude Academy Certifications
+const certsGrid = document.getElementById('certs-grid');
+if (certsGrid) {
+  certsGrid.innerHTML = CERTIFICATIONS.map((c) => {
+    const shortId = `${c.credentialId.slice(0, 8)}…${c.credentialId.slice(-6)}`;
+    const moreChip = c.moreCount ? `<span class="chip">+${c.moreCount} more</span>` : '';
+    return `
+    <article class="glass-card cert-card">
+      <div class="cert-top">
+        <span class="cert-badge" aria-hidden="true">A\\</span>
+        <span class="cert-meta mono">${escapeHtml(c.issuer)} · ${escapeHtml(c.issued)}</span>
+      </div>
+      <h4 class="cert-title">${escapeHtml(c.title)}</h4>
+      <div class="cert-skills">
+        ${c.skills.map((sk) => `<span class="chip chip-accent">${escapeHtml(sk)}</span>`).join('')}
+        ${moreChip}
+      </div>
+      <p class="cert-id mono" title="${escapeHtml(c.credentialId)}">ID · ${escapeHtml(shortId)}</p>
+    </article>`;
+  }).join('');
 }
 
 /* ---------- Hero Portrait / Live Orbital Topology Switcher ---------- */

@@ -1401,6 +1401,92 @@
   gap: 0.4rem;
 }
 
+/* Anthropic Claude Academy Certifications Strip */
+.certs-block {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.certs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.certs-title {
+  font-size: var(--text-xl);
+  margin-top: 0.25rem;
+}
+
+.certs-verify-link {
+  min-block-size: 2.3rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.certs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.9rem;
+}
+
+.cert-card {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cert-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cert-badge {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.cert-meta {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.cert-title {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.cert-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cert-id {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
 /* ==========================================================================
    7. Contact Section
    ========================================================================== */
