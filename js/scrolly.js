@@ -31,9 +31,9 @@ export function createScrollyEngine() {
   const parallaxTargets = Array.from(document.querySelectorAll('[data-apple-zoom]'));
 
   const LAYER_LABELS = [
-    '01 / 05 · INGESTION & CANONICAL CORE',
-    '02 / 05 · CLOUD-NATIVE LAKEHOUSE SCALE',
-    '03 / 05 · AUTONOMOUS AI TRIAGE',
+    '01 / 03 · LAYERS 1–3 · INGESTION & CORE',
+    '02 / 03 · LAYER 4 · CLOUD LAKEHOUSE',
+    '03 / 03 · LAYER 5 · LANGGRAPH AI TRIAGE',
   ];
 
   // Smoothed state (target vs current)
@@ -175,7 +175,7 @@ export function createScrollyEngine() {
         const y = -offset * stepY;
         let lit = false;
         if (activeIdx === 0 && idx <= 2) lit = true;
-        else if (activeIdx === 1 && (idx === 3 || idx === 2)) lit = true;
+        else if (activeIdx === 1 && idx === 3) lit = true;
         else if (activeIdx === 2 && idx === 4) lit = true;
 
         const z = lit ? 42 : -18 + offset * 4;

@@ -12,11 +12,13 @@ import {
   EXPERIENCE,
   SKILL_CATEGORIES,
   SKILLS,
+  CERTIFICATIONS,
 } from './data.js';
 import { createSpaceEngine } from './space.js';
 import { createScrollyEngine } from './scrolly.js';
 import { initMusicPlayer } from './player.js';
 import { initPacman } from './pacman.js';
+import { initPhotographyCarousel } from './photography.js';
 import { initLeetcodeHeatmap } from './leetcode.js';
 
 const prefersReducedMotion = () =>
@@ -46,6 +48,7 @@ const space = createSpaceEngine({
   canvas: document.getElementById('space-canvas'),
   overlay: document.getElementById('intro-overlay'),
   skipBtn: document.getElementById('intro-skip-btn'),
+  soundBtn: document.getElementById('intro-sound-btn'),
 });
 
 /* ---------- Theme Engine (Deep Space Dark Default + System Support) ---------- */
@@ -292,13 +295,16 @@ if (pipelineNodesWrap) {
   selectPipelineNode(PIPELINE_NODES[0].id);
 }
 
-// Case Studies Bento Grid
+// Case Studies Bento Grid (featured project promoted to flagship spotlight card)
+const systemsSec = document.getElementById('systems');
 const caseGrid = document.getElementById('case-grid');
 if (caseGrid) {
-  caseGrid.innerHTML = CASE_STUDIES.map(
-    (cs) => `
+  const remaining = CASE_STUDIES.filter((cs) => !cs.featured);
+  caseGrid.innerHTML = remaining
+    .map(
+      (cs) => `
     <button type="button" class="glass-card case-card ${
-      cs.span === 'wide' ? 'case-card--wide' : 'case-card--narrow'
+      remaining.length === 3 ? 'case-card--third' : cs.span === 'wide' ? 'case-card--wide' : 'case-card--narrow'
     } scroll-reveal" data-case-id="${cs.id}">
       <div class="case-top">
         <span class="chip chip-accent">${escapeHtml(cs.org)}</span>
@@ -318,12 +324,13 @@ if (caseGrid) {
         </span>
       </div>
     </button>`,
-  ).join('');
-  caseGrid.addEventListener('click', (e) => {
-    const card = e.target.closest('[data-case-id]');
-    if (card) openCaseDrawer(card.dataset.caseId);
-  });
+    )
+    .join('');
 }
+systemsSec?.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-case-id]');
+  if (card) openCaseDrawer(card.dataset.caseId);
+});
 
 // Case Study Native <dialog> Drawer
 const caseDialog = document.getElementById('case-drawer');
@@ -551,6 +558,28 @@ if (skillFilterBar && skillsGrid) {
   });
 }
 
+// Anthropic Claude Academy Certifications
+const certsGrid = document.getElementById('certs-grid');
+if (certsGrid) {
+  certsGrid.innerHTML = CERTIFICATIONS.map((c) => {
+    const shortId = `${c.credentialId.slice(0, 8)}…${c.credentialId.slice(-6)}`;
+    const moreChip = c.moreCount ? `<span class="chip">+${c.moreCount} more</span>` : '';
+    return `
+    <article class="glass-card cert-card">
+      <div class="cert-top">
+        <span class="cert-badge" aria-hidden="true">A\\</span>
+        <span class="cert-meta mono">${escapeHtml(c.issuer)} · ${escapeHtml(c.issued)}</span>
+      </div>
+      <h4 class="cert-title">${escapeHtml(c.title)}</h4>
+      <div class="cert-skills">
+        ${c.skills.map((sk) => `<span class="chip chip-accent">${escapeHtml(sk)}</span>`).join('')}
+        ${moreChip}
+      </div>
+      <p class="cert-id mono" title="${escapeHtml(c.credentialId)}">ID · ${escapeHtml(shortId)}</p>
+    </article>`;
+  }).join('');
+}
+
 /* ---------- Hero Portrait / Live Orbital Topology Switcher ---------- */
 const stageTabs = document.querySelectorAll('.stage-tab');
 const portraitPanel = document.getElementById('stage-portrait');
@@ -608,12 +637,12 @@ const navList = document.querySelector('.nav-list');
 const navPill = document.querySelector('.nav-active-pill');
 const desktopNavLinks = Array.from(document.querySelectorAll('.nav-link'));
 const mobileNavLinks = Array.from(document.querySelectorAll('.mobile-dock a'));
-const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'sound', 'arcade']
+const sections = ['systems', 'lab', 'experience', 'skills', 'contact', 'sound', 'photography', 'arcade']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
 
 function mapSectionToNav(id) {
-  if (id === 'arcade') return 'sound';
+  if (id === 'arcade' || id === 'photography') return 'sound';
   return id;
 }
 
@@ -816,9 +845,10 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
 // Launch Apple-style scroll-scrubbed storytelling engine
 const scrolly = createScrollyEngine();
 
-// Initialize LeetCode heatmap, minimalistic music player & Orbital Pac-Man arcade
+// Initialize LeetCode heatmap, music player, photography carousel & Orbital Pac-Man arcade
 initLeetcodeHeatmap();
 initMusicPlayer();
+initPhotographyCarousel();
 initPacman();
 
 // Launch cinematic warp intro (once per session, replayable anytime!)

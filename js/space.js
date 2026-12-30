@@ -5,12 +5,37 @@
    - Pauses automatically on hidden tab, Pause toggle, or reduced motion
    ========================================================================== */
 
+import { createCosmicAudio } from './cosmic-audio.js';
+
 const STAR_COUNT = 220;
 const INTRO_DURATION_MS = 2200;
 
-export function createSpaceEngine({ canvas, overlay, skipBtn }) {
+export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   const ctx = canvas?.getContext('2d', { alpha: true });
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cosmicAudio = createCosmicAudio();
+
+  function syncSoundBtn(state) {
+    if (!soundBtn) return;
+    soundBtn.dataset.state = state;
+    if (state === 'playing') {
+      soundBtn.textContent = 'Sound: On';
+      soundBtn.setAttribute('aria-pressed', 'true');
+      soundBtn.setAttribute('aria-label', 'Mute cosmic intro sound');
+    } else if (state === 'blocked') {
+      soundBtn.textContent = 'Enable sound';
+      soundBtn.setAttribute('aria-pressed', 'false');
+      soundBtn.setAttribute('aria-label', 'Play cosmic intro sound');
+    } else if (state === 'off') {
+      soundBtn.textContent = 'Sound: Off';
+      soundBtn.setAttribute('aria-pressed', 'false');
+      soundBtn.setAttribute('aria-label', 'Enable cosmic intro sound');
+    } else {
+      soundBtn.textContent = 'Sound: On';
+      soundBtn.setAttribute('aria-pressed', 'true');
+      soundBtn.setAttribute('aria-label', 'Mute cosmic intro sound');
+    }
+  }
 
   let width = 0;
   let height = 0;
@@ -162,6 +187,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn }) {
     overlay?.classList.remove('is-active');
     document.documentElement.classList.remove('intro-playing');
     if (skipped) {
+      cosmicAudio.stop({ fadeMs: 180 });
       document.documentElement.classList.remove('hero-ready');
       document.documentElement.classList.add('hero-instant');
     } else {
@@ -219,6 +245,10 @@ export function createSpaceEngine({ canvas, overlay, skipBtn }) {
     targetWarp = 16;
     startLoop();
 
+    // Play original cosmic Fmaj9 startup chime (auto-unlocks on Replay intro or if permitted)
+    syncSoundBtn(cosmicAudio.isEnabled() ? 'playing' : 'off');
+    cosmicAudio.play().then(syncSoundBtn);
+
     // Begin silky deceleration halfway through so arrival feels effortless
     setTimeout(() => {
       if (isIntroRunning) targetWarp = 1.6;
@@ -230,6 +260,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn }) {
   function setPaused(nextPaused) {
     paused = nextPaused;
     if (paused) {
+      cosmicAudio.stop({ fadeMs: 140 });
       if (isIntroRunning) finishIntro();
       stopLoop();
       drawFrame(0.016);
@@ -257,8 +288,24 @@ export function createSpaceEngine({ canvas, overlay, skipBtn }) {
   }
 
   skipBtn?.addEventListener('click', () => finishIntro({ skipped: true }));
+  soundBtn?.addEventListener('click', () => {
+    const cur = cosmicAudio.getState();
+    if (cur === 'blocked' || cur === 'off') {
+      cosmicAudio.setEnabled(true);
+      cosmicAudio.play({ force: true }).then(syncSoundBtn);
+    } else {
+      cosmicAudio.setEnabled(false);
+      cosmicAudio.stop({ fadeMs: 160 });
+      syncSoundBtn('off');
+    }
+  });
+  syncSoundBtn(cosmicAudio.getState());
   document.addEventListener('keydown', (e) => {
-    if (isIntroRunning && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+    if (
+      isIntroRunning &&
+      (e.key === 'Escape' ||
+        ((e.key === 'Enter' || e.key === ' ') && e.target !== soundBtn && e.target !== skipBtn))
+    ) {
       e.preventDefault();
       finishIntro({ skipped: true });
     }

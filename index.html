@@ -77,7 +77,10 @@
         <div class="intro-bar"><div class="intro-bar-fill"></div></div>
       </div>
     </div>
-    <button type="button" id="intro-skip-btn" class="intro-skip">Skip intro · Esc</button>
+    <div class="intro-controls">
+      <button type="button" id="intro-sound-btn" class="intro-skip intro-sound-btn" aria-pressed="true">Enable sound</button>
+      <button type="button" id="intro-skip-btn" class="intro-skip">Skip intro · Esc</button>
+    </div>
   </div>
 
   <!-- Floating Glass Header Dock -->
@@ -294,7 +297,7 @@
         <div class="container story-grid">
           <div class="story-copy-col">
             <div class="story-kicker-row">
-              <span id="story-stage-readout" class="story-readout">01 / 05 · INGESTION &amp; CANONICAL CORE</span>
+              <span id="story-stage-readout" class="story-readout">01 / 03 · LAYERS 1–3 · INGESTION &amp; CORE</span>
               <div class="story-dots" aria-hidden="true">
                 <span class="story-dot is-active"></span>
                 <span class="story-dot"></span>
@@ -339,7 +342,7 @@
                   <span class="gradient-text">95% less toil.</span>
                 </h2>
                 <p class="story-sub">
-                  Context-engineered LangChain specialist agents correlate files, databases, and logs — recording confidence, latency, and token telemetry on every step.
+                  An alert opens a stateful LangGraph session: Planner &amp; Orchestrator lead 5 isolated specialist agents with memory, MCP tools, and human approval before sending the RCA to Teams or email.
                 </p>
                 <div class="story-stat-pills">
                   <span class="chip chip-emerald">95% Triage Effort Cut</span>
@@ -399,7 +402,7 @@
                   <span>AUTONOMY</span>
                 </div>
                 <p class="stack-layer-name">AI Triage &amp; Telemetry</p>
-                <p class="stack-layer-meta">LangChain · Prometheus · Grafana</p>
+                <p class="stack-layer-meta">LangGraph · Prometheus · Grafana</p>
               </div>
             </div>
           </div>
@@ -456,6 +459,143 @@
             <div id="pipeline-inspector" class="pipeline-inspector" aria-live="polite"></div>
           </div>
         </div>
+
+        <!-- Flagship Featured Project Spotlight: LangGraph Multi-Agent Issue Triage -->
+        <article class="glass-card triage-spotlight scroll-reveal" aria-labelledby="triage-spotlight-title">
+          <div class="triage-spotlight-bar" aria-hidden="true"></div>
+          <div class="triage-head">
+            <div class="triage-badges">
+              <span class="chip chip-emerald">Flagship · Goldman Sachs</span>
+              <span class="chip chip-accent">LangGraph Multi-Agent</span>
+              <span class="case-metric">95% triage effort reduced</span>
+            </div>
+            <button type="button" class="btn btn-secondary triage-inspect-btn" data-case-id="ai-triage">
+              <span>Inspect Architecture</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M7 17L17 7M7 7h10v10"/>
+              </svg>
+            </button>
+          </div>
+
+          <h3 id="triage-spotlight-title" class="triage-title">LangGraph Multi-Agent Issue Triage &amp; RCA</h3>
+          <p class="triage-summary">
+            Triggered automatically when a monitoring alert fires: the backend opens a new <strong>LangGraph session</strong>, checks past incidents in memory, and runs a <strong>Planner LLM</strong> + <strong>Orchestrator LLM</strong> leading <strong>5 isolated specialist agents</strong> on a shared filesystem. Before the final RCA goes to Teams or email, a permission policy pauses for human approval — while unknown issues feed a developer-approved daily eval suite.
+          </p>
+
+          <div class="triage-tracks">
+            <div class="triage-track">
+              <div class="triage-track-label">
+                <span class="status-dot-live" aria-hidden="true"></span>
+                <span>LIVE INCIDENT GRAPH · LANGGRAPH SESSION</span>
+              </div>
+              <ol class="triage-flow">
+                <li class="triage-step">
+                  <span class="triage-step-num">01</span>
+                  <strong>Alert → Session</strong>
+                  <span>Payload &amp; memory lookup</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--accent">
+                  <span class="triage-step-num">02</span>
+                  <strong>Planner LLM</strong>
+                  <span>Drafts investigation plan</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--accent">
+                  <span class="triage-step-num">03</span>
+                  <strong>Orchestrator LLM</strong>
+                  <span>Leads specialist agents</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step">
+                  <span class="triage-step-num">04</span>
+                  <strong>5 Isolated Agents</strong>
+                  <span>Own context · shared FS</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--emerald">
+                  <span class="triage-step-num">05</span>
+                  <strong>Approve → RCA</strong>
+                  <span>Human gate → Teams / email</span>
+                </li>
+              </ol>
+              <div class="triage-agents" role="list" aria-label="Specialist agents led by the Orchestrator">
+                <span class="triage-agents-label">Led by Orchestrator:</span>
+                <span class="chip chip-accent" role="listitem">Log Search Agent</span>
+                <span class="chip chip-accent" role="listitem">DB Agent</span>
+                <span class="chip chip-accent" role="listitem">Filesystem Agent</span>
+                <span class="chip chip-accent" role="listitem">Kafka Agent</span>
+                <span class="chip chip-accent" role="listitem">K8s Pod Agent</span>
+              </div>
+            </div>
+
+            <div class="triage-track triage-track--eval">
+              <div class="triage-track-label">
+                <span class="triage-eval-dot" aria-hidden="true"></span>
+                <span>MEMORY &amp; CONTINUOUS EVAL LOOP · UNKNOWN ISSUES</span>
+              </div>
+              <ol class="triage-flow">
+                <li class="triage-step triage-step--indigo">
+                  <span class="triage-step-num">01</span>
+                  <strong>Memory Store</strong>
+                  <span>Reads past RCAs · writes back</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step">
+                  <span class="triage-step-num">02</span>
+                  <strong>Unknown Issue</strong>
+                  <span>Unseen prod failure</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--indigo">
+                  <span class="triage-step-num">03</span>
+                  <strong>Daily Eval Job</strong>
+                  <span>Drafts expected steps</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--indigo">
+                  <span class="triage-step-num">04</span>
+                  <strong>Dev Approval</strong>
+                  <span>Human-in-the-loop review</span>
+                </li>
+                <li class="triage-arrow" aria-hidden="true">→</li>
+                <li class="triage-step triage-step--emerald">
+                  <span class="triage-step-num">05</span>
+                  <strong>Eval Test Suite</strong>
+                  <span>Added as regression test</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="triage-primitives" aria-label="Managed agent platform capabilities">
+            <div class="triage-prim">
+              <strong>Sessions &amp; Sandboxes</strong>
+              <span>1 session per alert; isolated context window per specialist on a shared filesystem &amp; sandboxed env.</span>
+            </div>
+            <div class="triage-prim">
+              <strong>Custom Tools &amp; MCP</strong>
+              <span>Backend tool callbacks into the live session plus MCP connectors for Teams, Slack &amp; Jira.</span>
+            </div>
+            <div class="triage-prim">
+              <strong>Incident Memory</strong>
+              <span>Reads past incidents before starting to flag recurring patterns, then writes resolved RCAs back.</span>
+            </div>
+            <div class="triage-prim">
+              <strong>Permission Policy</strong>
+              <span>Sensitive outbound actions pause for human draft approval before posting to Teams or email.</span>
+            </div>
+          </div>
+
+          <div class="triage-tags">
+            <span class="chip">LangGraph</span>
+            <span class="chip">Planner + Orchestrator LLMs</span>
+            <span class="chip">5 Specialist Agents</span>
+            <span class="chip">MCP &amp; Sandboxes</span>
+            <span class="chip">Memory + Approval Gate</span>
+            <span class="chip">Daily Eval Suite</span>
+          </div>
+        </article>
 
         <div id="case-grid" class="case-grid"></div>
       </div>
@@ -519,6 +659,17 @@
 
         <div id="skill-filters" class="filter-bar" role="group" aria-label="Filter skills by domain"></div>
         <div id="skills-grid" class="skills-grid"></div>
+
+        <div class="certs-block scroll-reveal">
+          <div class="certs-head">
+            <div>
+              <p class="section-eyebrow">Licenses &amp; Certifications</p>
+              <h3 class="certs-title">Anthropic Claude Academy</h3>
+            </div>
+            <a class="btn btn-ghost certs-verify-link" href="https://www.linkedin.com/in/nitishgupta1101/details/certifications/" target="_blank" rel="noopener">Verify on LinkedIn ↗</a>
+          </div>
+          <div id="certs-grid" class="certs-grid"></div>
+        </div>
       </div>
     </section>
 
@@ -629,6 +780,42 @@
       </div>
     </section>
 
+    <!-- 8B. AFTER HOURS · PHOTOGRAPHY CAROUSEL -->
+    <section id="photography" class="section scene-fade">
+      <div class="container">
+        <div class="section-header" data-apple-zoom>
+          <p class="section-eyebrow">After Hours · Through the Lens</p>
+          <h2 class="section-title">Photography</h2>
+          <p class="section-lead">
+            A quiet roll of frames — swipe or step through to the end for my Instagram (@_nitishhgupta).
+          </p>
+        </div>
+
+        <div id="photo-carousel" class="glass-card photo-shell" tabindex="0" aria-roledescription="carousel" aria-label="Photography gallery">
+          <div class="photo-viewport">
+            <div class="photo-track"></div>
+          </div>
+
+          <div class="photo-controls">
+            <span id="photo-counter" class="photo-counter mono">01 / 04</span>
+            <div class="photo-dots" role="group" aria-label="Choose slide"></div>
+            <div class="photo-nav-btns">
+              <button type="button" id="photo-prev" class="icon-btn" aria-label="Previous photo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6"/>
+                </svg>
+              </button>
+              <button type="button" id="photo-next" class="icon-btn" aria-label="Next photo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 9. ORBITAL PAC-MAN MINI ARCADE -->
     <section id="arcade" class="section scene-fade">
       <div class="container">
@@ -647,7 +834,7 @@
               width="418"
               height="462"
               tabindex="0"
-              aria-label="Orbital Pac-Man game board. Press Play or use arrow keys or WASD to move."
+              aria-label="Orbital Pac-Man game board. Press Play, swipe on the board, or use arrow keys or WASD to move."
             ></canvas>
           </div>
 
@@ -659,7 +846,7 @@
               <div class="arcade-stat">Sector<strong id="pac-level">1</strong></div>
             </div>
 
-            <p id="pac-status" class="arcade-status" aria-live="polite">Press Play or use arrow keys</p>
+            <p id="pac-status" class="arcade-status" aria-live="polite">Press Play, swipe, or use arrows</p>
 
             <div class="arcade-actions">
               <button type="button" id="pac-play-btn" class="btn btn-primary">Play</button>
@@ -710,6 +897,13 @@
   <!-- Native Slide-Over Case Study Drawer -->
   <dialog id="case-drawer" class="drawer-dialog" aria-labelledby="case-drawer-title">
     <div id="case-drawer-body" class="drawer-inner"></div>
+  </dialog>
+
+  <!-- Native Photography Lightbox (opens when clicking populated photo slides) -->
+  <dialog id="photo-lightbox" class="photo-lightbox" aria-label="Full-size photo viewer">
+    <button type="button" id="photo-lb-close" class="icon-btn photo-lb-close" aria-label="Close photo viewer">×</button>
+    <img id="photo-lb-img" src="" alt="" />
+    <p id="photo-lb-caption" class="mono photo-lb-caption"></p>
   </dialog>
 
   <!-- Native ⌘K Command Palette -->

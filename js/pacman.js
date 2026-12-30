@@ -488,7 +488,7 @@ export function initPacman() {
       ctx.fillStyle = '#7dd3fc';
       ctx.font = '500 12px "JetBrains Mono", monospace';
       ctx.fillText(
-        mode === 'gameover' ? `FINAL SCORE: ${score}` : 'ARROWS / WASD / D-PAD',
+        mode === 'gameover' ? `FINAL SCORE: ${score}` : 'ARROWS / SWIPE / D-PAD',
         LOGIC_W / 2,
         LOGIC_H / 2 + 20,
       );
@@ -551,8 +551,8 @@ export function initPacman() {
 
   function queueDir(dirName) {
     if (!DIRS[dirName]) return;
-    player.nextDir = DIRS[dirName];
     if (mode === 'ready') startNewGame();
+    player.nextDir = DIRS[dirName];
   }
 
   playBtn?.addEventListener('click', togglePlay);
@@ -570,6 +570,65 @@ export function initPacman() {
     const btn = e.target.closest('[data-dir]');
     if (btn) queueDir(btn.dataset.dir);
   });
+
+  // Touch swipe controls on the game board (supports chained direction changes without lifting)
+  const SWIPE_THRESHOLD = 20;
+  let swipeId = null;
+  let swipeX = 0;
+  let swipeY = 0;
+  let lastSwipeDir = '';
+
+  canvas.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.changedTouches.length === 0) return;
+      const t = e.changedTouches[0];
+      swipeId = t.identifier;
+      swipeX = t.clientX;
+      swipeY = t.clientY;
+      lastSwipeDir = '';
+    },
+    { passive: true },
+  );
+
+  canvas.addEventListener(
+    'touchmove',
+    (e) => {
+      if (swipeId === null) return;
+      let t = null;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === swipeId) {
+          t = e.changedTouches[i];
+          break;
+        }
+      }
+      if (!t) return;
+      const dx = t.clientX - swipeX;
+      const dy = t.clientY - swipeY;
+      if (Math.hypot(dx, dy) < SWIPE_THRESHOLD) return;
+
+      e.preventDefault();
+      const dir = Math.abs(dx) >= Math.abs(dy)
+        ? (dx > 0 ? 'right' : 'left')
+        : (dy > 0 ? 'down' : 'up');
+
+      if (dir !== lastSwipeDir) {
+        queueDir(dir);
+        lastSwipeDir = dir;
+      }
+      // Reset origin so continuous corner swipes respond immediately
+      swipeX = t.clientX;
+      swipeY = t.clientY;
+    },
+    { passive: false },
+  );
+
+  const endSwipe = () => {
+    swipeId = null;
+    lastSwipeDir = '';
+  };
+  canvas.addEventListener('touchend', endSwipe, { passive: true });
+  canvas.addEventListener('touchcancel', endSwipe, { passive: true });
 
   document.addEventListener('keydown', (e) => {
     if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
@@ -614,6 +673,6 @@ export function initPacman() {
   // Initial static preview
   buildMaze();
   resetPositions();
-  syncHUD('Press Play or use arrow keys');
+  syncHUD('Press Play, swipe, or use arrows');
   draw();
 }

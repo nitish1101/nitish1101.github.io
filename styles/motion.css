@@ -108,10 +108,18 @@
   transform: scaleX(0);
 }
 
-.intro-skip {
+.intro-controls {
   position: fixed;
   right: clamp(1rem, 3vw, 2rem);
   bottom: clamp(1rem, 3vw, 2rem);
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+
+.intro-skip {
   pointer-events: auto;
   min-block-size: 2.3rem;
   padding: 0.35rem 0.9rem;
@@ -125,12 +133,28 @@
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .intro-skip:hover {
   color: var(--ink);
   border-color: var(--accent);
+}
+
+html.intro-playing .mobile-dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-sound-btn[data-state="playing"] {
+  color: var(--emerald);
+  border-color: color-mix(in oklab, var(--emerald) 55%, var(--border-strong));
+  box-shadow: 0 0 18px color-mix(in oklab, var(--emerald) 20%, transparent);
+}
+
+.intro-sound-btn[data-state="blocked"] {
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--border-strong));
 }
 
 /* Synchronized Space Intro Keyframes (smooth, zero flicker) */
