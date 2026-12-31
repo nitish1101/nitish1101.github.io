@@ -337,9 +337,26 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit-letter {
-    opacity: 1;
+  .intro-overlay {
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  .intro-backdrop {
+    background: radial-gradient(circle at 50% 50%, rgb(10 15 28 / 0.94) 0%, rgb(4 6 11 / 0.98) 100%);
+  }
+  .intro-beams,
+  .intro-portal,
+  .intro-slash,
+  .intro-flash,
+  .intro-shockwave {
+    display: none;
+  }
+  .intro-wordmark {
     transform: none;
+    transition: opacity 0.28s ease;
+  }
+  .orbit-letter {
+    transform: none;
+    transition: opacity 0.26s ease;
   }
 }
 
@@ -519,6 +536,20 @@ html.intro-playing .mobile-dock {
 html.intro-playing .planet-horizon {
   transform: translate3d(-50%, 16%, 0);
   opacity: 0.32;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .hero-grid,
+  .mobile-dock {
+    transition: opacity 0.4s ease;
+  }
+  html.intro-playing .site-header,
+  html.intro-playing .hero-grid,
+  html.intro-playing .mobile-dock,
+  html.intro-playing .planet-horizon {
+    transform: none;
+  }
 }
 
 /* 2. Hero Reveal (pure compositor opacity + translate3d, zero clip-path!) */

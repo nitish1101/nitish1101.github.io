@@ -74,6 +74,8 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   let paused = false;
   let isIntroRunning = false;
   let heroRevealed = false;
+  let introWaitingForVisible = false;
+  let pendingFromGesture = false;
   let introStartPerf = 0;
   let currentActIdx = -1;
   let revealedOrbitLetters = 0;
@@ -82,6 +84,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   let lastRenderedSec = -1;
   let lastRenderedWarp = -1;
   let exitCleanupTimer = null;
+  let calmTimer = null;
 
   const activeAnims = new Map();
 
@@ -195,7 +198,7 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
 
     if (!animate || reduceQuery.matches) {
       el.style.opacity = '1';
-      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      el.style.transform = reduceQuery.matches ? 'none' : 'translate3d(0, 0, 0) scale(1)';
       return;
     }
 
@@ -362,6 +365,15 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       if (wordmarkEl && wordmarkEl.textContent !== act.title) {
         wordmarkEl.textContent = act.title;
       }
+      if (reduceQuery.matches) {
+        const prev = activeAnims.get(wordmarkEl);
+        if (prev) prev.cancel();
+        if (wordmarkEl) {
+          wordmarkEl.style.opacity = '1';
+          wordmarkEl.style.transform = 'none';
+        }
+        return;
+      }
       // Snappy pure-GPU scale+opacity word cut (zero letter-spacing relayout!)
       runAnim(
         wordmarkEl,
@@ -463,8 +475,10 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       // ORBIT: pre-build centered 5-letter flex container (zero horizontal jump as letters light up)
       const prev = activeAnims.get(wordmarkEl);
       if (prev) prev.cancel();
-      wordmarkEl.style.opacity = '1';
-      wordmarkEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      if (wordmarkEl) {
+        wordmarkEl.style.opacity = '1';
+        wordmarkEl.style.transform = reduceQuery.matches ? 'none' : 'translate3d(0, 0, 0) scale(1)';
+      }
       buildOrbitLetters();
     } else if (actIdx === 5) {
       // Ensure every letter is lit before the unified finale zoom
@@ -473,6 +487,14 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
         triggerOrbitLetter(i, false);
       }
       revealedOrbitLetters = ORBIT_LETTER_CUES.length;
+
+      if (reduceQuery.matches) {
+        if (wordmarkEl) {
+          wordmarkEl.style.opacity = '1';
+          wordmarkEl.style.transform = 'none';
+        }
+        return;
+      }
 
       // ORBIT finale: buttery GPU zoom synced to the final chord swell into the hero at ~9.54s
       runAnim(
@@ -646,10 +668,10 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       lastRenderedSec = decSec;
       timeEl.textContent = `T+${(decSec / 10).toFixed(1).padStart(4, '0')}S / ${INTRO_DURATION_SEC.toFixed(1)}S`;
     }
-    const decWarp = Math.floor(warp);
+    const decWarp = reduceQuery.matches ? -2 : Math.floor(warp);
     if (decWarp !== lastRenderedWarp && warpEl) {
       lastRenderedWarp = decWarp;
-      warpEl.textContent = `WARP ${(decWarp / 10).toFixed(1)}`;
+      warpEl.textContent = reduceQuery.matches ? 'CALM' : `WARP ${(decWarp / 10).toFixed(1)}`;
     }
 
     const actIdx = INTRO_ACTS.findIndex((a) => elapsed >= a.start && elapsed < a.end);
@@ -698,6 +720,21 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     }
   }
 
+  function startCalmTimer() {
+    if (calmTimer || !isIntroRunning || paused) return;
+    calmTimer = setInterval(() => {
+      if (document.hidden || paused || !isIntroRunning) return;
+      updateIntroTimeline(performance.now());
+    }, 80);
+  }
+
+  function stopCalmTimer() {
+    if (calmTimer) {
+      clearInterval(calmTimer);
+      calmTimer = null;
+    }
+  }
+
   function revealHeroNow() {
     if (heroRevealed) return;
     heroRevealed = true;
@@ -710,7 +747,14 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
   }
 
   function finishIntro({ skipped = false } = {}) {
-    if (!isIntroRunning) return;
+    introWaitingForVisible = false;
+    stopCalmTimer();
+    if (!isIntroRunning) {
+      overlay?.classList.remove('is-active');
+      if (overlay) overlay.dataset.mode = '';
+      document.documentElement.classList.remove('intro-playing');
+      return;
+    }
     isIntroRunning = false;
     currentActIdx = -1;
     targetWarp = 1;
@@ -762,15 +806,35 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
     audioSyncedOnce = false;
     lastRenderedSec = -1;
     lastRenderedWarp = -1;
-    warp = 24;
+    warp = reduceQuery.matches ? 1 : 24;
+    if (warpEl) warpEl.textContent = reduceQuery.matches ? 'CALM' : 'WARP 1.0';
     if (barFillEl) barFillEl.style.transform = 'scaleX(0)';
     applyAct(0);
     currentActIdx = 0;
-    startLoop();
+    if (reduceQuery.matches) {
+      drawFrame(0.016, 0);
+      startCalmTimer();
+    } else {
+      startLoop();
+    }
+  }
+
+  function beginIntroNow({ force = false, fromGesture = false } = {}) {
+    introWaitingForVisible = false;
+    isIntroRunning = true;
+    restartTimeline();
+
+    if (fromGesture) cosmicAudio.setEnabled(true);
+    // Track ALWAYS starts running by default (muted only if user muted or browser blocks cold unmuted audio)
+    cosmicAudio.play({ force: fromGesture, restart: force }).then((nextState) => {
+      syncSoundBtn(nextState);
+    });
   }
 
   function playIntro({ force = false, fromGesture = false } = {}) {
-    if (reduceQuery.matches || paused) {
+    if (paused) {
+      introWaitingForVisible = false;
+      stopCalmTimer();
       document.documentElement.classList.remove('intro-playing');
       document.documentElement.classList.add('hero-ready');
       overlay?.classList.remove('is-active');
@@ -782,18 +846,21 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
 
-    isIntroRunning = true;
     document.documentElement.classList.remove('hero-ready', 'hero-instant');
     document.documentElement.classList.add('intro-playing');
     overlay?.classList.add('is-active');
 
-    restartTimeline();
+    // Defer clock & audio if opened in a background or prerendered tab so the intro never expires unseen
+    if ((document.hidden || document.prerendering) && !force) {
+      introWaitingForVisible = true;
+      pendingFromGesture = fromGesture;
+      if (wordmarkEl) wordmarkEl.textContent = INTRO_ACTS[0].title;
+      if (timeEl) timeEl.textContent = `T+00.0S / ${INTRO_DURATION_SEC.toFixed(1)}S`;
+      if (warpEl) warpEl.textContent = reduceQuery.matches ? 'CALM' : 'WARP 1.0';
+      return;
+    }
 
-    if (fromGesture) cosmicAudio.setEnabled(true);
-    // Track ALWAYS starts running by default (muted only if user muted or browser blocks cold unmuted audio)
-    cosmicAudio.play({ force: fromGesture, restart: force }).then((nextState) => {
-      syncSoundBtn(nextState);
-    });
+    beginIntroNow({ force, fromGesture });
   }
 
   function setPaused(nextPaused) {
@@ -824,10 +891,20 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
 
   // Event bindings
   window.addEventListener('resize', resize, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopLoop();
+  function handleBecomeVisible() {
+    if (document.hidden || document.prerendering) {
+      stopLoop();
+      return;
+    }
+    if (introWaitingForVisible) {
+      beginIntroNow({ force: false, fromGesture: pendingFromGesture });
+      return;
+    }
+    if (isIntroRunning && reduceQuery.matches) startCalmTimer();
     else startLoop();
-  });
+  }
+  document.addEventListener('visibilitychange', handleBecomeVisible);
+  document.addEventListener('prerenderingchange', handleBecomeVisible);
 
   if (window.matchMedia('(hover: hover)').matches) {
     window.addEventListener(
@@ -867,10 +944,25 @@ export function createSpaceEngine({ canvas, overlay, skipBtn, soundBtn }) {
 
   reduceQuery.addEventListener('change', () => {
     if (reduceQuery.matches) {
-      if (isIntroRunning) finishIntro({ skipped: true });
       stopLoop();
+      resetAllAnims();
       drawFrame(0.016, 0);
+      if (isIntroRunning) {
+        if (wordmarkEl) {
+          wordmarkEl.style.opacity = '1';
+          wordmarkEl.style.transform = 'none';
+        }
+        for (let i = 0; i < revealedOrbitLetters; i++) {
+          const el = orbitLetterEls[i];
+          if (el) {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
+          }
+        }
+        startCalmTimer();
+      }
     } else {
+      stopCalmTimer();
       startLoop();
     }
   });
