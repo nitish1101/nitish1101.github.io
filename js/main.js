@@ -780,16 +780,23 @@ document.getElementById('back-to-top')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
 
-// Launch Apple-style scroll-scrubbed storytelling engine
-const scrolly = createScrollyEngine();
+// Safely initialize secondary widgets so a browser quirk in one widget never blocks the intro
+function safeInit(name, fn) {
+  try {
+    return fn();
+  } catch (err) {
+    console.warn(`[portfolio] ${name} init skipped:`, err);
+    return null;
+  }
+}
 
-// Initialize interactive flowchart, GitHub heatmap, music player, photography carousel, Orbital Pac-Man & mischievous cursor buddy
-initTriageFlow();
-initGithubHeatmap();
-initMusicPlayer();
-initPhotographyCarousel();
-initPacman();
-const cursorBuddy = initCursorBuddy();
+const scrolly = safeInit('scrolly', () => createScrollyEngine());
+safeInit('triageFlow', () => initTriageFlow());
+safeInit('githubHeatmap', () => initGithubHeatmap());
+safeInit('musicPlayer', () => initMusicPlayer());
+safeInit('photography', () => initPhotographyCarousel());
+safeInit('pacman', () => initPacman());
+const cursorBuddy = safeInit('cursorBuddy', () => initCursorBuddy());
 
-// Launch cinematic warp intro (once per session, replayable anytime!)
+// Launch cinematic warp intro (runs on every load, calm variant under reduced motion, replayable anytime!)
 space.playIntro({ force: false });

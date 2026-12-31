@@ -6,26 +6,33 @@
   <meta name="color-scheme" content="light dark" />
   <script>
     (function () {
+      var t = 'light';
       try {
-        var t = localStorage.getItem('ng_theme_v2') || 'light';
+        t = localStorage.getItem('ng_theme_v2') || 'light';
+      } catch (e) {
+        t = 'light';
+      }
+      try {
         var m = document.querySelector('meta[name="color-scheme"]');
         if (m) m.content = t === 'system' ? 'light dark' : t;
         var eff = t === 'system'
-          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : t;
         document.documentElement.setAttribute('data-theme', eff);
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduce) {
-          document.documentElement.classList.add('intro-playing');
-        } else {
-          document.documentElement.classList.add('hero-ready');
-        }
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
-        document.documentElement.classList.add('hero-ready');
       }
+      // Always stage the intro on arrival; reduced-motion devices receive the calm zero-motion variant
+      document.documentElement.classList.add('intro-playing');
     })();
   </script>
+  <noscript>
+    <style>
+      html.intro-playing .hero-grid,
+      html.intro-playing .site-header,
+      html.intro-playing .mobile-dock { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
 
   <title>Nitish Gupta — Software Engineer · Distributed Systems &amp; AI</title>
   <meta name="description" content="Portfolio of Nitish Gupta — Associate / SDE-2 at Goldman Sachs building high-throughput distributed backend systems, AWS lakehouses, and multi-agent AI engineering workflows." />
