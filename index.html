@@ -496,14 +496,14 @@
       </div>
     </section>
 
-    <!-- 8. AFTER HOURS · MINI ARCADE (Orbital Pac-Man, Apogee & Prism Breaker) -->
+    <!-- 8. AFTER HOURS · MINI ARCADE (Orbital Pac-Man, Apogee, Prism & Air Hockey) -->
     <section id="arcade" class="section scene-fade">
       <div class="container">
         <div class="section-header" data-apple-zoom>
           <p class="section-eyebrow">After Hours · Mini Arcade</p>
           <h2 class="section-title">Mini Arcade</h2>
           <p class="section-lead">
-            Take a quick break — all three games adapt to Light &amp; Dark mode and save your high score in the browser.
+            Take a quick break — all four games adapt to Light &amp; Dark mode and save your records in the browser.
           </p>
         </div>
 
@@ -540,6 +540,17 @@
             data-arcade-tab="prism"
           >
             Prism
+          </button>
+          <button
+            type="button"
+            id="arcade-tab-hockey"
+            class="arcade-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="arcade-panel-hockey"
+            data-arcade-tab="hockey"
+          >
+            Air Hockey
             <span class="arcade-tab-badge">New</span>
           </button>
         </div>
@@ -655,6 +666,43 @@
               <span><strong class="mono">E</strong> Expand</span>
               <span><strong class="mono">L</strong> Lasers</span>
               <span><strong class="mono">C</strong> Catch</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="arcade-panel-hockey" class="glass-card arcade-shell arcade-shell--hockey" role="tabpanel" aria-labelledby="arcade-tab-hockey" hidden>
+          <div class="arcade-canvas-wrap">
+            <canvas
+              id="hockey-canvas"
+              width="456"
+              height="570"
+              tabindex="0"
+              aria-label="Air Hockey arcade rink. Drag across the card, use arrows or WASD to move your mallet, or switch to 2P Local for simultaneous split touch play."
+            ></canvas>
+          </div>
+
+          <div class="arcade-panel hockey-panel">
+            <div class="arcade-stats">
+              <div class="arcade-stat">You (P1)<strong id="hockey-p1">0</strong></div>
+              <div class="arcade-stat">AI / P2<strong id="hockey-p2">0</strong></div>
+              <div class="arcade-stat">Wins<strong id="hockey-wins">0</strong></div>
+              <div class="arcade-stat">Streak<strong id="hockey-streak">0</strong></div>
+            </div>
+            <p class="apogee-loadout mono">First to <strong>7</strong> · Whip mallet fast for smash shots · Corner banks work</p>
+
+            <p id="hockey-status" class="arcade-status" aria-live="polite">First to 7 vs Pro AI</p>
+
+            <div class="arcade-actions apogee-actions">
+              <button type="button" id="hockey-play-btn" class="btn btn-primary">Play</button>
+              <button type="button" id="hockey-mode-btn" class="btn btn-secondary" title="Toggle between vs AI and simultaneous 2-Player Local touch/keyboard mode.">vs AI</button>
+              <button type="button" id="hockey-diff-btn" class="btn btn-secondary" title="Cycle AI skill: Casual, Pro, Ace.">AI: Pro</button>
+              <button type="button" id="hockey-reset-btn" class="btn btn-secondary">Restart</button>
+              <button type="button" id="hockey-sfx-btn" class="btn btn-ghost" aria-pressed="true">SFX: On</button>
+            </div>
+
+            <div class="apogee-legend">
+              <span><strong class="mono">←→</strong> Arrows / Drag</span>
+              <span><strong class="mono">2P</strong> Split Touch · WASD</span>
             </div>
           </div>
         </div>

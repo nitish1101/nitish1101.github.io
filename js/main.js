@@ -18,6 +18,7 @@ import { initMusicPlayer } from './player.js';
 import { initPacman } from './pacman.js';
 import { initApogee } from './apogee.js';
 import { initPrism } from './prism.js';
+import { initHockey } from './hockey.js';
 import { initPhotographyCarousel } from './photography.js';
 import { initGithubHeatmap } from './github-heatmap.js';
 import { initTriageFlow } from './triage-flow.js';
@@ -225,7 +226,7 @@ if (window.matchMedia('(hover: hover)').matches && !prefersReducedMotion()) {
   let lastX = 0;
   let lastY = 0;
   document.addEventListener('pointermove', (e) => {
-    if (e.target.id === 'apogee-canvas' || e.target.id === 'pacman-canvas' || e.target.id === 'prism-canvas') return;
+    if (e.target.id === 'apogee-canvas' || e.target.id === 'pacman-canvas' || e.target.id === 'prism-canvas' || e.target.id === 'hockey-canvas') return;
     lastX = e.clientX;
     lastY = e.clientY;
     if (!document.body.classList.contains('has-pointer')) {
@@ -240,7 +241,7 @@ if (window.matchMedia('(hover: hover)').matches && !prefersReducedMotion()) {
   }, { passive: true });
 
   document.addEventListener('pointermove', (e) => {
-    if (e.target.id === 'apogee-canvas' || e.target.id === 'pacman-canvas' || e.target.id === 'prism-canvas') return;
+    if (e.target.id === 'apogee-canvas' || e.target.id === 'pacman-canvas' || e.target.id === 'prism-canvas' || e.target.id === 'hockey-canvas') return;
     const card = e.target.closest('.glass-card');
     if (!card) return;
     const rect = card.getBoundingClientRect();
@@ -673,6 +674,7 @@ const COMMANDS = [
   { label: 'Play Orbital Pac-Man', group: 'Arcade', run: () => { switchArcadeTab('pac'); jumpTo('#arcade'); } },
   { label: 'Play Apogee (Galaxy Space Shooter)', group: 'Arcade', run: () => { switchArcadeTab('apogee'); jumpTo('#arcade'); } },
   { label: 'Play Prism (Orbital Brick Breaker)', group: 'Arcade', run: () => { switchArcadeTab('prism'); jumpTo('#arcade'); } },
+  { label: 'Play Air Hockey (vs AI / 2P Split)', group: 'Arcade', run: () => { switchArcadeTab('hockey'); jumpTo('#arcade'); } },
   ...CASE_STUDIES.map((cs) => ({
     label: `Open Case Study: ${cs.title}`,
     group: 'Systems',
@@ -805,12 +807,14 @@ safeInit('pacman', () => initPacman());
 const cursorBuddy = safeInit('cursorBuddy', () => initCursorBuddy());
 const apogee = safeInit('apogee', () => initApogee());
 const prism = safeInit('prism', () => initPrism());
+const hockey = safeInit('hockey', () => initHockey());
 
-// Accessible Arcade Tab Switcher (Orbital Pac-Man | Apogee | Prism)
+// Accessible Arcade Tab Switcher (Orbital Pac-Man | Apogee | Prism | Air Hockey)
 const arcadeTabBtns = Array.from(document.querySelectorAll('[data-arcade-tab]'));
 const arcadePanelPac = document.getElementById('arcade-panel-pac');
 const arcadePanelApogee = document.getElementById('arcade-panel-apogee');
 const arcadePanelPrism = document.getElementById('arcade-panel-prism');
+const arcadePanelHockey = document.getElementById('arcade-panel-hockey');
 
 function switchArcadeTab(tabId) {
   arcadeTabBtns.forEach((btn) => {
@@ -819,8 +823,10 @@ function switchArcadeTab(tabId) {
   if (arcadePanelPac) arcadePanelPac.hidden = tabId !== 'pac';
   if (arcadePanelApogee) arcadePanelApogee.hidden = tabId !== 'apogee';
   if (arcadePanelPrism) arcadePanelPrism.hidden = tabId !== 'prism';
+  if (arcadePanelHockey) arcadePanelHockey.hidden = tabId !== 'hockey';
   apogee?.setActive(tabId === 'apogee');
   prism?.setActive(tabId === 'prism');
+  hockey?.setActive(tabId === 'hockey');
 }
 
 arcadeTabBtns.forEach((btn) => {
