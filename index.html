@@ -496,18 +496,55 @@
       </div>
     </section>
 
-    <!-- 8. AFTER HOURS · ORBITAL PAC-MAN MINI ARCADE -->
+    <!-- 8. AFTER HOURS · MINI ARCADE (Orbital Pac-Man, Apogee & Prism Breaker) -->
     <section id="arcade" class="section scene-fade">
       <div class="container">
         <div class="section-header" data-apple-zoom>
-          <p class="section-eyebrow">After Hours · Mini Arcade · Hard Mode</p>
-          <h2 class="section-title">Orbital Pac-Man</h2>
+          <p class="section-eyebrow">After Hours · Mini Arcade</p>
+          <h2 class="section-title">Mini Arcade</h2>
           <p class="section-lead">
-            Take a quick break — clear the sector, grab power pellets to flip the ghosts, and beat the high score saved in your browser.
+            Take a quick break — all three games adapt to Light &amp; Dark mode and save your high score in the browser.
           </p>
         </div>
 
-        <div class="glass-card arcade-shell">
+        <div class="arcade-tabs" role="tablist" aria-label="Choose an arcade game">
+          <button
+            type="button"
+            id="arcade-tab-pac"
+            class="arcade-tab"
+            role="tab"
+            aria-selected="true"
+            aria-controls="arcade-panel-pac"
+            data-arcade-tab="pac"
+          >
+            Orbital Pac-Man
+          </button>
+          <button
+            type="button"
+            id="arcade-tab-apogee"
+            class="arcade-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="arcade-panel-apogee"
+            data-arcade-tab="apogee"
+          >
+            Apogee
+          </button>
+          <button
+            type="button"
+            id="arcade-tab-prism"
+            class="arcade-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="arcade-panel-prism"
+            data-arcade-tab="prism"
+          >
+            Prism
+            <span class="arcade-tab-badge">New</span>
+          </button>
+        </div>
+
+        <div id="arcade-panel-pac" class="glass-card arcade-shell" role="tabpanel" aria-labelledby="arcade-tab-pac">
           <div class="arcade-canvas-wrap">
             <canvas
               id="pacman-canvas"
@@ -539,6 +576,85 @@
               <button type="button" class="pac-dpad-btn pac-dpad-left" data-dir="left" aria-label="Move left">◄</button>
               <button type="button" class="pac-dpad-btn pac-dpad-down" data-dir="down" aria-label="Move down">▼</button>
               <button type="button" class="pac-dpad-btn pac-dpad-right" data-dir="right" aria-label="Move right">►</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="arcade-panel-apogee" class="glass-card arcade-shell arcade-shell--apogee" role="tabpanel" aria-labelledby="arcade-tab-apogee" hidden>
+          <div class="arcade-canvas-wrap">
+            <canvas
+              id="apogee-canvas"
+              width="456"
+              height="570"
+              tabindex="0"
+              aria-label="Apogee orbital space shooter. Move with mouse glide, touch drag, or WASD/arrow keys. Auto-fire is enabled. Press Space or Nova to clear enemy bullets into bonus shards."
+            ></canvas>
+          </div>
+
+          <div class="arcade-panel apogee-panel">
+            <div class="arcade-stats">
+              <div class="arcade-stat">Score<strong id="apogee-score">0</strong></div>
+              <div class="arcade-stat">Best<strong id="apogee-high">0</strong></div>
+              <div class="arcade-stat">Hull / Shield<strong id="apogee-lives">◆◆◆ ◈</strong></div>
+              <div class="arcade-stat">Sector<strong id="apogee-sector">1-1</strong></div>
+            </div>
+            <p class="apogee-loadout mono">Weapon: <strong id="apogee-weapon">Lv1</strong> · Graze bullets to charge Nova</p>
+
+            <p id="apogee-status" class="arcade-status" aria-live="polite">Press Play · Auto-fire on · Space = Nova</p>
+
+            <div class="arcade-actions apogee-actions">
+              <button type="button" id="apogee-play-btn" class="btn btn-primary apogee-play-btn">Play</button>
+              <button type="button" id="apogee-nova-btn" class="btn btn-secondary apogee-nova-btn" title="Screen-clearing pulse (Space, N, or right-click). Grazing fills charge bar." disabled>Nova (2)</button>
+              <button type="button" id="apogee-reset-btn" class="btn btn-secondary">Restart</button>
+              <button type="button" id="apogee-bgm-btn" class="btn btn-ghost" aria-pressed="true">BGM: On</button>
+              <button type="button" id="apogee-sfx-btn" class="btn btn-ghost" aria-pressed="true">SFX: On</button>
+            </div>
+
+            <div class="apogee-legend">
+              <span><strong class="mono">W</strong> Weapon</span>
+              <span><strong class="mono">D</strong> Drone</span>
+              <span><strong class="mono">S</strong> Shield</span>
+              <span><strong class="mono">N</strong> Nova Bomb</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="arcade-panel-prism" class="glass-card arcade-shell arcade-shell--prism" role="tabpanel" aria-labelledby="arcade-tab-prism" hidden>
+          <div class="arcade-canvas-wrap">
+            <canvas
+              id="prism-canvas"
+              width="456"
+              height="570"
+              tabindex="0"
+              aria-label="Prism orbital brick breaker. Drag across the card or use arrow keys to move the deflector rail. Press Space to launch or trigger a kinetic push wave."
+            ></canvas>
+          </div>
+
+          <div class="arcade-panel prism-panel">
+            <div class="arcade-stats">
+              <div class="arcade-stat">Score<strong id="prism-score">0</strong></div>
+              <div class="arcade-stat">Best<strong id="prism-high">0</strong></div>
+              <div class="arcade-stat">Orbs<strong id="prism-lives">●●●</strong></div>
+              <div class="arcade-stat">Sector<strong id="prism-sector">1</strong></div>
+            </div>
+            <p class="apogee-loadout mono">Combo: <strong id="prism-combo">×1</strong> · Hold <strong class="mono">S</strong> / <strong class="mono">Shift</strong> to pull shards &amp; capsules</p>
+
+            <p id="prism-status" class="arcade-status" aria-live="polite">Tap or Play · Drag Rail · Space = Push Wave</p>
+
+            <div class="arcade-actions apogee-actions">
+              <button type="button" id="prism-play-btn" class="btn btn-primary">Play</button>
+              <button type="button" id="prism-surge-btn" class="btn btn-secondary" title="Launch caught ball, fire Kinetic Push Wave, or trigger Overdrive Plasma at 100% shard charge." disabled>Push Wave (0%)</button>
+              <button type="button" id="prism-reset-btn" class="btn btn-secondary">Restart</button>
+              <button type="button" id="prism-bgm-btn" class="btn btn-ghost" aria-pressed="true">BGM: On</button>
+              <button type="button" id="prism-sfx-btn" class="btn btn-ghost" aria-pressed="true">SFX: On</button>
+            </div>
+
+            <div class="apogee-legend">
+              <span><strong class="mono">M</strong> Multi</span>
+              <span><strong class="mono">P</strong> Plasma</span>
+              <span><strong class="mono">E</strong> Expand</span>
+              <span><strong class="mono">L</strong> Lasers</span>
+              <span><strong class="mono">C</strong> Catch</span>
             </div>
           </div>
         </div>

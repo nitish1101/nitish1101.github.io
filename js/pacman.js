@@ -551,7 +551,7 @@ export function initPacman() {
       ctx.fillStyle = pal.sub;
       ctx.font = '500 12px "JetBrains Mono", monospace';
       ctx.fillText(
-        mode === 'gameover' ? `FINAL SCORE: ${score}` : 'ARROWS / SWIPE / D-PAD',
+        mode === 'gameover' ? `FINAL SCORE: ${score}` : 'DOUBLE-TAP TO PLAY · SWIPE',
         LOGIC_W / 2,
         LOGIC_H / 2 + 20,
       );
@@ -597,7 +597,12 @@ export function initPacman() {
     }
   }
 
+  let lastToggleAt = 0;
+
   function togglePlay() {
+    const now = Date.now();
+    if (now - lastToggleAt < 220) return;
+    lastToggleAt = now;
     if (mode === 'ready' || mode === 'gameover') {
       startNewGame();
     } else if (mode === 'playing') {
@@ -634,27 +639,36 @@ export function initPacman() {
     if (btn) queueDir(btn.dataset.dir);
   });
 
-  // Touch swipe controls on the game board (supports chained direction changes without lifting)
-  const SWIPE_THRESHOLD = 20;
+  // Expanded touch swipe zone across the entire Pac-Man card (#arcade-panel-pac)
+  // so swipes work even outside the maze frame without scrolling the page,
+  // plus double-tap on the game frame to Play / Pause / Resume!
+  const swipeZone = document.getElementById('arcade-panel-pac') || canvas;
+  const SWIPE_THRESHOLD = 18;
   let swipeId = null;
   let swipeX = 0;
   let swipeY = 0;
+  let swipeMoved = false;
+  let swipeStartedOnCanvas = false;
   let lastSwipeDir = '';
+  let lastTapAt = 0;
 
-  canvas.addEventListener(
+  swipeZone.addEventListener(
     'touchstart',
     (e) => {
       if (e.changedTouches.length === 0) return;
+      if (e.target.closest('button')) return;
       const t = e.changedTouches[0];
       swipeId = t.identifier;
       swipeX = t.clientX;
       swipeY = t.clientY;
+      swipeMoved = false;
+      swipeStartedOnCanvas = e.target === canvas;
       lastSwipeDir = '';
     },
     { passive: true },
   );
 
-  canvas.addEventListener(
+  swipeZone.addEventListener(
     'touchmove',
     (e) => {
       if (swipeId === null) return;
@@ -666,11 +680,13 @@ export function initPacman() {
         }
       }
       if (!t) return;
+      // Lock page scrolling during any gesture started inside the Pac-Man touch area
+      e.preventDefault();
       const dx = t.clientX - swipeX;
       const dy = t.clientY - swipeY;
       if (Math.hypot(dx, dy) < SWIPE_THRESHOLD) return;
 
-      e.preventDefault();
+      swipeMoved = true;
       const dir = Math.abs(dx) >= Math.abs(dy)
         ? (dx > 0 ? 'right' : 'left')
         : (dy > 0 ? 'down' : 'up');
@@ -687,11 +703,30 @@ export function initPacman() {
   );
 
   const endSwipe = () => {
+    if (swipeId !== null && swipeStartedOnCanvas && !swipeMoved) {
+      const now = Date.now();
+      if (now - lastTapAt <= 320) {
+        lastTapAt = 0;
+        togglePlay();
+      } else {
+        lastTapAt = now;
+      }
+    }
     swipeId = null;
+    swipeMoved = false;
+    swipeStartedOnCanvas = false;
     lastSwipeDir = '';
   };
-  canvas.addEventListener('touchend', endSwipe, { passive: true });
-  canvas.addEventListener('touchcancel', endSwipe, { passive: true });
+  swipeZone.addEventListener('touchend', endSwipe, { passive: true });
+  swipeZone.addEventListener('touchcancel', () => {
+    swipeId = null;
+    swipeMoved = false;
+    swipeStartedOnCanvas = false;
+    lastSwipeDir = '';
+  }, { passive: true });
+
+  // Desktop double-click on the Pac-Man frame also toggles Play / Pause / Resume
+  canvas.addEventListener('dblclick', () => togglePlay());
 
   document.addEventListener('keydown', (e) => {
     if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
