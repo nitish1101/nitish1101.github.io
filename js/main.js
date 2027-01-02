@@ -16,6 +16,8 @@ import { createSpaceEngine } from './space.js';
 import { createScrollyEngine } from './scrolly.js';
 import { initMusicPlayer } from './player.js';
 import { initPacman } from './pacman.js';
+import { initApogee } from './apogee.js';
+import { initPrism } from './prism.js';
 import { initPhotographyCarousel } from './photography.js';
 import { initGithubHeatmap } from './github-heatmap.js';
 import { initTriageFlow } from './triage-flow.js';
@@ -223,6 +225,7 @@ if (window.matchMedia('(hover: hover)').matches && !prefersReducedMotion()) {
   let lastX = 0;
   let lastY = 0;
   document.addEventListener('pointermove', (e) => {
+    if (e.target.id === 'apogee-canvas' || e.target.id === 'pacman-canvas' || e.target.id === 'prism-canvas') return;
     lastX = e.clientX;
     lastY = e.clientY;
     if (!document.body.classList.contains('has-pointer')) {
@@ -237,6 +240,7 @@ if (window.matchMedia('(hover: hover)').matches && !prefersReducedMotion()) {
   }, { passive: true });
 
   document.addEventListener('pointermove', (e) => {
+    if (e.target.id === 'apogee-canvas' || e.target.id === 'pacman-canvas' || e.target.id === 'prism-canvas') return;
     const card = e.target.closest('.glass-card');
     if (!card) return;
     const rect = card.getBoundingClientRect();
@@ -666,7 +670,9 @@ const COMMANDS = [
   { label: 'Go to Skills Matrix', group: 'Navigate', run: () => jumpTo('#skills') },
   { label: 'Go to Contact', group: 'Navigate', run: () => jumpTo('#contact') },
   { label: 'Go to After Hours (Positive Vibes Sound Deck)', group: 'After Hours', run: () => jumpTo('#sound') },
-  { label: 'Play Orbital Pac-Man', group: 'Arcade', run: () => jumpTo('#arcade') },
+  { label: 'Play Orbital Pac-Man', group: 'Arcade', run: () => { switchArcadeTab('pac'); jumpTo('#arcade'); } },
+  { label: 'Play Apogee (Galaxy Space Shooter)', group: 'Arcade', run: () => { switchArcadeTab('apogee'); jumpTo('#arcade'); } },
+  { label: 'Play Prism (Orbital Brick Breaker)', group: 'Arcade', run: () => { switchArcadeTab('prism'); jumpTo('#arcade'); } },
   ...CASE_STUDIES.map((cs) => ({
     label: `Open Case Study: ${cs.title}`,
     group: 'Systems',
@@ -797,6 +803,29 @@ safeInit('musicPlayer', () => initMusicPlayer());
 safeInit('photography', () => initPhotographyCarousel());
 safeInit('pacman', () => initPacman());
 const cursorBuddy = safeInit('cursorBuddy', () => initCursorBuddy());
+const apogee = safeInit('apogee', () => initApogee());
+const prism = safeInit('prism', () => initPrism());
+
+// Accessible Arcade Tab Switcher (Orbital Pac-Man | Apogee | Prism)
+const arcadeTabBtns = Array.from(document.querySelectorAll('[data-arcade-tab]'));
+const arcadePanelPac = document.getElementById('arcade-panel-pac');
+const arcadePanelApogee = document.getElementById('arcade-panel-apogee');
+const arcadePanelPrism = document.getElementById('arcade-panel-prism');
+
+function switchArcadeTab(tabId) {
+  arcadeTabBtns.forEach((btn) => {
+    btn.setAttribute('aria-selected', String(btn.dataset.arcadeTab === tabId));
+  });
+  if (arcadePanelPac) arcadePanelPac.hidden = tabId !== 'pac';
+  if (arcadePanelApogee) arcadePanelApogee.hidden = tabId !== 'apogee';
+  if (arcadePanelPrism) arcadePanelPrism.hidden = tabId !== 'prism';
+  apogee?.setActive(tabId === 'apogee');
+  prism?.setActive(tabId === 'prism');
+}
+
+arcadeTabBtns.forEach((btn) => {
+  btn.addEventListener('click', () => switchArcadeTab(btn.dataset.arcadeTab));
+});
 
 // Launch cinematic warp intro (runs on every load, calm variant under reduced motion, replayable anytime!)
 space.playIntro({ force: false });
